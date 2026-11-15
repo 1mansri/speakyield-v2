@@ -14,13 +14,15 @@ export interface TurnRecord {
   response: TurnResponse;
   /** Step timings for the /admin trace; not part of `response`. */
   trace: TraceStep[];
+  /** The dialogue state after this turn, saved on the session in the same statement. */
+  sessionState: Record<string, unknown>;
 }
 
 export interface TurnRepo {
   /** The stored response for a turn already answered, so a retry gets the same answer. */
   find(sessionId: string, clientTurnId: string): Promise<TurnResponse | null>;
   /**
-   * One statement: inserts the turn and marks its session seen, together or not at all
+   * One statement: inserts the turn, marks its session seen and saves its dialogue state, together or not at all
    * (CLAUDE.md rule 13 without a transaction's two extra round trips). False, and no write,
    * if this (session, clientTurnId) was already recorded.
    */

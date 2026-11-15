@@ -112,7 +112,7 @@ for (const [name, make] of Object.entries(harnesses)) {
     describe("sessions", () => {
       it("resolve the village from the link's slug", async () => {
         const s = await h.sessions.create({ id: "sess-1", channel: "web", isFirstVisit: true, villageSlug: "village-b", fallbackVillageSlug: "village-a" });
-        expect(s).toEqual({ id: "sess-1", channel: "web", villageId: h.otherVillage });
+        expect(s).toEqual({ id: "sess-1", channel: "web", villageId: h.otherVillage, state: {} });
       });
 
       it("fall back to the default village for an unknown or missing slug", async () => {
@@ -123,7 +123,7 @@ for (const [name, make] of Object.entries(harnesses)) {
 
       it("find returns a known session without marking it seen, and null for an unknown one", async () => {
         await h.setLastSeen("sess-1", Date.UTC(2026, 0, 1));
-        expect(await h.sessions.find("sess-1")).toEqual({ id: "sess-1", channel: "web", villageId: h.otherVillage });
+        expect(await h.sessions.find("sess-1")).toEqual({ id: "sess-1", channel: "web", villageId: h.otherVillage, state: {} });
         expect(await h.lastSeen("sess-1")).toBe(Date.UTC(2026, 0, 1));
         expect(await h.sessions.find("missing")).toBeNull();
       });
@@ -149,6 +149,7 @@ for (const [name, make] of Object.entries(harnesses)) {
           nextActions: [],
         },
         trace: [{ step: "total", ms: 5 }],
+        sessionState: { kind: "IDLE", lastCrop: "crop-a", misses: 0 },
       });
 
       it("record once per session and clientTurnId, and find the stored response", async () => {
@@ -168,6 +169,13 @@ for (const [name, make] of Object.entries(harnesses)) {
         await h.setLastSeen("sess-1", old);
         expect(await h.turns.record(turn("c-2", "00000000-0000-4000-8000-0000000000b2"))).toBe(false);
         expect(await h.lastSeen("sess-1")).toBe(old);
+      });
+
+      it("save the dialogue state on the session with the turn, and not for a repeated clientTurnId", async () => {
+        expect((await h.sessions.find("sess-1"))?.state).toEqual({ kind: "IDLE", lastCrop: "crop-a", misses: 0 });
+        const again = { ...turn("c-2", "00000000-0000-4000-8000-0000000000b3"), sessionState: { kind: "NEED_CROP", for: "ASK_PRICE", misses: 0 } };
+        expect(await h.turns.record(again)).toBe(false);
+        expect((await h.sessions.find("sess-1"))?.state).toEqual({ kind: "IDLE", lastCrop: "crop-a", misses: 0 });
       });
     });
 

@@ -1,103 +1,79 @@
 import { describe, expect, it } from "vitest";
-import type { PriceQuote, PriceQuoteRepo } from "../ports/priceQuoteRepo";
-import type { SessionRecord } from "../ports/sessionRepo";
-import type { TurnRecord, TurnRepo } from "../ports/turnRepo";
-import { handleTapTurn, type TapTurnDeps } from "./handleTapTurn";
-
-/** Small inline fakes: core tests do not import adapters (layering rule). */
-function setup(opts: { quote?: PriceQuote | null; sessions?: SessionRecord[] } = {}) {
-  const sessions = new Map((opts.sessions ?? [{ id: "s1", channel: "web" as const, villageId: 1 }]).map((s) => [s.id, s]));
-  const recorded: TurnRecord[] = [];
-  const turns: TurnRepo = {
-    find: async (sid, cid) => recorded.find((t) => t.sessionId === sid && t.clientTurnId === cid)?.response ?? null,
-    record: async (t) => {
-      if (recorded.some((r) => r.sessionId === t.sessionId && r.clientTurnId === t.clientTurnId)) return false;
-      recorded.push(t);
-      return true;
-    },
-  };
-  const lookups: string[] = [];
-  const quotes: PriceQuoteRepo = {
-    latestForVillage: async (slug, _village, freshSince) => {
-      lookups.push(freshSince);
-      return slug === "parwal"
-        ? { crop: { id: 1, slug: "parwal", nameHi: "परवल", unitDisplay: "kg" }, quote: opts.quote === undefined ? null : opts.quote }
-        : null;
-    },
-  };
-  let n = 0;
-  const deps: TapTurnDeps = {
-    sessions: { create: async () => ({ id: "x", channel: "web", villageId: null }), find: async (id) => sessions.get(id) ?? null },
-    quotes,
-    turns,
-    clock: { now: () => new Date("2026-11-15T06:00:00Z") },
-    ids: { secureId: () => "secure", uuid: () => `turn-${++n}` },
-    staleAfterDays: 3,
-  };
-  return { deps, recorded, lookups };
-}
-
-const price: PriceQuote = {
-  market: { slug: "samastipur", nameHi: "समस्तीपुर", spokenNameHi: "समस्तीपुर" },
-  roadKm: 12,
-  priceDate: "2026-11-14",
-  minPaisePerQtl: 150_000,
-  maxPaisePerQtl: 250_000,
-  modalPaisePerQtl: 200_000,
-  source: "agmarknet",
-};
+import { handleTapTurn } from "./handleTapTurn";
+import { setupTurns } from "./testing/turnFakes";
 
 const ask = { sessionId: "s1", clientTurnId: "c-1", action: "ask_price" as const, payload: { crop: "parwal" } };
 
 describe("handleTapTurn: ask_price", () => {
-  it("answers with the price card and a standalone spoken sentence, and records the turn", async () => {
-    const { deps, recorded } = setup({ quote: price });
-    const result = await handleTapTurn(deps, ask);
+  it("answers with the price card, standalone speech and its audio, and records the turn", async () => {
+    const { tap, recorded } = setupTurns();
+    const result = await handleTapTurn(tap, ask);
     expect(result.status).toBe("ok");
     if (result.status !== "ok") return;
-    expect(result.response.card).toMatchObject({ kind: "price", market: { slug: "samastipur" }, priceDate: "2026-11-14", source: "agmarknet" });
+    expect(result.response).toMatchObject({ screen: "price", card: { kind: "price", market: { slug: "samastipur" }, priceDate: "2026-11-14", source: "agmarknet" } });
     expect(result.response.speech.text).toContain("समस्तीपुर मंडी में कल परवल का भाव बीस रुपये किलो");
+    expect(result.response.speech.audioUrl).toBe("https://audio.test/1.aac");
+    expect(result.response.nextActions).toEqual([{ label: "दूसरी फ़सल", action: "choose_crop" }]);
     expect(recorded).toHaveLength(1);
-    expect(recorded[0]).toMatchObject({ input: "tap", outcome: "price", understoodBy: "none" });
+    expect(recorded[0]).toMatchObject({ input: "tap", outcome: "price", understoodBy: "none", intent: { kind: "ASK_PRICE", crop: "parwal" } });
+  });
+
+  it("remembers the crop in the session's dialogue state", async () => {
+    const { tap, sessions } = setupTurns();
+    await handleTapTurn(tap, ask);
+    expect(sessions.get("s1")?.state).toEqual({ kind: "IDLE", lastCrop: "parwal", misses: 0 });
   });
 
   it("keeps the timing trace in the stored turn and out of the farmer's response", async () => {
-    const { deps, recorded } = setup({ quote: price });
-    const result = await handleTapTurn(deps, ask);
+    const { tap, recorded } = setupTurns();
+    const result = await handleTapTurn(tap, ask);
     expect(result.status === "ok" && "trace" in result.response).toBe(false);
-    expect(recorded[0]?.trace.map((s) => s.step)).toEqual(["price lookup", "total"]);
+    expect(recorded[0]?.trace.map((s) => s.step)).toEqual(["tap", "price lookup", "reply template", "speech", "total"]);
     expect(JSON.stringify(recorded[0]?.response)).not.toContain("price lookup");
   });
 
   it("asks for prices from the last three days as fresh (today 15 Nov → from 12 Nov)", async () => {
-    const { deps, lookups } = setup({ quote: price });
-    await handleTapTurn(deps, ask);
+    const { tap, lookups } = setupTurns();
+    await handleTapTurn(tap, ask);
     expect(lookups).toEqual(["2026-11-12"]);
   });
 
   it("returns the stored response for a repeated clientTurnId and records nothing new", async () => {
-    const { deps, recorded } = setup({ quote: price });
-    const first = await handleTapTurn(deps, ask);
-    const again = await handleTapTurn(deps, ask);
+    const { tap, recorded, spoken } = setupTurns();
+    const first = await handleTapTurn(tap, ask);
+    const again = await handleTapTurn(tap, ask);
     expect(again).toMatchObject({ status: "ok", replayed: true });
     if (first.status === "ok" && again.status === "ok") expect(again.response).toEqual(first.response);
     expect(recorded).toHaveLength(1);
+    expect(spoken).toHaveLength(1);
   });
 
   it("says there is no price when no real price exists", async () => {
-    const { deps } = setup({ quote: null });
-    const result = await handleTapTurn(deps, ask);
+    const { tap } = setupTurns({ quotes: { parwal: null } });
+    const result = await handleTapTurn(tap, ask);
     expect(result.status === "ok" && result.response.card.kind).toBe("no_price");
   });
 
+  it("still answers, with the card and no audio, when speech fails or is switched off", async () => {
+    const failing = setupTurns({ speech: { speak: async () => Promise.reject(new Error("tts down")) } });
+    const r1 = await handleTapTurn(failing.tap, ask);
+    expect(r1.status === "ok" && r1.response.speech.audioUrl).toBeNull();
+    expect(failing.recorded[0]?.trace.find((s) => s.step === "speech")?.detail).toContain("failed");
+
+    const off = setupTurns({ speech: null });
+    const r2 = await handleTapTurn(off.tap, ask);
+    expect(r2.status === "ok" && r2.response.card.kind).toBe("price");
+    expect(r2.status === "ok" && r2.response.speech.audioUrl).toBeNull();
+  });
+
   it("rejects an unknown session without recording a turn", async () => {
-    const { deps, recorded } = setup({ quote: price });
-    expect(await handleTapTurn(deps, { ...ask, sessionId: "nope" })).toEqual({ status: "no_session" });
+    const { tap, recorded } = setupTurns();
+    expect(await handleTapTurn(tap, { ...ask, sessionId: "nope" })).toEqual({ status: "no_session" });
     expect(recorded).toHaveLength(0);
   });
 
   it("rejects an unknown crop", async () => {
-    const { deps } = setup({ quote: price });
-    expect(await handleTapTurn(deps, { ...ask, payload: { crop: "mango" } })).toEqual({ status: "unknown_crop" });
+    const { tap } = setupTurns();
+    expect(await handleTapTurn(tap, { ...ask, payload: { crop: "mango" } })).toEqual({ status: "unknown_crop" });
   });
 });

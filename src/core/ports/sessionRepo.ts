@@ -4,6 +4,8 @@ export interface SessionRecord {
   id: string;
   channel: Channel;
   villageId: number | null;
+  /** The dialogue state as stored (core/dialogue parses it); `{}` for a new session. */
+  state: unknown;
 }
 
 export interface NewSession {

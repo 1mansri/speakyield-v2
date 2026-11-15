@@ -3,7 +3,7 @@ import type { NewSession, SessionRecord, SessionRepo } from "@/core/ports/sessio
 import { sessions } from "./schema";
 import type { Db } from "./types";
 
-const returned = { id: sessions.id, channel: sessions.channel, villageId: sessions.villageId };
+const returned = { id: sessions.id, channel: sessions.channel, villageId: sessions.villageId, state: sessions.state };
 
 export class DrizzleSessionRepo implements SessionRepo {
   constructor(private readonly db: Db) {}

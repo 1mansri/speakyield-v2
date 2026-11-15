@@ -14,14 +14,14 @@ export class InMemorySessionRepo implements SessionRepo {
   async create(s: NewSession): Promise<SessionRecord> {
     if (this.rows.has(s.id)) throw new Error("duplicate session id");
     const villageId = (s.villageSlug && this.villageIdsBySlug[s.villageSlug]) || this.villageIdsBySlug[s.fallbackVillageSlug] || null;
-    const record = { id: s.id, channel: s.channel, villageId };
+    const record: SessionRecord = { id: s.id, channel: s.channel, villageId, state: {} };
     this.rows.set(s.id, { ...record, isFirstVisit: s.isFirstVisit, lastSeenAt: Date.now() });
     return record;
   }
 
   async find(id: string): Promise<SessionRecord | null> {
     const row = this.rows.get(id);
-    return row ? { id: row.id, channel: row.channel, villageId: row.villageId } : null;
+    return row ? { id: row.id, channel: row.channel, villageId: row.villageId, state: structuredClone(row.state) } : null;
   }
 }
 
@@ -37,9 +37,13 @@ export class InMemoryTurnRepo implements TurnRepo {
 
   async record(turn: TurnRecord): Promise<boolean> {
     if (this.rows.some((t) => t.sessionId === turn.sessionId && t.clientTurnId === turn.clientTurnId)) return false;
-    this.rows.push(structuredClone(turn));
+    const { sessionState, ...stored } = structuredClone(turn);
+    this.rows.push({ ...stored, sessionState });
     const session = this.sessions?.rows.get(turn.sessionId);
-    if (session) session.lastSeenAt = Date.now();
+    if (session) {
+      session.lastSeenAt = Date.now();
+      session.state = sessionState;
+    }
     return true;
   }
 }

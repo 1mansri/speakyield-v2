@@ -1,5 +1,6 @@
 import { VercelBlobAudioStore } from "@/adapters/audio/vercelBlobAudioStore";
 import { DrizzleCropCatalog, DrizzleHealthProbe } from "@/adapters/db/catalogRepo";
+import { CachedCropLexicon, DrizzleCropLexicon } from "@/adapters/db/cropLexiconRepo";
 import { createDb } from "@/adapters/db/client";
 import { DrizzleFeedReferenceRepo } from "@/adapters/db/feedReferenceRepo";
 import { DrizzlePriceQuoteRepo } from "@/adapters/db/priceQuoteRepo";
@@ -17,9 +18,12 @@ import { cryptoIds } from "@/adapters/system/ids";
 import { consoleLogger } from "@/adapters/system/logger";
 import { CachedTts } from "@/adapters/tts/cachedTts";
 import { SarvamTts } from "@/adapters/tts/sarvamTts";
+import { TimeLimitedSpeech } from "@/adapters/tts/timeLimitedSpeech";
 import type { Channel } from "@/core/ports/sessionRepo";
 import { checkHealth } from "@/core/usecases/checkHealth";
 import { handleTapTurn, type TapTurnInput } from "@/core/usecases/handleTapTurn";
+import { handleVoiceTurn, type VoiceTurnInput } from "@/core/usecases/handleVoiceTurn";
+import type { PipelineDeps } from "@/core/usecases/turnPipeline";
 import { listCrops } from "@/core/usecases/listCrops";
 import { refreshPrices } from "@/core/usecases/refreshPrices";
 import { startSession } from "@/core/usecases/startSession";
@@ -125,18 +129,31 @@ const jobs = lazy(() => {
   return { inngest, functions: [pricesRefreshDaily(inngest, config.jobs.pricesRefreshCron, () => refreshPricesNow())] };
 });
 
-const tapTurn = (input: TapTurnInput) =>
-  handleTapTurn(
-    {
-      sessions: new DrizzleSessionRepo(db()),
-      quotes: new DrizzlePriceQuoteRepo(db()),
-      turns: new DrizzleTurnRepo(db()),
-      clock,
-      ids: cryptoIds,
-      staleAfterDays: config.staleAfterDays,
-    },
-    input,
-  );
+const lexicon = lazy(() => new CachedCropLexicon(new DrizzleCropLexicon(db()), config.audio.lexiconTtlMs));
+
+const turnSpeech = lazy(() => {
+  const speech = replySpeech();
+  return speech ? new TimeLimitedSpeech(speech, config.audio.speechBudgetMs) : null;
+});
+
+const pipeline = (): PipelineDeps & { sessions: DrizzleSessionRepo } => ({
+  sessions: new DrizzleSessionRepo(db()),
+  quotes: new DrizzlePriceQuoteRepo(db()),
+  catalog: new DrizzleCropCatalog(db()),
+  turns: new DrizzleTurnRepo(db()),
+  speech: turnSpeech(),
+  clock,
+  ids: cryptoIds,
+  staleAfterDays: config.staleAfterDays,
+});
+
+const tapTurn = (input: TapTurnInput) => handleTapTurn(pipeline(), input);
+
+const voiceTurn = (input: VoiceTurnInput) =>
+  handleVoiceTurn({ ...pipeline(), stt: speechToText(), lexicon: lexicon(), languageCode: config.sarvam.stt.languageCode }, input);
+
+/** Whether the phone should offer the microphone at all (no key → tap-only mode, rule 5). */
+const voiceAvailable = () => speechToText() !== null;
 
 const newSession = (input: { channel: Channel; isFirstVisit: boolean; villageSlug?: string }) =>
   startSession({ sessions: new DrizzleSessionRepo(db()), ids: cryptoIds, defaultVillageSlug: config.defaultVillageSlug }, input);
@@ -162,6 +179,8 @@ export const container = {
   jobs,
   startSession: newSession,
   tapTurn,
+  voiceTurn,
+  voiceAvailable,
   health,
   crops: () => listCrops(new DrizzleCropCatalog(db())),
   speechToText,

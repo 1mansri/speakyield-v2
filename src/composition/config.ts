@@ -67,6 +67,8 @@ export const config = {
     ttsPrefix: "tts",
     storyPrefix: "story",
     putTimeoutMs: 4_000,
+    /** The whole speech step of a turn; past it the card goes without audio (docs/02: TTS 4 s). */
+    speechBudgetMs: 5_000,
     /**
      * The story is read a little faster than replies so the docs/03 draft fits its 25-second ceiling
      * (at 0.9 it ran 30.5 s); its MP3 is 32 kbps so audio and drawings stay within 150 KB.

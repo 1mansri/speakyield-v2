@@ -53,7 +53,7 @@ Every turn request carries `clientTurnId` (made on the phone). A repeat of the s
 | Method and path | Purpose | Request | Response |
 |---|---|---|---|
 | `POST /api/v1/session` | start a session | `{ villageSlug?, firstVisit }` (the village comes from `/app?v=…` or the phone's memory) | `{ sessionId }` (also set as httpOnly cookie) |
-| `POST /api/v1/voice/turn` | one spoken turn | multipart: `audio` (webm/opus or mp4, ≤ 1 MB, ≤ 15 s), `clientMs` | `TurnResponse` |
+| `POST /api/v1/voice/turn` | one spoken turn | multipart: `audio` (webm/opus or mp4, ≤ 1 MB, ≤ 15 s, magic bytes checked), `clientMs`, `clientTurnId` | `TurnResponse` |
 | `POST /api/v1/tap/turn` | one tapped turn | `{ action: 'ask_price'\|'where_to_sell'\|'sell'\|'yes'\|'no'\|'set_quantity'\|'set_phone'\|'repeat', payload }` | `TurnResponse` |
 | `GET /api/v1/prices?crop=` | last-known prices for offline cache | — | `{ prices[] }` |
 | `PUT /api/v1/buyers/me` | create or update the signed-in buyer's profile | `{ name, town, phone, crops[], gstin? }` | `{ buyer }` (status `pending` until approved) |

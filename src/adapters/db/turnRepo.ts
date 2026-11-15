@@ -21,10 +21,10 @@ export class DrizzleTurnRepo implements TurnRepo {
 
   /**
    * Backed by unique (session_id, client_turn_id): a concurrent duplicate inserts nothing.
-   * A data-modifying CTE: the session's last_seen_at moves only when the turn row is inserted,
-   * and both happen in one statement.
+   * A data-modifying CTE: the session's last_seen_at and dialogue state change only when the turn
+   * row is inserted, and all of it happens in one statement.
    */
-  async record(turn: TurnRecord): Promise<boolean> {
+  async record({ sessionState, ...turn }: TurnRecord): Promise<boolean> {
     const inserted = this.db.$with("inserted").as(
       this.db
         .insert(turns)
@@ -35,7 +35,7 @@ export class DrizzleTurnRepo implements TurnRepo {
     const seen = await this.db
       .with(inserted)
       .update(sessions)
-      .set({ lastSeenAt: sql`now()` })
+      .set({ lastSeenAt: sql`now()`, state: sessionState })
       .where(and(eq(sessions.id, turn.sessionId), sql`exists (select 1 from ${inserted})`))
       .returning({ id: sessions.id });
     return seen.length === 1;
