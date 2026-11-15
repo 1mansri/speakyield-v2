@@ -3,15 +3,22 @@ import { addDays, istDate, type IsoDate } from "../src/core/domain/dates";
 import type { RawPrice } from "../src/core/domain/price";
 import { config } from "../src/composition/config";
 import { container } from "../src/composition/container";
+import { MARKETS } from "../drizzle/reference-data";
 
 /**
  * `pnpm prices:coverage`: the coverage probe (docs/04, docs/07 Phase 0 task 4).
  * Reads one week of the data.gov.in feed for Bihar and records which markets report which of
- * our crops and how fresh they are. Writes eval/price-coverage.md (dossier evidence) and
+ * our crops and how fresh they are, plus 60 days for Samastipur and its neighbouring districts. Writes eval/price-coverage.md (dossier evidence) and
  * eval/price-coverage.json (the counts the seed's market choice is based on).
  */
 
 const DAYS = 7;
+/**
+ * The week can miss a market that reports irregularly (Samastipur's own yard did in Nov 2026),
+ * so Samastipur and its neighbouring districts are also read over a longer window.
+ */
+const NEAR_DAYS = 60;
+const NEAR_DISTRICTS = /samastipur|begusarai|muzaffarpur|darbhanga|vaishali|khagaria/i;
 
 /** Our seven crops (docs/01) and patterns for how the feed might name them. */
 const OUR_CROPS: { slug: string; label: string; pattern: RegExp }[] = [
@@ -44,7 +51,18 @@ async function main() {
     }
   }
 
-  const allCommodities = [...new Set(rows.map((r) => r.commodity))].sort();
+  const nearRows: RawPrice[] = rows.filter((r) => NEAR_DISTRICTS.test(r.district));
+  let nearFailedDays = 0;
+  for (let i = DAYS; i < NEAR_DAYS; i++) {
+    try {
+      const day = await source.fetchDaily(addDays(today, -i), config.agmarknet.state);
+      nearRows.push(...day.filter((r) => NEAR_DISTRICTS.test(r.district)));
+    } catch {
+      nearFailedDays++;
+    }
+  }
+
+  const allCommodities = [...new Set([...rows, ...nearRows].map((r) => r.commodity))].sort();
   const commodityToCrop = new Map<string, string>();
   for (const c of allCommodities) {
     const crop = OUR_CROPS.find((o) => o.pattern.test(c));
@@ -127,6 +145,53 @@ async function main() {
   for (const crop of OUR_CROPS) {
     if (!ranked.some((m) => m.crops.has(crop.slug))) {
       lines.push(`- ${crop.label}: no Bihar market reported it this week. The app says "भाव अभी उपलब्ध नहीं" unless the team records a field price.`);
+    }
+  }
+  if (OUR_CROPS.every((crop) => ranked.some((m) => m.crops.has(crop.slug)))) {
+    lines.push("Every one of our crops was reported by at least one Bihar market this week (but see the next section for markets near Samastipur).");
+  }
+  lines.push("");
+
+  const near = new Map<string, { district: string; market: string; days: Set<IsoDate>; crops: Map<string, Set<IsoDate>> }>();
+  for (const r of nearRows) {
+    const k = `${r.district}|${r.market}`;
+    const m = near.get(k) ?? { district: r.district, market: r.market, days: new Set<IsoDate>(), crops: new Map<string, Set<IsoDate>>() };
+    m.days.add(r.arrivalDate);
+    const slug = commodityToCrop.get(r.commodity) ?? OUR_CROPS.find((o) => o.pattern.test(r.commodity))?.slug;
+    if (slug) m.crops.set(slug, (m.crops.get(slug) ?? new Set<IsoDate>()).add(r.arrivalDate));
+    near.set(k, m);
+  }
+  const nearRanked = [...near.values()].sort((a, b) => a.district.localeCompare(b.district) || b.days.size - a.days.size);
+  lines.push(`## Samastipur and neighbouring districts over ${NEAR_DAYS} days`);
+  lines.push("");
+  lines.push(
+    `Window: ${addDays(today, -(NEAR_DAYS - 1))} to ${today}. Districts: Samastipur, Begusarai, Muzaffarpur, Darbhanga, Vaishali, Khagaria.` +
+      (nearFailedDays ? ` ${nearFailedDays} day(s) could not be read.` : ""),
+  );
+  lines.push("Each cell: days reported · newest date.");
+  lines.push("");
+  lines.push(`| District | Market (feed spelling) | Days in feed | ${OUR_CROPS.map((c) => c.slug).join(" | ")} |`);
+  lines.push(`|---|---|---|${OUR_CROPS.map(() => "---").join("|")}|`);
+  for (const m of nearRanked) {
+    const cells = OUR_CROPS.map((c) => {
+      const d = m.crops.get(c.slug);
+      return d ? `${d.size} · ${[...d].sort().at(-1)}` : "–";
+    });
+    lines.push(`| ${m.district} | ${m.market} | ${m.days.size} | ${cells.join(" | ")} |`);
+  }
+  lines.push("");
+
+  lines.push("## Markets chosen for the seed (drizzle/reference-data.ts)");
+  lines.push("");
+  if (MARKETS.length === 0) {
+    lines.push("Not chosen yet.");
+  } else {
+    lines.push("| Market | Feed spelling | Days in feed (60) | Our crops reported in 60 days |");
+    lines.push("|---|---|---|---|");
+    for (const s of MARKETS) {
+      const m = s.agmarknetMarket ? near.get(`${s.district}|${s.agmarknetMarket}`) : undefined;
+      const crops = m ? OUR_CROPS.filter((c) => m.crops.has(c.slug)).map((c) => c.slug).join(", ") : "**not in the feed**";
+      lines.push(`| ${s.nameEn} | ${s.agmarknetMarket ?? "–"} | ${m?.days.size ?? 0} | ${crops} |`);
     }
   }
   lines.push("");

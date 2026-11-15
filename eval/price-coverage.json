@@ -1,0 +1,1101 @@
+{
+  "generatedAt": "2026-11-15T10:26:15.616Z",
+  "window": {
+    "from": "2026-11-09",
+    "to": "2026-11-15"
+  },
+  "perDay": [
+    {
+      "date": "2026-11-15",
+      "rows": 22,
+      "markets": 4
+    },
+    {
+      "date": "2026-11-14",
+      "rows": 90,
+      "markets": 26
+    },
+    {
+      "date": "2026-11-13",
+      "rows": 132,
+      "markets": 33
+    },
+    {
+      "date": "2026-11-12",
+      "rows": 132,
+      "markets": 34
+    },
+    {
+      "date": "2026-11-11",
+      "rows": 82,
+      "markets": 21
+    },
+    {
+      "date": "2026-11-10",
+      "rows": 153,
+      "markets": 40
+    },
+    {
+      "date": "2026-11-09",
+      "rows": 114,
+      "markets": 29
+    }
+  ],
+  "commodities": [
+    "Apple",
+    "Beetroot",
+    "Bhindi(Ladies Finger)",
+    "Bitter gourd",
+    "Bottle gourd",
+    "Brinjal",
+    "Cabbage",
+    "Carrot",
+    "Cauliflower",
+    "Coriander(Leaves)",
+    "Cucumbar(Kheera)",
+    "Elephant Yam(Suran)/Amorphophallus",
+    "Garlic",
+    "Ginger(Green)",
+    "Green Chilli",
+    "Lentil(Masur)(Whole)",
+    "Little gourd(Kundru)",
+    "Maize",
+    "Mustard",
+    "Onion",
+    "Orange",
+    "Paddy(Common)",
+    "Papaya(Raw)",
+    "Pointed gourd(Parval)",
+    "Potato",
+    "Pumpkin",
+    "Raddish",
+    "Rice",
+    "Spinach",
+    "Sponge gourd",
+    "Tomato",
+    "Wheat"
+  ],
+  "cropNames": {
+    "parwal": [
+      "Pointed gourd(Parval)"
+    ],
+    "bhindi": [
+      "Bhindi(Ladies Finger)"
+    ],
+    "phool-gobhi": [
+      "Cauliflower"
+    ],
+    "kheera": [
+      "Cucumbar(Kheera)"
+    ],
+    "mirch": [
+      "Green Chilli"
+    ],
+    "aloo": [
+      "Potato"
+    ],
+    "makka": [
+      "Maize"
+    ]
+  },
+  "markets": [
+    {
+      "district": "Saharsa",
+      "market": "Saharsa APMC",
+      "daysInFeed": 6,
+      "crops": {
+        "phool-gobhi": {
+          "days": 2,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "bhindi": {
+          "days": 3,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        },
+        "aloo": {
+          "days": 3,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "parwal": {
+          "days": 1,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Pointed gourd(Parval)"
+          ]
+        },
+        "kheera": {
+          "days": 2,
+          "newest": "2026-11-11",
+          "commodities": [
+            "Cucumbar(Kheera)"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Supaul",
+      "market": "Triveniganj APMC",
+      "daysInFeed": 6,
+      "crops": {
+        "parwal": {
+          "days": 5,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Pointed gourd(Parval)"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 6,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "aloo": {
+          "days": 6,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "mirch": {
+          "days": 5,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Green Chilli"
+          ]
+        }
+      }
+    },
+    {
+      "district": "East Champaran/ Motihari",
+      "market": "Raxaul APMC",
+      "daysInFeed": 6,
+      "crops": {
+        "bhindi": {
+          "days": 6,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        },
+        "aloo": {
+          "days": 5,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 6,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "parwal": {
+          "days": 1,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Pointed gourd(Parval)"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Madhubani",
+      "market": "Benipatti APMC",
+      "daysInFeed": 2,
+      "crops": {
+        "phool-gobhi": {
+          "days": 2,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "aloo": {
+          "days": 2,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "bhindi": {
+          "days": 2,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        },
+        "mirch": {
+          "days": 1,
+          "newest": "2026-11-09",
+          "commodities": [
+            "Green Chilli"
+          ]
+        }
+      }
+    },
+    {
+      "district": "East Champaran/ Motihari",
+      "market": "Madhuban APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "phool-gobhi": {
+          "days": 5,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "aloo": {
+          "days": 5,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "parwal": {
+          "days": 5,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Pointed gourd(Parval)"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Siwan",
+      "market": "Maharjganj APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "aloo": {
+          "days": 5,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 5,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "mirch": {
+          "days": 5,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Green Chilli"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Muzaffarpur",
+      "market": "Bhagwanpur Mandi APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "phool-gobhi": {
+          "days": 5,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "aloo": {
+          "days": 4,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "bhindi": {
+          "days": 4,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Madhubani",
+      "market": "Madhubani APMC",
+      "daysInFeed": 4,
+      "crops": {
+        "bhindi": {
+          "days": 4,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 4,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "aloo": {
+          "days": 4,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Buxar",
+      "market": "Buxur APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "mirch": {
+          "days": 3,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Green Chilli"
+          ]
+        },
+        "aloo": {
+          "days": 4,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 4,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Supaul",
+      "market": "Supaul APMC",
+      "daysInFeed": 6,
+      "crops": {
+        "aloo": {
+          "days": 2,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 5,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "bhindi": {
+          "days": 4,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Jamui",
+      "market": "Jamui APMC",
+      "daysInFeed": 4,
+      "crops": {
+        "phool-gobhi": {
+          "days": 3,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "aloo": {
+          "days": 3,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "mirch": {
+          "days": 3,
+          "newest": "2026-11-11",
+          "commodities": [
+            "Green Chilli"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Bhagalpur",
+      "market": "Naugachiya APMC",
+      "daysInFeed": 3,
+      "crops": {
+        "parwal": {
+          "days": 3,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Pointed gourd(Parval)"
+          ]
+        },
+        "bhindi": {
+          "days": 3,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 3,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Aurangabad",
+      "market": "Kutumba APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "aloo": {
+          "days": 2,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "mirch": {
+          "days": 1,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Green Chilli"
+          ]
+        },
+        "kheera": {
+          "days": 3,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Cucumbar(Kheera)"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Samastipur",
+      "market": "Tajpur APMC",
+      "daysInFeed": 2,
+      "crops": {
+        "mirch": {
+          "days": 2,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Green Chilli"
+          ]
+        },
+        "parwal": {
+          "days": 1,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Pointed gourd(Parval)"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 1,
+          "newest": "2026-11-09",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Begusarai",
+      "market": "Teghra APMC",
+      "daysInFeed": 2,
+      "crops": {
+        "phool-gobhi": {
+          "days": 2,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "bhindi": {
+          "days": 1,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        },
+        "mirch": {
+          "days": 1,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Green Chilli"
+          ]
+        }
+      }
+    },
+    {
+      "district": "West Chambaran",
+      "market": "Ramnagar APMC",
+      "daysInFeed": 1,
+      "crops": {
+        "aloo": {
+          "days": 1,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 1,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "mirch": {
+          "days": 1,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Green Chilli"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Sheohar",
+      "market": "Sheohar APMC",
+      "daysInFeed": 1,
+      "crops": {
+        "aloo": {
+          "days": 1,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 1,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "bhindi": {
+          "days": 1,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Sheikhpura",
+      "market": "Barbigha APMC",
+      "daysInFeed": 6,
+      "crops": {
+        "kheera": {
+          "days": 6,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cucumbar(Kheera)"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 6,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Bhagalpur",
+      "market": "Bihpur APMC",
+      "daysInFeed": 7,
+      "crops": {
+        "bhindi": {
+          "days": 5,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 7,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Sheikhpura",
+      "market": "Shekhpura APMC",
+      "daysInFeed": 6,
+      "crops": {
+        "kheera": {
+          "days": 6,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cucumbar(Kheera)"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 6,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Kaimur/Bhabhua",
+      "market": "Mohana APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "aloo": {
+          "days": 5,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 5,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Gaya",
+      "market": "Tekari APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "bhindi": {
+          "days": 2,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 4,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Supaul",
+      "market": "Birpur APMC",
+      "daysInFeed": 6,
+      "crops": {
+        "aloo": {
+          "days": 3,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 2,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Buxar",
+      "market": "Dumarao APMC",
+      "daysInFeed": 3,
+      "crops": {
+        "phool-gobhi": {
+          "days": 3,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "mirch": {
+          "days": 1,
+          "newest": "2026-11-12",
+          "commodities": [
+            "Green Chilli"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Kaimur/Bhabhua",
+      "market": "Kaimur APMC",
+      "daysInFeed": 2,
+      "crops": {
+        "phool-gobhi": {
+          "days": 2,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "aloo": {
+          "days": 1,
+          "newest": "2026-11-09",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Samastipur",
+      "market": "Saidpurhat APMC",
+      "daysInFeed": 2,
+      "crops": {
+        "makka": {
+          "days": 2,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Maize"
+          ]
+        },
+        "aloo": {
+          "days": 1,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Gaya",
+      "market": "Gaya APMC",
+      "daysInFeed": 4,
+      "crops": {
+        "phool-gobhi": {
+          "days": 1,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "bhindi": {
+          "days": 1,
+          "newest": "2026-11-11",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Luckeesarai",
+      "market": "Surjyagarha APMC",
+      "daysInFeed": 1,
+      "crops": {
+        "phool-gobhi": {
+          "days": 1,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Cauliflower"
+          ]
+        },
+        "aloo": {
+          "days": 1,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "East Champaran/ Motihari",
+      "market": "Motihari APMC",
+      "daysInFeed": 6,
+      "crops": {
+        "aloo": {
+          "days": 6,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Bhojpur",
+      "market": "Aarah APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "aloo": {
+          "days": 5,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Begusarai",
+      "market": "Balliah APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "aloo": {
+          "days": 5,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Banka",
+      "market": "Barahat APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "aloo": {
+          "days": 5,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Chhapra",
+      "market": "Chhapra APMC",
+      "daysInFeed": 6,
+      "crops": {
+        "aloo": {
+          "days": 5,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Nalanda",
+      "market": "Harnaut APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "aloo": {
+          "days": 5,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Kaithar",
+      "market": "Barari APMC",
+      "daysInFeed": 5,
+      "crops": {
+        "phool-gobhi": {
+          "days": 4,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Vaishali",
+      "market": "Hajipur APMC",
+      "daysInFeed": 4,
+      "crops": {
+        "aloo": {
+          "days": 4,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "West Chambaran",
+      "market": "Narkatiaganj APMC",
+      "daysInFeed": 6,
+      "crops": {
+        "phool-gobhi": {
+          "days": 4,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Cauliflower"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Bhagalpur",
+      "market": "Bhagalpur APMC",
+      "daysInFeed": 3,
+      "crops": {
+        "bhindi": {
+          "days": 3,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Bhindi(Ladies Finger)"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Darbhanga",
+      "market": "Darbhanga APMC",
+      "daysInFeed": 4,
+      "crops": {
+        "aloo": {
+          "days": 3,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Aurangabad",
+      "market": "Daunagar APMC",
+      "daysInFeed": 3,
+      "crops": {
+        "aloo": {
+          "days": 3,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Sitamarhi",
+      "market": "Sitamarhi APMC",
+      "daysInFeed": 3,
+      "crops": {
+        "aloo": {
+          "days": 3,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Arwal",
+      "market": "Arwal APMC",
+      "daysInFeed": 2,
+      "crops": {
+        "aloo": {
+          "days": 2,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Jamui",
+      "market": "Sikandara APMC",
+      "daysInFeed": 2,
+      "crops": {
+        "aloo": {
+          "days": 2,
+          "newest": "2026-11-14",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Luckeesarai",
+      "market": "Lakhisarai APMC",
+      "daysInFeed": 1,
+      "crops": {
+        "aloo": {
+          "days": 1,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Bhojpur",
+      "market": "Piro APMC",
+      "daysInFeed": 1,
+      "crops": {
+        "aloo": {
+          "days": 1,
+          "newest": "2026-11-10",
+          "commodities": [
+            "Potato"
+          ]
+        }
+      }
+    },
+    {
+      "district": "Aurangabad",
+      "market": "Aurangabad APMC",
+      "daysInFeed": 3,
+      "crops": {}
+    },
+    {
+      "district": "Patna",
+      "market": "Bihta APMC",
+      "daysInFeed": 1,
+      "crops": {}
+    },
+    {
+      "district": "Khagaria",
+      "market": "Mansi Mandi APMC",
+      "daysInFeed": 2,
+      "crops": {}
+    }
+  ]
+}
