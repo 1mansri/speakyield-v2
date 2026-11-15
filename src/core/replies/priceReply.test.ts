@@ -20,13 +20,13 @@ describe("renderPrice", () => {
   it("speaks market, day, crop, price per kg and source in one standalone sentence pair", () => {
     const { speech, card } = render(parwal, quote());
     expect(speech).toBe("समस्तीपुर मंडी में आज परवल का भाव 20 रुपये किलो रहा. यह भाव सरकारी एगमार्कनेट रिपोर्ट का है.");
-    expect(card).toMatchObject({ kind: "price", unit: "kg", pricePaise: 2_000, dateLabelHi: "आज", stale: false, source: "agmarknet" });
+    expect(card).toMatchObject({ kind: "price", unit: "kg", unitHi: "किलो", pricePaise: 2_000, priceText: "20", dateLabelHi: "आज", stale: false, staleLabelHi: null, source: "agmarknet" });
   });
 
   it("gives grain prices per quintal", () => {
     const { speech, card } = render(makka, quote({ modalPaisePerQtl: 215_000 }));
     expect(speech).toContain("2150 रुपये क्विंटल");
-    expect(card).toMatchObject({ unit: "quintal", pricePaise: 215_000 });
+    expect(card).toMatchObject({ unit: "quintal", unitHi: "क्विंटल", pricePaise: 215_000, priceText: "2150" });
   });
 
   it("names a field-reported price as the team's", () => {
@@ -41,7 +41,7 @@ describe("renderPrice", () => {
     ["2026-11-11", "4 दिन पहले", true, true],
   ])("a price from %s says %s; stale=%s", (priceDate, label, stale, speaksAge) => {
     const { speech, card } = render(parwal, quote({ priceDate }));
-    expect(card).toMatchObject({ dateLabelHi: label, stale });
+    expect(card).toMatchObject({ dateLabelHi: label, stale, staleLabelHi: stale ? "पुराना भाव: 4 दिन पहले का" : null });
     expect(speech.includes("दिन पुराना है")).toBe(speaksAge);
   });
 

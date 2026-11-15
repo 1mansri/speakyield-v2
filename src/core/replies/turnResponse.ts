@@ -10,6 +10,10 @@ export interface PriceCard {
   unit: "kg" | "quintal";
   /** Modal price in paise per `unit`. */
   pricePaise: number;
+  /** The same price as shown and spoken: rupees, at most two decimals ("20", "20.83"). */
+  priceText: string;
+  /** "किलो" or "क्विंटल". */
+  unitHi: string;
   modalPaisePerQtl: number;
   market: { slug: string; nameHi: string };
   priceDate: IsoDate;
@@ -17,6 +21,8 @@ export interface PriceCard {
   dateLabelHi: string;
   ageDays: number;
   stale: boolean;
+  /** "पुराना भाव: 13 दिन पहले का" when stale, else null. */
+  staleLabelHi: string | null;
   source: PriceSourceKind;
   sourceLabelHi: string;
 }

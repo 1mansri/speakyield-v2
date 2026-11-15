@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { CropTile } from "@/core/ports/cropCatalog";
 import type { Card, TurnResponse } from "@/core/replies/turnResponse";
 
-type CropTile = { slug: string; nameHi: string };
 type ApiError = { error: { code: string; messageHi: string } };
 type View = { kind: "idle" } | { kind: "loading"; crop: string } | { kind: "card"; card: Card } | { kind: "error"; messageHi: string };
 
@@ -21,9 +21,37 @@ async function post<T>(url: string, body: unknown): Promise<T | ApiError> {
 
 const isError = (r: unknown): r is ApiError => typeof r === "object" && r !== null && "error" in r;
 
-function startSession(): Promise<unknown> {
+/** Set once this phone has started a session, so later visits are not counted as first visits. */
+const SEEN_KEY = "sy_seen";
+
+function seenBefore(): boolean {
+  try {
+    return window.localStorage.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+async function startSession(): Promise<unknown> {
   const villageSlug = new URLSearchParams(window.location.search).get("v") ?? undefined;
-  return post<{ sessionId: string }>("/api/v1/session", { villageSlug, firstVisit: true });
+  const started = await post<{ sessionId: string }>("/api/v1/session", { villageSlug, firstVisit: !seenBefore() });
+  if (!isError(started)) {
+    try {
+      window.localStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      // Private mode or storage blocked: the visit is still served, only counted as a first visit again.
+    }
+  }
+  return started;
+}
+
+/**
+ * Made on the phone for each turn. `randomUUID` exists only over HTTPS (and localhost) on newer
+ * browsers; `getRandomValues` also works on plain HTTP, e.g. the Docker image on a local network.
+ */
+function newTurnId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** Walking skeleton for Phase 0: tap a crop, see the real price card from the database. */
@@ -31,15 +59,17 @@ export function CropPriceButtons({ crops }: { crops: CropTile[] }) {
   const [view, setView] = useState<View>({ kind: "idle" });
   const session = useRef<Promise<unknown> | null>(null);
 
+  // A returning phone already has its session cookie: start a new session only on a first
+  // visit, or when the server says the cookie is gone (SESSION_REQUIRED below).
   useEffect(() => {
-    session.current = startSession().catch(() => null);
+    if (!seenBefore()) session.current = startSession().catch(() => null);
   }, []);
 
   async function ask(crop: string) {
     setView({ kind: "loading", crop });
-    const clientTurnId = crypto.randomUUID();
-    const turn = () => post<TurnResponse>("/api/v1/tap/turn", { clientTurnId, action: "ask_price", payload: { crop } });
     try {
+      const clientTurnId = newTurnId();
+      const turn = () => post<TurnResponse>("/api/v1/tap/turn", { clientTurnId, action: "ask_price", payload: { crop } });
       await session.current;
       // A weak signal may drop the first attempt; the retry carries the same clientTurnId.
       let result = await turn().catch(() => turn());
@@ -83,17 +113,16 @@ function PriceCardView({ card }: { card: Card }) {
   if (card.kind === "no_price") {
     return <p className="text-xl">{card.crop.nameHi} का भाव अभी उपलब्ध नहीं.</p>;
   }
-  const unitHi = card.unit === "kg" ? "किलो" : "क्विंटल";
   return (
     <div data-testid="price-card">
       <p className="text-lg">{card.crop.nameHi}</p>
       <p className="text-5xl font-bold" lang="en">
-        ₹{Number((card.pricePaise / 100).toFixed(2))} <span className="text-2xl" lang="hi">{unitHi}</span>
+        ₹{card.priceText} <span className="text-2xl" lang="hi">{card.unitHi}</span>
       </p>
       <p className="mt-2 text-lg" data-testid="price-meta">
         {card.market.nameHi} मंडी · {card.dateLabelHi} ({card.priceDate}) · {card.sourceLabelHi}
       </p>
-      {card.stale && <p className="mt-1 font-semibold">पुराना भाव: {card.ageDays} दिन पहले का</p>}
+      {card.staleLabelHi && <p className="mt-1 font-semibold">{card.staleLabelHi}</p>}
     </div>
   );
 }

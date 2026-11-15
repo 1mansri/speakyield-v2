@@ -51,8 +51,11 @@ export function renderPrice(input: {
   const pricePaise = crop.unitDisplay === "kg" ? Math.round(quote.modalPaisePerQtl / 100) : quote.modalPaisePerQtl;
   const dateWord = dateLabelHi(ageDays);
 
+  const priceText = rupeesText(pricePaise);
+  const unitHi = UNIT_HI[crop.unitDisplay];
+
   const sentences = [
-    `${quote.market.nameHi} मंडी में ${dateWord} ${crop.nameHi} का भाव ${rupeesText(pricePaise)} रुपये ${UNIT_HI[crop.unitDisplay]} रहा.`,
+    `${quote.market.nameHi} मंडी में ${dateWord} ${crop.nameHi} का भाव ${priceText} रुपये ${unitHi} रहा.`,
     `यह भाव ${SOURCE_SPEECH_HI[quote.source]} का है.`,
   ];
   if (stale) sentences.push(`यह भाव ${ageDays} दिन पुराना है.`);
@@ -64,12 +67,15 @@ export function renderPrice(input: {
       crop: cropRef,
       unit: crop.unitDisplay,
       pricePaise,
+      priceText,
+      unitHi,
       modalPaisePerQtl: quote.modalPaisePerQtl,
       market: quote.market,
       priceDate: quote.priceDate,
       dateLabelHi: dateWord,
       ageDays,
       stale,
+      staleLabelHi: stale ? `पुराना भाव: ${ageDays} दिन पहले का` : null,
       source: quote.source,
       sourceLabelHi: SOURCE_LABEL_HI[quote.source],
     },
