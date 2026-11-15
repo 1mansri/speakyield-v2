@@ -1,4 +1,4 @@
-import { DrizzleHealthProbe, listCrops } from "@/adapters/db/catalogRepo";
+import { DrizzleCropCatalog, DrizzleHealthProbe } from "@/adapters/db/catalogRepo";
 import { createDb } from "@/adapters/db/client";
 import { DrizzleFeedReferenceRepo } from "@/adapters/db/feedReferenceRepo";
 import { DrizzlePriceQuoteRepo } from "@/adapters/db/priceQuoteRepo";
@@ -15,6 +15,7 @@ import { consoleLogger } from "@/adapters/system/logger";
 import type { Channel } from "@/core/ports/sessionRepo";
 import { checkHealth } from "@/core/usecases/checkHealth";
 import { handleTapTurn, type TapTurnInput } from "@/core/usecases/handleTapTurn";
+import { listCrops } from "@/core/usecases/listCrops";
 import { refreshPrices } from "@/core/usecases/refreshPrices";
 import { startSession } from "@/core/usecases/startSession";
 import { config } from "./config";
@@ -115,5 +116,5 @@ export const container = {
   startSession: newSession,
   tapTurn,
   health,
-  crops: () => listCrops(db()),
+  crops: () => listCrops(new DrizzleCropCatalog(db())),
 };

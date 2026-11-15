@@ -1,13 +1,15 @@
 import { max } from "drizzle-orm";
+import type { CropCatalog, CropTile } from "@/core/ports/cropCatalog";
 import type { HealthProbe } from "@/core/ports/healthProbe";
 import { crops, prices } from "./schema";
 import type { Db } from "./types";
 
-export type CropTile = { slug: string; nameHi: string };
+export class DrizzleCropCatalog implements CropCatalog {
+  constructor(private readonly db: Db) {}
 
-/** The crops a farmer can tap, in reference order. One statement. */
-export async function listCrops(db: Db): Promise<CropTile[]> {
-  return db.select({ slug: crops.slug, nameHi: crops.nameHi }).from(crops).orderBy(crops.id);
+  async list(): Promise<CropTile[]> {
+    return this.db.select({ slug: crops.slug, nameHi: crops.nameHi }).from(crops).orderBy(crops.id);
+  }
 }
 
 export class DrizzleHealthProbe implements HealthProbe {

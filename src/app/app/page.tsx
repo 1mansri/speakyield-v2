@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { CropTile } from "@/adapters/db/catalogRepo";
+import type { CropTile } from "@/core/ports/cropCatalog";
 import { container } from "@/composition/container";
 import { CropPriceButtons } from "@/ui/phase0/CropPriceButtons";
 
