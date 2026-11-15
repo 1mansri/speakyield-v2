@@ -6,10 +6,10 @@
 |---|---|---|
 | App | Next.js (App Router) + TypeScript (strict), one deployable | Farmer UI, buyer board, admin screen and API in one project |
 | Package manager | pnpm (version pinned in `packageManager`) | `pnpm-lock.yaml` committed; CI installs with `--frozen-lockfile` |
-| Hosting (primary) | Vercel, functions pinned to Mumbai (`bom1`) | The public link on the deck; pull requests get preview URLs |
+| Hosting (primary) | Vercel, functions pinned to Mumbai (`bom1`) for now | The public link on the deck; pull requests get preview URLs. `bom1` against `sin1` (next to the database) is being measured (D35) |
 | Hosting (standby) | The same app as a Docker image on AWS Lightsail (Mumbai), run by Dokploy | Second live copy on the same database for jury day; also proves the app is not tied to Vercel (D19) |
 | CI/CD | GitHub Actions | Checks on every push; on `main`, builds the image and triggers the Dokploy deploy. Vercel deploys through its own Git integration |
-| Database | Neon Postgres + Drizzle ORM | Pick the nearest region Neon offers (check for Mumbai; otherwise Singapore) |
+| Database | Neon Postgres in AWS Singapore (`ap-southeast-1`) + Drizzle ORM over `pg` (TCP pool) | Neon has no Mumbai region. `pg` gives interactive transactions on Vercel and in Docker (D31) |
 | Background jobs | Inngest | Daily price refresh and clean-up jobs; never in a farmer's request path (D17) |
 | Sign-in | Clerk, for buyers and admins only | Farmers never sign in; Clerk code must not load on `/app` (D10, D18) |
 | Audio storage | Blob storage (Vercel Blob) behind an `AudioStore` port | Cached spoken replies; the hash → URL index stays in Postgres (D20) |
@@ -17,10 +17,10 @@
 | Speech-to-text | Sarvam (primary) behind a port; Gemini audio as second adapter | Chosen by measurement in Phase 4 |
 | Understanding | Rules and lexicon first; Claude Haiku (`claude-haiku-5-5`) only when rules fail | Structured output only; load the `claude-api` skill before writing this adapter |
 | Text-to-speech | Sarvam Bulbul, replies cached by text hash in blob storage | Verify current model IDs in Sarvam docs before coding |
-| Prices | data.gov.in Agmarknet resource `9ef84268-d588-465a-a308-a864a43d0070`, pulled daily into our DB | Never called during a farmer's request |
+| Prices | data.gov.in Agmarknet: daily resource `9ef84268-d588-465a-a308-a864a43d0070` (today's rows only) and history resource `35985678-0d79-46b4-9ed6-6f13308a1d24` (filterable by date), pulled daily into our DB | Never called during a farmer's request. Prices are rupees per quintal (D32) |
 | Distances | Computed once at seed time with the public OSRM demo server, stored in DB | No routing call at request time |
 | Validation | Zod at every boundary | |
-| Tests | Vitest (core), Playwright (smoke) | |
+| Tests | Vitest (core; adapters against an in-process PGlite), Playwright (smoke) | Adapter tests share one PGlite instance (D34) |
 | Styling | Tailwind CSS with our tokens; no component library on the farmer path | Keeps JavaScript small |
 
 ## Shape: ports and adapters (this is how SOLID is enforced)
@@ -140,7 +140,7 @@ The long-term product is a phone call: a farmer rings a number (or gives a misse
   - `prices-refresh-daily`: cron → `refreshPrices` use case (retries with backoff when data.gov.in is slow).
   - `listings-expire`: daily → closes listings older than 7 days.
   - `traces-purge`: daily → deletes `turns` rows older than 30 days.
-  Each function only calls a use case from the container. `pnpm prices:refresh` runs the same use case by hand.
+  Each function only calls a use case from the container. `pnpm prices:refresh` runs the same use case by hand; `pnpm prices:refresh --days N` reads further back once (a backfill, D33).
 - `/api/health` reports database reachability and the age of the newest price.
 
 ## Sign-in boundary (Clerk)

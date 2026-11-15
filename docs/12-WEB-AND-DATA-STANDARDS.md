@@ -79,7 +79,7 @@ An N+1 is one query for a list followed by one more query per row. The rules:
 - **Retries must be safe.** On a weak signal the phone will send the same request twice. Every turn carries a `clientTurnId` made on the phone; a repeat returns the stored response and does not post a second listing.
 - **Jobs are idempotent.** The price refresh is an upsert, so an Inngest retry cannot double-insert.
 - **Across two systems, write the repeatable part first:** for cached speech, put the blob (its name is the hash, so a repeat overwrites the same file), then insert the `tts_cache` row with `ON CONFLICT DO NOTHING`. A crash between the two leaves an unused file, never a row pointing at nothing.
-- **Driver note, verify in the Neon and Drizzle docs before Phase 0:** Neon's HTTP driver runs single statements and non-interactive batches; multi-step transactions need the WebSocket or TCP driver. Choose the driver that supports what `UnitOfWork` needs, on both Vercel and the container.
+- **Driver (settled in Phase 0, D31):** `pg` over TCP, one small pool per instance, attached with `attachDatabasePool` on Vercel. Neon's HTTP driver runs single statements and non-interactive batches only, so it cannot carry `UnitOfWork`; `pg` can, on Vercel and in the container alike.
 
 ## 5. Staying usable on a weak signal
 

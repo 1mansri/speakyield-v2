@@ -9,14 +9,14 @@
 | `villages` | `id`, `slug`, `name_hi`, `block`, `district`, `lat`, `lng` | Malti first |
 | `markets` | `id`, `slug`, `name_hi`, `name_en`, `agmarknet_market`, `district`, `lat`, `lng`, `kind` (`mandi`\|`haat`\|`fpo`\|`village_trader`), `fee_bps` | fee in basis points |
 | `market_distances` | `village_id`, `market_id`, `road_km`, `computed_with`, `computed_at` | filled once by the seed script from OSRM |
-| `prices` | `crop_id`, `market_id`, `price_date`, `min_paise_per_qtl`, `max_…`, `modal_…`, `source` (`agmarknet`\|`field_report`), `source_ref`, `fetched_at` | unique (crop, market, date, source) |
+| `prices` | `crop_id`, `market_id`, `price_date`, `min_paise_per_qtl`, `max_…`, `modal_…`, `source` (`agmarknet`\|`field_report`), `source_ref`, `fetched_at` | unique (crop, market, date, source). The feed gives rupees per quintal (the Agmarknet convention; no data.gov.in page states the unit) and we store paise per quintal |
 | `transport_rates` | `id`, `label`, `base_paise`, `paise_per_qtl_km`, `free_km`, `basis` | one active row; `basis` records where the numbers came from |
 | `buyers` | `id`, `clerk_user_id` (unique), `name`, `town`, `phone`, `crops[]`, `gstin?`, `status` (`pending`\|`approved`\|`blocked`), `approved_by`, `approved_at` | created when a buyer finishes sign-up; none are seeded |
 | `farmers` | `id`, `phone` (encrypted), `phone_hash` (unique, keyed hash for lookup), `village_id`, `phone_verified` (bool, false for now), `consent_notice_version`, `consent_at`, `created_at` | created at a farmer's first posting; no name, no password; the consent fields record which notice the farmer ticked the box for, and when |
 | `sessions` | `id` (random, 128-bit), `channel` (`web`\|`whatsapp`\|`call`), `is_first_visit` (bool, from the phone), `village_id`, `state` (jsonb dialogue state), `created_at`, `last_seen_at` | no personal data |
 | `listings` | `id`, `farmer_id`, `session_id`, `crop_id`, `quantity_kg`, `village_id`, `asking_paise_per_qtl?`, `status` (`open`\|`interest`\|`closed`), `created_at` | |
 | `listing_interests` | `listing_id`, `buyer_id`, `created_at` | unique (listing, buyer) |
-| `turns` | `id`, `session_id`, `client_turn_id` (unique per session; makes retries safe), `input` (`voice`\|`tap`\|`keypad`), `transcript`, `intent` (jsonb), `understood_by` (`rule`\|`llm`\|`none`), `timings` (jsonb: stt, parse, llm, db, tts, total ms), `stt_vendor`, `outcome`, `created_at` | powers the `/admin` trace and the measurements; no audio |
+| `turns` | `id`, `session_id`, `client_turn_id` (unique per session; makes retries safe), `input` (`voice`\|`tap`\|`keypad`), `transcript`, `intent` (jsonb), `understood_by` (`rule`\|`llm`\|`none`), `timings` (jsonb: stt, parse, llm, db, tts, total ms), `stt_vendor`, `outcome`, `response` (jsonb: the exact response sent, replayed for a repeated `client_turn_id`), `created_at` | powers the `/admin` trace and the measurements; no audio |
 | `tts_cache` | `hash` (pk), `mime`, `blob_url`, `text`, `voice`, `created_at` | index only; the audio bytes are in blob storage (D20) |
 | `rate_limits` | `key`, `window_start`, `count` | fixed-window counters |
 
@@ -28,11 +28,11 @@ Slugs, query rules (no N+1), transactions and retry safety are in `12-WEB-AND-DA
 
 - Crops and aliases: from the interviews and deck.
 - Villages: Malti (Ujiarpur) plus two or three nearby census villages; coordinates from OpenStreetMap.
-- Markets: Samastipur (Bazar Samiti) plus the nearest markets that actually appear in the data.gov.in feed for Bihar. **The seed script first downloads one week of the feed and lists which Bihar markets report which of our crops; choose markets from that list.** Record the result in `eval/price-coverage.md` (it is evidence for the dossier's "technical gaps").
+- Markets: Samastipur (Bazar Samiti) plus the nearest markets that actually appear in the data.gov.in feed for Bihar. **`pnpm prices:coverage` reads one week of the feed for Bihar (and 60 days for Samastipur and its neighbouring districts) and lists which markets report which of our crops; the seed's markets are chosen from that list.** Record the result in `eval/price-coverage.md` (it is evidence for the dossier's "technical gaps").
 - Distances: call the OSRM demo server once per village–market pair, store `road_km`.
 - Transport rate: start from the interview (₹100–200 per round trip for 12 km) and state it in `basis`. It is one data point; label the comparison "अनुमानित भाड़ा" (estimated transport).
 - Buyers: none. Buyers sign up themselves; an admin approves them.
-- Prices: only from the daily feed or from field reports. A field report is a real price a team member collected at a named market on a named date, added with `pnpm prices:report` and shown as "टीम द्वारा दर्ज भाव". Where no real price exists, the app says there is none. There are no sample prices.
+- Prices: only from the daily feed or from field reports. The daily job reads the last 3 days; a new database is filled once with `pnpm prices:refresh --days 60` (D33). A field report is a real price a team member collected at a named market on a named date, added with `pnpm prices:report` and shown as "टीम द्वारा दर्ज भाव". Where no real price exists, the app says there is none. There are no sample prices.
 
 ## Net price (pure function in `core/pricing`)
 
@@ -79,4 +79,4 @@ type TurnResponse = {
 
 `speech.audioUrl` is the blob storage address of the cached reply (immutable, CDN-served); there is no audio route in the app.
 
-Errors use one shape: `{ error: { code, messageHi } }` with codes `AUDIO_TOO_LONG`, `RATE_LIMITED`, `STT_UNAVAILABLE`, `BAD_REQUEST`. The client maps every code to a tap-path screen, never to a dead end.
+Errors use one shape: `{ error: { code, messageHi } }` with codes `AUDIO_TOO_LONG`, `RATE_LIMITED`, `STT_UNAVAILABLE`, `BAD_REQUEST`, `SESSION_REQUIRED` (401: no or unknown session cookie; the client starts a new session and repeats the tap) and `SERVICE_UNAVAILABLE` (503: the database could not be reached). The client maps every code to a tap-path screen, never to a dead end.

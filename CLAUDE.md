@@ -36,9 +36,11 @@ Hindi voice-first selling app for smallholder farmers in Samastipur, Bihar. Stag
 - Small files, one responsibility each; no barrel files in `core/`.
 - Commit per task with a clear message; never commit failing tests.
 
-## Commands (create these scripts in Phase 0)
+## Commands
 
-`pnpm dev` · `pnpm dev:jobs` (Inngest dev server) · `pnpm test` · `pnpm test:e2e` · `pnpm lint` · `pnpm typecheck` · `pnpm db:migrate` · `pnpm db:seed` · `pnpm prices:refresh` · `pnpm prices:report` (add a real field-reported price) · `pnpm tts:pregenerate` · `pnpm eval` · `docker compose up --build` (run the production image locally)
+`pnpm dev` · `pnpm dev:jobs` (Inngest dev server) · `pnpm test` (all Vitest) · `pnpm test:unit` (core, no database) · `pnpm test:db` (adapters, in-process PGlite) · `pnpm test:e2e` (Playwright tap path against a running app; `BASE_URL` for a deployed copy) · `pnpm lint` · `pnpm typecheck` · `pnpm db:generate` · `pnpm db:migrate` · `pnpm db:seed` · `pnpm prices:coverage` (feed coverage probe → `eval/price-coverage.*`) · `pnpm prices:refresh` (`--days N` for a one-off backfill) · `pnpm prices:report` (add a real field-reported price) · `docker compose up --build` (run the production image locally). Still to add: `pnpm tts:pregenerate` (Phase 1) and `pnpm eval` (Phase 4).
+
+On Windows, run Vitest from `C:\code\seva-first\prototype` with an uppercase drive letter; from a `c:\` path it fails with "failed to find the current suite".
 
 ## Verifying work
 
