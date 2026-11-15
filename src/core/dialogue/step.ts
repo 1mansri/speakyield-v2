@@ -23,12 +23,12 @@ const idle = (state: DialogueState, lastCrop?: string): DialogueState => {
 
 const keep = (state: DialogueState, misses: number): DialogueState => ({ ...state, misses });
 
-const miss: Handler<IntentKind> = (state) => {
+const miss = (state: DialogueState): StepResult => {
   const misses = state.misses + 1;
   return { state: keep(state, misses), effects: [{ kind: "OfferCropChoices", reason: misses > 1 ? "not_understood_again" : "not_understood" }] };
 };
 
-const notYet: Handler<IntentKind> = (state) => ({
+const notYet = (state: DialogueState): StepResult => ({
   state: idle(state),
   effects: [{ kind: "OfferCropChoices", reason: "not_yet" }],
 });
