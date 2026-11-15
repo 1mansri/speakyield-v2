@@ -1,0 +1,291 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/**
+ * Database schema (docs/04). Money is integer paise, weight integer kg, times UTC.
+ * Column names are snake_case in Postgres (Drizzle `casing: "snake_case"`).
+ */
+
+const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
+
+export const unitDisplay = pgEnum("unit_display", ["kg", "quintal"]);
+export const scriptKind = pgEnum("script_kind", ["devanagari", "latin"]);
+export const marketKind = pgEnum("market_kind", ["mandi", "haat", "fpo", "village_trader"]);
+export const priceSource = pgEnum("price_source", ["agmarknet", "field_report"]);
+export const buyerStatus = pgEnum("buyer_status", ["pending", "approved", "blocked"]);
+export const channel = pgEnum("channel", ["web", "whatsapp", "call"]);
+export const listingStatus = pgEnum("listing_status", ["open", "interest", "closed"]);
+export const turnInput = pgEnum("turn_input", ["voice", "tap", "keypad"]);
+export const understoodBy = pgEnum("understood_by", ["rule", "llm", "none"]);
+
+// --- Reference data (loaded once by drizzle/seed.ts) -------------------------------------
+
+export const crops = pgTable("crops", {
+  id: smallint().primaryKey().generatedAlwaysAsIdentity(),
+  slug: text().notNull().unique(),
+  nameHi: text().notNull(),
+  nameEn: text().notNull(),
+  agmarknetName: text().notNull(),
+  unitDisplay: unitDisplay().notNull(),
+  photo: text(),
+});
+
+export const cropAliases = pgTable(
+  "crop_aliases",
+  {
+    cropId: smallint()
+      .notNull()
+      .references(() => crops.id, { onDelete: "cascade" }),
+    alias: text().notNull(),
+    script: scriptKind().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.cropId, t.alias] })],
+);
+
+export const villages = pgTable("villages", {
+  id: smallint().primaryKey().generatedAlwaysAsIdentity(),
+  slug: text().notNull().unique(),
+  nameHi: text().notNull(),
+  block: text().notNull(),
+  district: text().notNull(),
+  lat: doublePrecision().notNull(),
+  lng: doublePrecision().notNull(),
+});
+
+export const markets = pgTable(
+  "markets",
+  {
+    id: smallint().primaryKey().generatedAlwaysAsIdentity(),
+    slug: text().notNull().unique(),
+    nameHi: text().notNull(),
+    nameEn: text().notNull(),
+    /** Market name exactly as the data.gov.in feed spells it; null for markets not in the feed. */
+    agmarknetMarket: text(),
+    district: text().notNull(),
+    lat: doublePrecision().notNull(),
+    lng: doublePrecision().notNull(),
+    kind: marketKind().notNull(),
+    feeBps: integer().notNull().default(0),
+  },
+  (t) => [
+    unique("markets_agmarknet_unique").on(t.district, t.agmarknetMarket),
+    check("markets_fee_bps_range", sql`${t.feeBps} between 0 and 10000`),
+  ],
+);
+
+export const marketDistances = pgTable(
+  "market_distances",
+  {
+    villageId: smallint()
+      .notNull()
+      .references(() => villages.id, { onDelete: "cascade" }),
+    marketId: smallint()
+      .notNull()
+      .references(() => markets.id, { onDelete: "cascade" }),
+    roadKm: doublePrecision().notNull(),
+    computedWith: text().notNull(),
+    computedAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.villageId, t.marketId] }),
+    index("market_distances_village_idx").on(t.villageId),
+    check("market_distances_positive", sql`${t.roadKm} >= 0`),
+  ],
+);
+
+export const transportRates = pgTable(
+  "transport_rates",
+  {
+    id: smallint().primaryKey().generatedAlwaysAsIdentity(),
+    label: text().notNull(),
+    basePaise: integer().notNull(),
+    paisePerQtlKm: integer().notNull(),
+    freeKm: integer().notNull(),
+    /** Where the numbers came from (docs/04: one interview data point, stated openly). */
+    basis: text().notNull(),
+    active: boolean().notNull().default(true),
+  },
+  (t) => [
+    uniqueIndex("transport_rates_one_active").on(t.active).where(sql`${t.active}`),
+    check("transport_rates_non_negative", sql`${t.basePaise} >= 0 and ${t.paisePerQtlKm} >= 0 and ${t.freeKm} >= 0`),
+  ],
+);
+
+// --- Prices ---------------------------------------------------------------------------------
+
+export const prices = pgTable(
+  "prices",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    cropId: smallint()
+      .notNull()
+      .references(() => crops.id),
+    marketId: smallint()
+      .notNull()
+      .references(() => markets.id),
+    priceDate: date({ mode: "string" }).notNull(),
+    minPaisePerQtl: integer().notNull(),
+    maxPaisePerQtl: integer().notNull(),
+    modalPaisePerQtl: integer().notNull(),
+    source: priceSource().notNull(),
+    /** Feed variety/grade, or who recorded a field report and where. */
+    sourceRef: text().notNull(),
+    fetchedAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [
+    unique("prices_crop_market_date_source").on(t.cropId, t.marketId, t.priceDate, t.source),
+    index("prices_crop_market_date_idx").on(t.cropId, t.marketId, t.priceDate.desc()),
+    check(
+      "prices_positive",
+      sql`${t.minPaisePerQtl} > 0 and ${t.maxPaisePerQtl} > 0 and ${t.modalPaisePerQtl} > 0`,
+    ),
+  ],
+);
+
+// --- People --------------------------------------------------------------------------------
+
+export const buyers = pgTable("buyers", {
+  id: uuid().primaryKey(),
+  clerkUserId: text().notNull().unique(),
+  name: text().notNull(),
+  town: text().notNull(),
+  phone: text().notNull(),
+  crops: smallint().array().notNull().default(sql`'{}'::smallint[]`),
+  gstin: text(),
+  status: buyerStatus().notNull().default("pending"),
+  approvedBy: text(),
+  approvedAt: timestamp({ withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const farmers = pgTable("farmers", {
+  id: uuid().primaryKey(),
+  /** AES-GCM ciphertext (docs/06); never logged, never sent to a model. */
+  phone: text().notNull(),
+  /** Keyed hash of the number, for lookup without decrypting. */
+  phoneHash: text().notNull().unique(),
+  villageId: smallint().references(() => villages.id),
+  phoneVerified: boolean().notNull().default(false),
+  consentNoticeVersion: text().notNull(),
+  consentAt: timestamp({ withTimezone: true }).notNull(),
+  createdAt: createdAt(),
+});
+
+// --- Sessions, listings, turns ---------------------------------------------------------------
+
+export const sessions = pgTable("sessions", {
+  /** Random 128-bit id (base64url); no personal data. */
+  id: text().primaryKey(),
+  channel: channel().notNull().default("web"),
+  isFirstVisit: boolean().notNull(),
+  villageId: smallint().references(() => villages.id),
+  state: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: createdAt(),
+  lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+export const listings = pgTable(
+  "listings",
+  {
+    id: uuid().primaryKey(),
+    farmerId: uuid()
+      .notNull()
+      .references(() => farmers.id),
+    sessionId: text().references(() => sessions.id, { onDelete: "set null" }),
+    cropId: smallint()
+      .notNull()
+      .references(() => crops.id),
+    quantityKg: integer().notNull(),
+    villageId: smallint()
+      .notNull()
+      .references(() => villages.id),
+    askingPaisePerQtl: integer(),
+    status: listingStatus().notNull().default("open"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("listings_status_created_idx").on(t.status, t.createdAt.desc()),
+    check("listings_quantity_positive", sql`${t.quantityKg} > 0`),
+    check("listings_asking_positive", sql`${t.askingPaisePerQtl} is null or ${t.askingPaisePerQtl} > 0`),
+  ],
+);
+
+export const listingInterests = pgTable(
+  "listing_interests",
+  {
+    listingId: uuid()
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    buyerId: uuid()
+      .notNull()
+      .references(() => buyers.id),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.listingId, t.buyerId] })],
+);
+
+export type TurnTimings = Partial<Record<"stt" | "parse" | "llm" | "db" | "tts" | "total", number>>;
+
+export const turns = pgTable(
+  "turns",
+  {
+    id: uuid().primaryKey(),
+    sessionId: text()
+      .notNull()
+      .references(() => sessions.id, { onDelete: "cascade" }),
+    /** Made on the phone; a repeat returns the stored response (docs/12 §4.3). */
+    clientTurnId: text().notNull(),
+    input: turnInput().notNull(),
+    transcript: text(),
+    intent: jsonb().$type<Record<string, unknown>>(),
+    understoodBy: understoodBy().notNull(),
+    timings: jsonb().$type<TurnTimings>().notNull(),
+    sttVendor: text(),
+    outcome: text().notNull(),
+    /** The exact response sent, so a retried clientTurnId gets the same answer. */
+    response: jsonb().$type<Record<string, unknown>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("turns_session_client_turn").on(t.sessionId, t.clientTurnId),
+    index("turns_session_created_idx").on(t.sessionId, t.createdAt),
+  ],
+);
+
+// --- Caches and counters ---------------------------------------------------------------------
+
+export const ttsCache = pgTable("tts_cache", {
+  hash: text().primaryKey(),
+  mime: text().notNull(),
+  blobUrl: text().notNull(),
+  text: text().notNull(),
+  voice: text().notNull(),
+  createdAt: createdAt(),
+});
+
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text().notNull(),
+    windowStart: timestamp({ withTimezone: true }).notNull(),
+    count: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);
