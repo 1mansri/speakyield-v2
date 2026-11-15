@@ -11,7 +11,8 @@ type Alias = { alias: string; script: "devanagari" | "latin" };
  * The seven crops (docs/01): the interview crops plus the deck's maize and potato.
  * `agmarknetName` must match the feed's commodity name exactly; it is confirmed against
  * eval/price-coverage.md ("How the feed names our crops").
- * Aliases are the common spoken and written names; evaluation errors add more (docs/05).
+ * Aliases are the common spoken and written names, a few spelling variants a recogniser writes
+ * (पड़वल, खिरा, आलु) and the Maithili/Bhojpuri मिरचाई; evaluation errors add more (docs/05).
  */
 export const CROPS: (typeof crops.$inferInsert & { aliases: Alias[] })[] = [
   {
