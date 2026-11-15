@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { fromIndianDate, toIndianDate, type IsoDate } from "@/core/domain/dates";
+import { addDays, fromIndianDate, istDate, toIndianDate, type IsoDate } from "@/core/domain/dates";
 import type { RawPrice } from "@/core/domain/price";
+import type { Clock } from "@/core/ports/clock";
 import type { PriceSource } from "@/core/ports/priceSource";
 
 /**
@@ -19,6 +20,8 @@ export type AgmarknetOptions = {
   pageSize: number;
   maxPages: number;
   timeoutMs: number;
+  /** Decides which dates the daily resource can hold (today in India, and yesterday as a margin). */
+  clock: Clock;
   fetch?: typeof fetch;
 };
 
@@ -67,9 +70,12 @@ export class AgmarknetSource implements PriceSource {
   }
 
   async fetchDaily(date: IsoDate, state: string): Promise<RawPrice[]> {
-    const { dailyResourceId, historyResourceId } = this.options;
+    const { dailyResourceId, historyResourceId, clock } = this.options;
+    // The daily resource holds today's rows only: reading it for an older date doubles the
+    // requests to a rate-limited feed, and its failure would discard a good history read.
+    const dailyMayHold = date >= addDays(istDate(clock.now()), -1);
     const [daily, history] = await Promise.all([
-      this.readAll(dailyResourceId, { "filters[state.keyword]": state }),
+      dailyMayHold ? this.readAll(dailyResourceId, { "filters[state.keyword]": state }) : Promise.resolve([]),
       this.readAll(historyResourceId, { "filters[State]": state, "filters[Arrival_Date]": toIndianDate(date) }),
     ]);
 

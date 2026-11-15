@@ -7,7 +7,7 @@ export interface FeedMatch {
   rows: PriceRow[];
   /** Feed rows that are not one of our crops in one of our markets. */
   unmatched: number;
-  /** Rows dropped because the feed's numbers were impossible (zero, or min above max). */
+  /** Rows dropped because the feed's numbers were impossible (zero, min above max, or modal outside min–max). */
   invalid: number;
 }
 
@@ -33,7 +33,13 @@ export function feedRowsToPrices(raw: RawPrice[], reference: FeedReference, fetc
       unmatched += 1;
       continue;
     }
-    const sane = r.minRsPerQtl > 0 && r.maxRsPerQtl > 0 && r.modalRsPerQtl > 0 && r.minRsPerQtl <= r.maxRsPerQtl;
+    // The modal is the number we store and speak; one outside min–max is a data-entry error
+    // (an extra digit), not a price. None of the 304 rows read from Sep to Nov 2026 was outside.
+    const sane =
+      r.minRsPerQtl > 0 &&
+      r.minRsPerQtl <= r.maxRsPerQtl &&
+      r.modalRsPerQtl >= r.minRsPerQtl &&
+      r.modalRsPerQtl <= r.maxRsPerQtl;
     if (!sane) {
       invalid += 1;
       continue;

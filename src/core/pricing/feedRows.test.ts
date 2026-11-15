@@ -63,12 +63,28 @@ describe("feedRowsToPrices", () => {
 
   it("drops impossible numbers instead of storing them", () => {
     const result = feedRowsToPrices(
-      [raw({ modalRsPerQtl: 0 }), raw({ minRsPerQtl: 2000, maxRsPerQtl: 1000 })],
+      [
+        raw({ modalRsPerQtl: 0 }),
+        raw({ minRsPerQtl: 2000, maxRsPerQtl: 1000 }),
+        // An extra digit in the modal: min 1200, max 1600, modal 14000.
+        raw({ modalRsPerQtl: 14_000 }),
+        raw({ modalRsPerQtl: 1_100 }),
+      ],
       reference,
       at,
     );
     expect(result.rows).toEqual([]);
-    expect(result.invalid).toBe(2);
+    expect(result.invalid).toBe(4);
+  });
+
+  it("keeps a modal equal to min or max", () => {
+    const result = feedRowsToPrices(
+      [raw({ minRsPerQtl: 1400, maxRsPerQtl: 1400, modalRsPerQtl: 1400 }), raw({ arrivalDate: "2026-11-13", modalRsPerQtl: 1600 })],
+      reference,
+      at,
+    );
+    expect(result.invalid).toBe(0);
+    expect(result.rows).toHaveLength(2);
   });
 
   it("keeps one real reported row when several varieties report the same day: the lower median", () => {

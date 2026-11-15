@@ -51,6 +51,7 @@ const priceSource = lazy(
       pageSize: config.agmarknet.pageSize,
       maxPages: config.agmarknet.maxPages,
       timeoutMs: config.agmarknet.timeoutMs,
+      clock,
     }),
 );
 

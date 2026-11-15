@@ -7,6 +7,8 @@ import { InMemoryPriceSource } from "./inMemoryPriceSource";
 import { DAILY_ID, fakeDataGov, HISTORY_ID, type FeedFixture } from "./testing/fakeDataGovServer";
 
 const TODAY = "15/11/2026";
+/** The same day as TODAY, in India: the adapter reads the daily resource only for today and yesterday. */
+const clock = { now: () => new Date("2026-11-15T12:00:00+05:30") };
 
 const fixtures: FeedFixture[] = [
   { state: "Bihar", district: "Samastipur", market: "Samastipur", commodity: "Potato", variety: "Local", grade: "FAQ", date: TODAY, min: 1200, max: 1600, modal: 1400 },
@@ -38,6 +40,7 @@ const agmarknet = (fetchFn: typeof fetch, pageSize = 1000) =>
     pageSize,
     maxPages: 10,
     timeoutMs: 1_000,
+    clock,
     fetch: fetchFn,
   });
 
@@ -130,6 +133,18 @@ describe("AgmarknetSource", () => {
     expect(String(error)).not.toContain("test-key-not-real");
   });
 
+  it("reads the daily resource only for today and yesterday; older dates read history alone", async () => {
+    const resourcesRead = async (date: string) => {
+      const server = fakeDataGov(fixtures, { today: TODAY });
+      await agmarknet(server.fetchFn).fetchDaily(date, "Bihar");
+      return server.calls.map((u) => (u.pathname.endsWith(DAILY_ID) ? "daily" : "history")).sort();
+    };
+    expect(await resourcesRead("2026-11-15")).toEqual(["daily", "history"]);
+    expect(await resourcesRead("2026-11-14")).toEqual(["daily", "history"]);
+    expect(await resourcesRead("2026-11-13")).toEqual(["history"]);
+    expect(await resourcesRead("2026-09-20")).toEqual(["history"]);
+  });
+
   it("fails with a timeout message when the API is slow", async () => {
     const slow: typeof fetch = (_input, init) =>
       new Promise((_resolve, reject) => {
@@ -143,6 +158,7 @@ describe("AgmarknetSource", () => {
       pageSize: 10,
       maxPages: 2,
       timeoutMs: 50,
+      clock,
       fetch: slow,
     });
     await expect(source.fetchDaily("2026-11-14", "Bihar")).rejects.toThrow(/timed out after 50 ms/);
