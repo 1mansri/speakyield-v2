@@ -102,6 +102,13 @@
   transform: scale(0.97);
 }
 
+/* A drawn icon inside a button, sized to the button's text. */
+.fa-glyph {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+}
+
 .fa-btn:focus-visible,
 .fa-tile:focus-visible,
 .fa-mic:focus-visible {

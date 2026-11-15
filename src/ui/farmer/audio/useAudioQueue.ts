@@ -14,8 +14,23 @@ const SILENCE =
 
 type Outcome = "ended" | "error" | "stopped";
 
+/**
+ * A clip that never starts, stops moving, or never fires "ended" must not leave the screen saying
+ * "सुनिए…" for ever: the watchdog settles it. Before the first sound the allowance covers a slow
+ * download on a village network; once playing, the position must keep moving.
+ */
+const START_ALLOWANCE_MS = 8_000;
+const STALL_ALLOWANCE_MS = 3_000;
+const WATCH_EVERY_MS = 500;
+/** Within this of the end counts as "ended" (some browsers stop just short without the event). */
+const END_SLACK_S = 0.25;
+
 let element: HTMLAudioElement | null = null;
 let settle: ((o: Outcome) => void) | null = null;
+let watchdog: ReturnType<typeof setInterval> | null = null;
+let lastPosition = 0;
+let lastMovedAt = 0;
+let started = false;
 const listeners = new Set<(speaking: boolean) => void>();
 
 function setSpeaking(speaking: boolean) {
@@ -23,17 +38,36 @@ function setSpeaking(speaking: boolean) {
 }
 
 function finish(outcome: Outcome) {
+  if (watchdog) clearInterval(watchdog);
+  watchdog = null;
   const s = settle;
   settle = null;
   setSpeaking(false);
   s?.(outcome);
 }
 
+function watch(el: HTMLAudioElement) {
+  if (!settle) return;
+  const now = Date.now();
+  if (el.currentTime !== lastPosition) {
+    lastPosition = el.currentTime;
+    lastMovedAt = now;
+    started = true;
+    return;
+  }
+  if (now - lastMovedAt < (started ? STALL_ALLOWANCE_MS : START_ALLOWANCE_MS)) return;
+  const nearEnd = Number.isFinite(el.duration) && el.duration > 0 && el.currentTime >= el.duration - END_SLACK_S;
+  el.pause();
+  finish(nearEnd ? "ended" : "error");
+}
+
 function audioElement(): HTMLAudioElement {
   if (element) return element;
   element = new Audio();
   element.preload = "auto";
-  element.addEventListener("ended", () => finish("ended"));
+  element.addEventListener("ended", () => {
+    if (settle) finish("ended");
+  });
   element.addEventListener("error", () => {
     if (settle) finish("error");
   });
@@ -59,7 +93,10 @@ export function stopAudio(): void {
   finish("stopped");
 }
 
-/** Plays one clip; resolves "ended", "error" (bad URL, blocked) or "stopped" (replaced or stopped). */
+/**
+ * Plays one clip; always resolves: "ended", "error" (bad URL, blocked, never started or stalled:
+ * see the watchdog) or "stopped" (replaced or stopped).
+ */
 export function playAudio(url: string): Promise<Outcome> {
   const el = audioElement();
   stopAudio();
@@ -67,6 +104,10 @@ export function playAudio(url: string): Promise<Outcome> {
     settle = resolve;
     setSpeaking(true);
     el.src = url;
+    lastPosition = 0;
+    lastMovedAt = Date.now();
+    started = false;
+    watchdog = setInterval(() => watch(el), WATCH_EVERY_MS);
     el.play().catch(() => {
       if (settle === resolve) finish("error");
     });

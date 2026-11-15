@@ -3,8 +3,9 @@
 import { MicGlyph } from "../components/MicDock";
 
 /**
- * Screen 1. The tap on "शुरू करें" only unlocks sound; it never asks for the microphone (docs/03
- * "First visit", step 2). Inside an in-app browser on Android, one big button reopens the page in Chrome.
+ * Screen 1. The tap on "शुरू करें", or on the big red mic (a farmer taps what looks tappable), only
+ * unlocks sound; it never asks for the microphone (docs/03 "First visit", step 2). Inside an in-app
+ * browser on Android, one big button reopens the page in Chrome.
  */
 export function Welcome(props: { onStart: () => void; chromeUrl: string | null }) {
   return (
@@ -15,10 +16,10 @@ export function Welcome(props: { onStart: () => void; chromeUrl: string | null }
         </h1>
         <p className="fa-welcome-line">सब्ज़ी का आज का मंडी भाव, बोलकर पूछिए.</p>
       </div>
-      <div className="fa-micwrap fa-welcome-mark" aria-hidden="true">
-        <span className="fa-mic" style={{ cursor: "default" }}>
+      <div className="fa-micwrap fa-welcome-mark">
+        <button type="button" className="fa-mic" onClick={props.onStart} aria-label="शुरू करें" data-testid="start-mic">
           <MicGlyph />
-        </span>
+        </button>
       </div>
       <div className="fa-welcome-actions">
         {props.chromeUrl && (

@@ -49,9 +49,9 @@ test("first visit: story, then a price by one tap with market, date and source; 
   await expectAnswer(page);
   expect(micAsked).toBe(false);
 
-  // Second visit: no story, straight to the crops.
+  // Second visit: no story, straight to the crops. The big mic on the welcome screen starts the app too.
   await page.reload();
-  await page.getByTestId("start").click();
+  await page.getByTestId("start-mic").click();
   await expect(page.getByTestId("story")).toHaveCount(0);
   await expect(page.locator("button[data-crop]").first()).toBeVisible();
 });

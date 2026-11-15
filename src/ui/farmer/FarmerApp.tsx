@@ -11,6 +11,7 @@ import { playAudio, prefetchAudio, stopAudio, unlockAudio, useAudioQueue } from 
 import { micPermission, recordingMime, useRecorder, type ListenTimings } from "./audio/useRecorder";
 import { CropTile } from "./components/CropTile";
 import { MicDock, type MicState } from "./components/MicDock";
+import { ReplayGlyph } from "./components/ReplayGlyph";
 import { PriceAnswer } from "./components/PriceAnswer";
 import { chromeIntentUrl, isAndroid, isInAppBrowser } from "./inAppBrowser";
 import { readMemory, remember, type DeviceMemory } from "./memory";
@@ -157,12 +158,16 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
       buzz();
       stopAudio();
       setPulseTiles(false);
+      // "भाव देख रहे हैं…" lasts only while the server works; once the answer is here the mic shows
+      // "सुनिए…" while it plays, and "बोलिए" when it ends or fails.
       setWorking("tap");
+      let result: TurnOutcome;
       try {
-        await handle(await askPrice(slug), "tap");
+        result = await askPrice(slug);
       } finally {
         setWorking(false);
       }
+      await handle(result, "tap");
     },
     [handle, rec.listening, working],
   );
@@ -180,11 +185,13 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
         memory.current = remember({ micGranted: true });
         playEarcon("heard");
         setWorking("voice");
+        let result: TurnOutcome;
         try {
-          await handle(await sendVoice(outcome.clip), "voice");
+          result = await sendVoice(outcome.clip);
         } finally {
           setWorking(false);
         }
+        await handle(result, "voice");
       } else if (outcome.kind === "no_speech") {
         memory.current = remember({ micGranted: true });
         playEarcon("miss");
@@ -354,7 +361,8 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
           <PriceAnswer card={view.card} />
           <div className="fa-actions">
             <button type="button" className="fa-btn" onClick={replay}>
-              🔁 दोबारा सुनिए
+              <ReplayGlyph />
+              दोबारा सुनिए
             </button>
             {view.nextActions.map((a) => (
               <button
@@ -401,7 +409,8 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
           <div className="fa-spacer" />
           <nav className="fa-bar">
             <button type="button" className="fa-btn" onClick={replay}>
-              🔁 दोबारा सुनिए
+              <ReplayGlyph />
+              दोबारा सुनिए
             </button>
             <button type="button" className="fa-btn" onClick={help}>
               मदद
@@ -419,7 +428,8 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
           <div className="fa-spacer" />
           <nav className="fa-bar">
             <button type="button" className="fa-btn" onClick={replay}>
-              🔁 दोबारा सुनिए
+              <ReplayGlyph />
+              दोबारा सुनिए
             </button>
             <button type="button" className="fa-btn" onClick={help}>
               मदद
