@@ -17,6 +17,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { TurnResponse } from "@/core/replies/turnResponse";
 
 /**
  * Database schema (docs/04). Money is integer paise, weight integer kg, times UTC.
@@ -260,7 +261,7 @@ export const turns = pgTable(
     sttVendor: text(),
     outcome: text().notNull(),
     /** The exact response sent, so a retried clientTurnId gets the same answer. */
-    response: jsonb().$type<Record<string, unknown>>().notNull(),
+    response: jsonb().$type<TurnResponse>().notNull(),
     createdAt: createdAt(),
   },
   (t) => [

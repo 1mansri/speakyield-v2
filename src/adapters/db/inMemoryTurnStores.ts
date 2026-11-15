@@ -1,0 +1,74 @@
+import type { CropInfo, PriceQuote, PriceQuoteRepo } from "@/core/ports/priceQuoteRepo";
+import type { NewSession, SessionRecord, SessionRepo } from "@/core/ports/sessionRepo";
+import type { TurnRecord, TurnRepo } from "@/core/ports/turnRepo";
+import type { TurnResponse } from "@/core/replies/turnResponse";
+
+/** In-memory fakes for the turn path; they pass the same contract tests as the Drizzle repos. */
+
+export class InMemorySessionRepo implements SessionRepo {
+  readonly rows = new Map<string, SessionRecord & { isFirstVisit: boolean; lastSeenAt: number }>();
+
+  constructor(private readonly villageIdsBySlug: Record<string, number>) {}
+
+  async create(s: NewSession): Promise<SessionRecord> {
+    if (this.rows.has(s.id)) throw new Error("duplicate session id");
+    const villageId = (s.villageSlug && this.villageIdsBySlug[s.villageSlug]) || this.villageIdsBySlug[s.fallbackVillageSlug] || null;
+    const record = { id: s.id, channel: s.channel, villageId };
+    this.rows.set(s.id, { ...record, isFirstVisit: s.isFirstVisit, lastSeenAt: Date.now() });
+    return record;
+  }
+
+  async touch(id: string): Promise<SessionRecord | null> {
+    const row = this.rows.get(id);
+    if (!row) return null;
+    row.lastSeenAt = Date.now();
+    return { id: row.id, channel: row.channel, villageId: row.villageId };
+  }
+}
+
+export class InMemoryTurnRepo implements TurnRepo {
+  readonly rows: TurnRecord[] = [];
+
+  async find(sessionId: string, clientTurnId: string): Promise<TurnResponse | null> {
+    return this.rows.find((t) => t.sessionId === sessionId && t.clientTurnId === clientTurnId)?.response ?? null;
+  }
+
+  async record(turn: TurnRecord): Promise<boolean> {
+    if (this.rows.some((t) => t.sessionId === turn.sessionId && t.clientTurnId === turn.clientTurnId)) return false;
+    this.rows.push(structuredClone(turn));
+    return true;
+  }
+}
+
+export type QuoteCandidate = PriceQuote & { cropSlug: string; villageId: number };
+
+export class InMemoryPriceQuoteRepo implements PriceQuoteRepo {
+  constructor(
+    private readonly crops: CropInfo[],
+    private readonly candidates: QuoteCandidate[],
+  ) {}
+
+  async latestForVillage(cropSlug: string, villageId: number | null) {
+    const crop = this.crops.find((c) => c.slug === cropSlug);
+    if (!crop) return null;
+    const best = this.candidates
+      .filter((c) => c.cropSlug === cropSlug && c.villageId === villageId)
+      .sort(
+        (a, b) =>
+          b.priceDate.localeCompare(a.priceDate) ||
+          a.roadKm - b.roadKm ||
+          Number(b.source === "agmarknet") - Number(a.source === "agmarknet"),
+      )[0];
+    if (!best) return { crop, quote: null };
+    const quote: PriceQuote = {
+      market: best.market,
+      roadKm: best.roadKm,
+      priceDate: best.priceDate,
+      minPaisePerQtl: best.minPaisePerQtl,
+      maxPaisePerQtl: best.maxPaisePerQtl,
+      modalPaisePerQtl: best.modalPaisePerQtl,
+      source: best.source,
+    };
+    return { crop, quote };
+  }
+}

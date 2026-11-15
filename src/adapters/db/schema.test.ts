@@ -58,7 +58,14 @@ describe("migrations and constraints", () => {
       understoodBy: "none" as const,
       timings: {},
       outcome: "ok",
-      response: {},
+      response: {
+        turnId: "00000000-0000-4000-8000-000000000001",
+        screen: "price" as const,
+        card: { kind: "no_price" as const, crop: { slug: "parwal", nameHi: "परवल" } },
+        speech: { text: "", audioUrl: null },
+        nextActions: [],
+        trace: [],
+      },
     };
     await db.insert(turns).values(turn);
     await expect(db.insert(turns).values({ ...turn, id: "00000000-0000-4000-8000-000000000002" })).rejects.toThrow();
