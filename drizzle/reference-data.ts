@@ -18,7 +18,7 @@ export const CROPS: (typeof crops.$inferInsert & { aliases: Alias[] })[] = [
     slug: "parwal",
     nameHi: "परवल",
     nameEn: "Pointed gourd",
-    agmarknetName: "Pointed gourd (Parval)",
+    agmarknetName: "Pointed gourd(Parval)",
     unitDisplay: "kg",
     aliases: [
       { alias: "परवल", script: "devanagari" },

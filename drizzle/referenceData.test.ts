@@ -1,0 +1,21 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { CROPS } from "./reference-data";
+
+// eval/price-coverage.json is written by `pnpm prices:coverage` from the live feed. Matching on the
+// commodity name is exact, so a seeded name the feed does not use silently drops every price row.
+const coverage = z
+  .object({ commodities: z.array(z.string()), cropNames: z.record(z.string(), z.array(z.string())) })
+  .parse(JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../eval/price-coverage.json"), "utf8")));
+
+describe("seeded crop names match the price feed", () => {
+  it.each(CROPS.map((c) => [c.slug, c.agmarknetName] as const))(
+    "%s: agmarknetName %j is a commodity name the feed uses",
+    (slug, agmarknetName) => {
+      expect(coverage.commodities).toContain(agmarknetName);
+      expect(coverage.cropNames[slug] ?? []).toContain(agmarknetName);
+    },
+  );
+});

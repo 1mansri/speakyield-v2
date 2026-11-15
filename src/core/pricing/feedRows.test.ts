@@ -5,7 +5,7 @@ import { feedRowsToPrices } from "./feedRows";
 
 const reference: FeedReference = {
   crops: [
-    { id: 1, agmarknetName: "Pointed gourd (Parval)" },
+    { id: 1, agmarknetName: "Pointed gourd(Parval)" },
     { id: 2, agmarknetName: "Potato" },
   ],
   markets: [{ id: 10, district: "Samastipur", agmarknetMarket: "Samastipur" }],
@@ -89,7 +89,7 @@ describe("feedRowsToPrices", () => {
 
   it("keeps separate rows for separate dates and crops", () => {
     const { rows } = feedRowsToPrices(
-      [raw({}), raw({ arrivalDate: "2026-11-13" }), raw({ commodity: "Pointed gourd (Parval)" })],
+      [raw({}), raw({ arrivalDate: "2026-11-13" }), raw({ commodity: "Pointed gourd(Parval)" })],
       reference,
       at,
     );

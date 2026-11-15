@@ -12,7 +12,7 @@ beforeAll(async () => {
   ({ db, close } = await createTestDb());
   const [crop] = await db
     .insert(crops)
-    .values({ slug: "parwal", nameHi: "परवल", nameEn: "Pointed gourd", agmarknetName: "Pointed gourd (Parval)", unitDisplay: "kg" })
+    .values({ slug: "parwal", nameHi: "परवल", nameEn: "Pointed gourd", agmarknetName: "Pointed gourd(Parval)", unitDisplay: "kg" })
     .returning({ id: crops.id });
   const [market] = await db
     .insert(markets)
