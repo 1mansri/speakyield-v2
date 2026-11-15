@@ -32,3 +32,4 @@ next-env.d.ts
 
 # design exploration screenshots (78 MB); the approved HTML and notes are kept
 design/**/_shots/
+.neon
