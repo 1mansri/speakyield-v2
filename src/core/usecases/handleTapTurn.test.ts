@@ -24,7 +24,7 @@ function setup(opts: { quote?: PriceQuote | null; sessions?: SessionRecord[] } =
   };
   let n = 0;
   const deps: TapTurnDeps = {
-    sessions: { create: async () => ({ id: "x", channel: "web", villageId: null }), touch: async (id) => sessions.get(id) ?? null },
+    sessions: { create: async () => ({ id: "x", channel: "web", villageId: null }), find: async (id) => sessions.get(id) ?? null },
     quotes,
     turns,
     clock: { now: () => new Date("2026-11-15T06:00:00Z") },

@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PriceSourceKind } from "@/core/domain/price";
 import type { PriceQuoteRepo } from "@/core/ports/priceQuoteRepo";
@@ -5,7 +6,7 @@ import type { SessionRepo } from "@/core/ports/sessionRepo";
 import type { TurnRecord, TurnRepo } from "@/core/ports/turnRepo";
 import { InMemoryPriceQuoteRepo, InMemorySessionRepo, InMemoryTurnRepo, type QuoteCandidate } from "./inMemoryTurnStores";
 import { DrizzlePriceQuoteRepo } from "./priceQuoteRepo";
-import { prices } from "./schema";
+import { prices, sessions } from "./schema";
 import { DrizzleSessionRepo } from "./sessionRepo";
 import { createTestDb } from "./testing/pgliteDb";
 import { insertTestReference } from "./testing/referenceFixture";
@@ -17,6 +18,9 @@ type Harness = {
   turns: TurnRepo;
   quotes: PriceQuoteRepo;
   addPrice(p: AddPrice): Promise<void>;
+  /** Test hooks on the session's last-seen time, in epoch milliseconds. */
+  lastSeen(id: string): Promise<number>;
+  setLastSeen(id: string, ms: number): Promise<void>;
   village: number;
   otherVillage: number;
   close?: () => Promise<void>;
@@ -45,6 +49,13 @@ const harnesses: Record<string, () => Promise<Harness>> = {
           fetchedAt: new Date(),
         });
       },
+      lastSeen: async (id) => {
+        const [row] = await db.select({ at: sessions.lastSeenAt }).from(sessions).where(eq(sessions.id, id));
+        return row!.at.getTime();
+      },
+      setLastSeen: async (id, ms) => {
+        await db.update(sessions).set({ lastSeenAt: new Date(ms) }).where(eq(sessions.id, id));
+      },
       village: ids.village,
       otherVillage: ids.otherVillage,
       close,
@@ -52,9 +63,10 @@ const harnesses: Record<string, () => Promise<Harness>> = {
   },
   "in-memory": async () => {
     const candidates: QuoteCandidate[] = [];
+    const sessionRepo = new InMemorySessionRepo({ "village-a": 1, "village-b": 2 });
     return {
-      sessions: new InMemorySessionRepo({ "village-a": 1, "village-b": 2 }),
-      turns: new InMemoryTurnRepo(),
+      sessions: sessionRepo,
+      turns: new InMemoryTurnRepo(sessionRepo),
       quotes: new InMemoryPriceQuoteRepo(
         [
           { id: 1, slug: "crop-a", nameHi: "फ़सल अ", unitDisplay: "kg" },
@@ -75,6 +87,10 @@ const harnesses: Record<string, () => Promise<Harness>> = {
           modalPaisePerQtl: p.modal,
           source: p.source,
         });
+      },
+      lastSeen: async (id) => sessionRepo.rows.get(id)!.lastSeenAt,
+      setLastSeen: async (id, ms) => {
+        sessionRepo.rows.get(id)!.lastSeenAt = ms;
       },
       village: 1,
       otherVillage: 2,
@@ -102,9 +118,11 @@ for (const [name, make] of Object.entries(harnesses)) {
         expect([a.villageId, b.villageId]).toEqual([h.village, h.village]);
       });
 
-      it("touch returns a known session and null for an unknown one", async () => {
-        expect(await h.sessions.touch("sess-1")).toMatchObject({ id: "sess-1" });
-        expect(await h.sessions.touch("missing")).toBeNull();
+      it("find returns a known session without marking it seen, and null for an unknown one", async () => {
+        await h.setLastSeen("sess-1", Date.UTC(2026, 0, 1));
+        expect(await h.sessions.find("sess-1")).toEqual({ id: "sess-1", channel: "web", villageId: h.otherVillage });
+        expect(await h.lastSeen("sess-1")).toBe(Date.UTC(2026, 0, 1));
+        expect(await h.sessions.find("missing")).toBeNull();
       });
     });
 
@@ -136,6 +154,17 @@ for (const [name, make] of Object.entries(harnesses)) {
         const stored = await h.turns.find("sess-1", "c-1");
         expect(stored?.turnId).toBe("00000000-0000-4000-8000-0000000000a1");
         expect(await h.turns.find("sess-1", "c-unknown")).toBeNull();
+      });
+
+      it("mark the session seen in the same write, and not at all for a repeated clientTurnId", async () => {
+        const old = Date.UTC(2026, 0, 1);
+        await h.setLastSeen("sess-1", old);
+        expect(await h.turns.record(turn("c-2", "00000000-0000-4000-8000-0000000000b1"))).toBe(true);
+        expect(await h.lastSeen("sess-1")).toBeGreaterThan(old);
+
+        await h.setLastSeen("sess-1", old);
+        expect(await h.turns.record(turn("c-2", "00000000-0000-4000-8000-0000000000b2"))).toBe(false);
+        expect(await h.lastSeen("sess-1")).toBe(old);
       });
     });
 

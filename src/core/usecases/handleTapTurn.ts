@@ -70,7 +70,7 @@ export async function handleTapTurn(deps: TapTurnDeps, input: TapTurnInput): Pro
   const previous = await deps.turns.find(input.sessionId, input.clientTurnId);
   if (previous) return { status: "ok", response: previous, replayed: true };
 
-  const session = await deps.sessions.touch(input.sessionId);
+  const session = await deps.sessions.find(input.sessionId);
   if (!session) return { status: "no_session" };
 
   const handler = tapHandlers[input.action] as TapHandler<TapRequest>;

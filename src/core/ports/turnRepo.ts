@@ -17,6 +17,10 @@ export interface TurnRecord {
 export interface TurnRepo {
   /** The stored response for a turn already answered, so a retry gets the same answer. */
   find(sessionId: string, clientTurnId: string): Promise<TurnResponse | null>;
-  /** Inserts the turn; false if this (session, clientTurnId) was already recorded. */
+  /**
+   * One statement: inserts the turn and marks its session seen, together or not at all
+   * (CLAUDE.md rule 13 without a transaction's two extra round trips). False, and no write,
+   * if this (session, clientTurnId) was already recorded.
+   */
   record(turn: TurnRecord): Promise<boolean>;
 }

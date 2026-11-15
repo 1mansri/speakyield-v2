@@ -18,16 +18,17 @@ export class InMemorySessionRepo implements SessionRepo {
     return record;
   }
 
-  async touch(id: string): Promise<SessionRecord | null> {
+  async find(id: string): Promise<SessionRecord | null> {
     const row = this.rows.get(id);
-    if (!row) return null;
-    row.lastSeenAt = Date.now();
-    return { id: row.id, channel: row.channel, villageId: row.villageId };
+    return row ? { id: row.id, channel: row.channel, villageId: row.villageId } : null;
   }
 }
 
 export class InMemoryTurnRepo implements TurnRepo {
   readonly rows: TurnRecord[] = [];
+
+  /** Given the session fake so that recording a turn marks its session seen, as the Drizzle repo does. */
+  constructor(private readonly sessions?: InMemorySessionRepo) {}
 
   async find(sessionId: string, clientTurnId: string): Promise<TurnResponse | null> {
     return this.rows.find((t) => t.sessionId === sessionId && t.clientTurnId === clientTurnId)?.response ?? null;
@@ -36,6 +37,8 @@ export class InMemoryTurnRepo implements TurnRepo {
   async record(turn: TurnRecord): Promise<boolean> {
     if (this.rows.some((t) => t.sessionId === turn.sessionId && t.clientTurnId === turn.clientTurnId)) return false;
     this.rows.push(structuredClone(turn));
+    const session = this.sessions?.rows.get(turn.sessionId);
+    if (session) session.lastSeenAt = Date.now();
     return true;
   }
 }

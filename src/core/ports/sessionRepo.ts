@@ -18,6 +18,6 @@ export interface NewSession {
 export interface SessionRepo {
   /** One statement: insert with the village resolved by slug. */
   create(session: NewSession): Promise<SessionRecord>;
-  /** One statement: mark the session seen and return it; null if it does not exist. */
-  touch(id: string): Promise<SessionRecord | null>;
+  /** One statement, read-only: the session, or null if it does not exist. Recording a turn marks it seen. */
+  find(id: string): Promise<SessionRecord | null>;
 }

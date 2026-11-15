@@ -19,8 +19,8 @@ export class DrizzleSessionRepo implements SessionRepo {
     return row!;
   }
 
-  async touch(id: string): Promise<SessionRecord | null> {
-    const [row] = await this.db.update(sessions).set({ lastSeenAt: sql`now()` }).where(eq(sessions.id, id)).returning(returned);
+  async find(id: string): Promise<SessionRecord | null> {
+    const [row] = await this.db.select(returned).from(sessions).where(eq(sessions.id, id)).limit(1);
     return row ?? null;
   }
 }
