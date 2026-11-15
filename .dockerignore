@@ -1,0 +1,22 @@
+# Never send secrets or local state into the build context (docs/06)
+.env*
+!.env.example
+.git
+.github
+.vercel
+node_modules
+.next
+coverage
+playwright-report
+test-results
+.playwright-mcp
+
+# Not needed to build or run the app
+design
+docs
+eval
+e2e
+*.md
+Dockerfile
+compose.yaml
+.dockerignore

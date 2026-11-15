@@ -1,0 +1,12 @@
+# Runs the production image locally: `docker compose up --build`, then http://localhost:3000/app
+# Secrets come from .env.local at run time; nothing is baked into the image.
+services:
+  app:
+    build: .
+    image: speakyield:local
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env.local
+        required: false
+    restart: unless-stopped
