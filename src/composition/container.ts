@@ -54,7 +54,7 @@ const priceSource = lazy(
     }),
 );
 
-const refreshPricesNow = () =>
+const refreshPricesNow = (days: number = config.agmarknet.refreshDays) =>
   refreshPrices({
     source: priceSource(),
     reference: new DrizzleFeedReferenceRepo(db()),
@@ -62,7 +62,8 @@ const refreshPricesNow = () =>
     clock,
     logger,
     state: config.agmarknet.state,
-    days: config.agmarknet.refreshDays,
+    days,
+    concurrency: config.agmarknet.readConcurrency,
   });
 
 const jobs = lazy(() => {
@@ -72,7 +73,7 @@ const jobs = lazy(() => {
     isDev: env.NODE_ENV === "development",
     signingKey: env.INNGEST_SIGNING_KEY,
   });
-  return { inngest, functions: [pricesRefreshDaily(inngest, config.jobs.pricesRefreshCron, refreshPricesNow)] };
+  return { inngest, functions: [pricesRefreshDaily(inngest, config.jobs.pricesRefreshCron, () => refreshPricesNow())] };
 });
 
 const tapTurn = (input: TapTurnInput) =>

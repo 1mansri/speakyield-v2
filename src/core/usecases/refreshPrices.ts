@@ -15,6 +15,8 @@ export interface RefreshPricesDeps {
   state: string;
   /** How many days back to read, today included (late reports arrive the next day). */
   days: number;
+  /** Most dates read from the feed at once; the feed is rate-limited, which matters for a backfill. */
+  concurrency: number;
 }
 
 export interface RefreshSummary {
@@ -45,7 +47,7 @@ export async function refreshPrices(deps: RefreshPricesDeps): Promise<RefreshSum
 
   const reference = await deps.reference.feedReference();
 
-  const results = await Promise.allSettled(dates.map((date) => deps.source.fetchDaily(date, deps.state)));
+  const results = await settleLimited(dates, deps.concurrency, (date) => deps.source.fetchDaily(date, deps.state));
   const failedDates = dates.filter((_, i) => results[i]!.status === "rejected");
   results.forEach((r, i) => {
     if (r.status === "rejected") {
@@ -69,4 +71,22 @@ export async function refreshPrices(deps: RefreshPricesDeps): Promise<RefreshSum
   deps.logger.info("prices refreshed", { ...summary });
   if (failedDates.length > 0) throw new PriceRefreshIncomplete(summary);
   return summary;
+}
+
+/** Promise.allSettled over `items`, with at most `limit` calls in flight; results keep input order. */
+async function settleLimited<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<PromiseSettledResult<R>[]> {
+  const results: PromiseSettledResult<R>[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      try {
+        results[i] = { status: "fulfilled", value: await fn(items[i]!) };
+      } catch (reason) {
+        results[i] = { status: "rejected", reason };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
+  return results;
 }

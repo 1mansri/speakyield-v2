@@ -26,6 +26,13 @@ export const config = {
     maxPages: 20,
     /** Today and the two days before: late reports arrive the next day; the upsert makes repeats harmless. */
     refreshDays: 3,
+    /** Upper bound for a one-off backfill (`pnpm prices:refresh --days N`). */
+    maxRefreshDays: 90,
+    /**
+     * Feed dates read at once. Each date is two requests; three at a time hit HTTP 429 on 10 of 60
+     * dates in a backfill (15 Nov 2026), one at a time did not.
+     */
+    readConcurrency: 1,
   },
   jobs: {
     appId: "speakyield",

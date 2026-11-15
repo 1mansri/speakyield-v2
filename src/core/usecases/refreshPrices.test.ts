@@ -47,6 +47,7 @@ function setup(source: PriceSource) {
     logger: quiet,
     state: "Bihar",
     days: 3,
+    concurrency: 3,
   };
   return { deps, written, asked };
 }
@@ -78,5 +79,26 @@ describe("refreshPrices", () => {
     expect(error).toBeInstanceOf(PriceRefreshIncomplete);
     expect((error as PriceRefreshIncomplete).summary.failedDates).toEqual(["2026-11-15"]);
     expect(written[0]).toHaveLength(2);
+  });
+
+  it("backfills many days with at most `concurrency` feed reads at once, still in one write", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const { deps, written, asked } = setup({
+      fetchDaily: async (date) => {
+        inFlight += 1;
+        peak = Math.max(peak, inFlight);
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        inFlight -= 1;
+        return [row(date)];
+      },
+    });
+    const summary = await refreshPrices({ ...deps, days: 60, concurrency: 3 });
+    expect(asked).toHaveLength(60);
+    expect(new Set(asked).size).toBe(60);
+    expect(asked.at(-1)).toBe("2026-09-17");
+    expect(peak).toBe(3);
+    expect(written).toHaveLength(1);
+    expect(summary).toMatchObject({ fetched: 60, upserted: 60, failedDates: [] });
   });
 });
