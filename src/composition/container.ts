@@ -25,6 +25,7 @@ import { handleTapTurn, type TapTurnInput } from "@/core/usecases/handleTapTurn"
 import { handleVoiceTurn, type VoiceTurnInput } from "@/core/usecases/handleVoiceTurn";
 import type { PipelineDeps } from "@/core/usecases/turnPipeline";
 import { listCrops } from "@/core/usecases/listCrops";
+import { pregeneratePriceSpeech } from "@/core/usecases/pregeneratePriceSpeech";
 import { refreshPrices } from "@/core/usecases/refreshPrices";
 import { startSession } from "@/core/usecases/startSession";
 import { config } from "./config";
@@ -84,8 +85,8 @@ const speechToText = optionalLazy(
 
 const ttsVoice = optionalLazy(() => new SarvamTts({ apiKey: requireEnv("SARVAM_API_KEY"), baseUrl: config.sarvam.baseUrl, ...config.sarvam.tts }));
 
-const audioStore = (prefix: string) =>
-  new VercelBlobAudioStore({ token: requireEnv("BLOB_READ_WRITE_TOKEN"), prefix, timeoutMs: config.audio.putTimeoutMs });
+const audioStore = (prefix: string, timeoutMs: number = config.audio.putTimeoutMs) =>
+  new VercelBlobAudioStore({ token: requireEnv("BLOB_READ_WRITE_TOKEN"), prefix, timeoutMs });
 
 /** Spoken replies, cached by hash in blob storage; null (no audio, card only) without the keys. */
 const replySpeech = optionalLazy(() => {
@@ -119,6 +120,27 @@ const refreshPricesNow = (days: number = config.agmarknet.refreshDays) =>
     concurrency: config.agmarknet.readConcurrency,
   });
 
+/**
+ * The same voice and cache as a turn's speech (so the hashes match), with the job's longer limits
+ * and no 5 s turn budget; null without the keys.
+ */
+const jobSpeech = optionalLazy(() => {
+  const timeoutMs = config.jobs.priceSpeechTimeoutMs;
+  const voice = new SarvamTts({ apiKey: requireEnv("SARVAM_API_KEY"), baseUrl: config.sarvam.baseUrl, ...config.sarvam.tts, timeoutMs });
+  return new CachedTts(voice, audioStore(config.audio.ttsPrefix, timeoutMs), new DrizzleTtsCacheRepo(db()));
+});
+
+const pregeneratePriceSpeechNow = () =>
+  pregeneratePriceSpeech({
+    quotes: new DrizzlePriceQuoteRepo(db()),
+    speech: jobSpeech(),
+    clock,
+    logger,
+    staleAfterDays: config.staleAfterDays,
+    days: config.jobs.priceSpeechDays,
+    concurrency: config.jobs.priceSpeechConcurrency,
+  });
+
 const jobs = lazy(() => {
   const env = readEnv();
   const inngest = createInngest({
@@ -126,7 +148,7 @@ const jobs = lazy(() => {
     isDev: env.NODE_ENV === "development",
     signingKey: env.INNGEST_SIGNING_KEY,
   });
-  return { inngest, functions: [pricesRefreshDaily(inngest, config.jobs.pricesRefreshCron, () => refreshPricesNow())] };
+  return { inngest, functions: [pricesRefreshDaily(inngest, config.jobs.pricesRefreshCron, () => refreshPricesNow(), pregeneratePriceSpeechNow)] };
 });
 
 const lexicon = lazy(() => new CachedCropLexicon(new DrizzleCropLexicon(db()), config.audio.lexiconTtlMs));

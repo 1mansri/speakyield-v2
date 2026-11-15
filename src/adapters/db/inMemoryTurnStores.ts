@@ -1,5 +1,5 @@
 import type { IsoDate } from "@/core/domain/dates";
-import type { CropInfo, PriceQuote, PriceQuoteRepo } from "@/core/ports/priceQuoteRepo";
+import type { CropInfo, PriceQuote, PriceQuoteRepo, VillageQuote } from "@/core/ports/priceQuoteRepo";
 import type { NewSession, SessionRecord, SessionRepo } from "@/core/ports/sessionRepo";
 import type { TurnRecord, TurnRepo } from "@/core/ports/turnRepo";
 import type { TurnResponse } from "@/core/replies/turnResponse";
@@ -81,5 +81,19 @@ export class InMemoryPriceQuoteRepo implements PriceQuoteRepo {
       source: best.source,
     };
     return { crop, quote };
+  }
+
+  async latestForEveryVillage(freshSinceDates: IsoDate[]): Promise<VillageQuote[]> {
+    const villageIds = [...new Set(this.candidates.map((c) => c.villageId))].sort((a, b) => a - b);
+    const out: VillageQuote[] = [];
+    for (const freshSince of [...freshSinceDates].sort()) {
+      for (const villageId of villageIds) {
+        for (const c of [...this.crops].sort((a, b) => a.id - b.id)) {
+          const found = await this.latestForVillage(c.slug, villageId, freshSince);
+          if (found?.quote) out.push({ freshSince, villageId, crop: found.crop, quote: found.quote });
+        }
+      }
+    }
+    return out;
   }
 }

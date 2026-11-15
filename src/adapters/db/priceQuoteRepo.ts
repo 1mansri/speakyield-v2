@@ -1,7 +1,7 @@
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { IsoDate } from "@/core/domain/dates";
-import type { CropInfo, PriceQuote, PriceQuoteRepo } from "@/core/ports/priceQuoteRepo";
+import type { CropInfo, PriceQuote, PriceQuoteRepo, VillageQuote } from "@/core/ports/priceQuoteRepo";
 import { rowsOf } from "./rows";
 import type { Db } from "./types";
 
@@ -21,54 +21,94 @@ const rowSchema = z.object({
   source: z.enum(["agmarknet", "field_report"]).nullable(),
 });
 
+const villageRowSchema = rowSchema.extend({
+  fresh_since: z.union([z.string(), z.date()]),
+  village_id: z.coerce.number(),
+});
+
 const isoDate = (v: string | Date) => (typeof v === "string" ? v.slice(0, 10) : v.toISOString().slice(0, 10));
+
+const SELECT_COLUMNS = sql`
+  c.id as crop_id, c.slug as crop_slug, c.name_hi as crop_name_hi, c.unit_display,
+  q.market_slug, q.market_name_hi, q.market_spoken_name_hi, q.road_km, q.price_date::text as price_date,
+  q.min_paise, q.max_paise, q.modal_paise, q.source`;
+
+/**
+ * The price to tell for crop `c` in one village (see the port). Fresh prices sort first, nearest
+ * market first among them; stale ones newest first. Shared by both methods so they cannot drift.
+ */
+function bestQuote(villageId: SQL, freshSince: SQL): SQL {
+  return sql`
+    select m.slug as market_slug, m.name_hi as market_name_hi, m.spoken_name_hi as market_spoken_name_hi,
+           md.road_km, p.price_date,
+           p.min_paise_per_qtl as min_paise, p.max_paise_per_qtl as max_paise,
+           p.modal_paise_per_qtl as modal_paise, p.source
+    from prices p
+    join market_distances md on md.market_id = p.market_id and md.village_id = ${villageId}
+    join markets m on m.id = p.market_id
+    where p.crop_id = c.id
+    order by (p.price_date >= ${freshSince}) desc,
+             case when p.price_date >= ${freshSince} then md.road_km end asc,
+             p.price_date desc, md.road_km asc, (p.source = 'agmarknet') desc
+    limit 1`;
+}
+
+function toCrop(r: z.infer<typeof rowSchema>): CropInfo {
+  return { id: r.crop_id, slug: r.crop_slug, nameHi: r.crop_name_hi, unitDisplay: r.unit_display };
+}
+
+function toQuote(r: z.infer<typeof rowSchema>): PriceQuote | null {
+  const hasQuote =
+    r.market_slug && r.market_name_hi && r.market_spoken_name_hi && r.road_km !== null && r.price_date && r.min_paise && r.max_paise && r.modal_paise && r.source;
+  return hasQuote
+    ? {
+        market: { slug: r.market_slug!, nameHi: r.market_name_hi!, spokenNameHi: r.market_spoken_name_hi! },
+        roadKm: r.road_km!,
+        priceDate: isoDate(r.price_date!),
+        minPaisePerQtl: r.min_paise!,
+        maxPaisePerQtl: r.max_paise!,
+        modalPaisePerQtl: r.modal_paise!,
+        source: r.source!,
+      }
+    : null;
+}
 
 export class DrizzlePriceQuoteRepo implements PriceQuoteRepo {
   constructor(private readonly db: Db) {}
 
-  /**
-   * One statement: the crop, with a lateral join to the price to tell (see the port). Fresh prices
-   * sort first, nearest market first among them; stale ones newest first.
-   */
+  /** One statement: the crop, with a lateral join to the price to tell. */
   async latestForVillage(cropSlug: string, villageId: number | null, freshSince: IsoDate) {
     const result = await this.db.execute(sql`
-      select c.id as crop_id, c.slug as crop_slug, c.name_hi as crop_name_hi, c.unit_display,
-             q.market_slug, q.market_name_hi, q.market_spoken_name_hi, q.road_km, q.price_date::text as price_date,
-             q.min_paise, q.max_paise, q.modal_paise, q.source
+      select ${SELECT_COLUMNS}
       from crops c
-      left join lateral (
-        select m.slug as market_slug, m.name_hi as market_name_hi, m.spoken_name_hi as market_spoken_name_hi,
-               md.road_km, p.price_date,
-               p.min_paise_per_qtl as min_paise, p.max_paise_per_qtl as max_paise,
-               p.modal_paise_per_qtl as modal_paise, p.source
-        from prices p
-        join market_distances md on md.market_id = p.market_id and md.village_id = ${villageId}
-        join markets m on m.id = p.market_id
-        where p.crop_id = c.id
-        order by (p.price_date >= ${freshSince}::date) desc,
-                 case when p.price_date >= ${freshSince}::date then md.road_km end asc,
-                 p.price_date desc, md.road_km asc, (p.source = 'agmarknet') desc
-        limit 1
-      ) q on true
+      left join lateral (${bestQuote(sql`${villageId}`, sql`${freshSince}::date`)}) q on true
       where c.slug = ${cropSlug}
     `);
     const raw = rowsOf(result)[0];
     if (!raw) return null;
     const r = rowSchema.parse(raw);
-    const crop: CropInfo = { id: r.crop_id, slug: r.crop_slug, nameHi: r.crop_name_hi, unitDisplay: r.unit_display };
-    const hasQuote =
-      r.market_slug && r.market_name_hi && r.market_spoken_name_hi && r.road_km !== null && r.price_date && r.min_paise && r.max_paise && r.modal_paise && r.source;
-    const quote: PriceQuote | null = hasQuote
-      ? {
-          market: { slug: r.market_slug!, nameHi: r.market_name_hi!, spokenNameHi: r.market_spoken_name_hi! },
-          roadKm: r.road_km!,
-          priceDate: isoDate(r.price_date!),
-          minPaisePerQtl: r.min_paise!,
-          maxPaisePerQtl: r.max_paise!,
-          modalPaisePerQtl: r.modal_paise!,
-          source: r.source!,
-        }
-      : null;
-    return { crop, quote };
+    return { crop: toCrop(r), quote: toQuote(r) };
+  }
+
+  /** One statement: every (date, village, crop) with the same lateral join; pairs without a price drop out. */
+  async latestForEveryVillage(freshSinceDates: IsoDate[]): Promise<VillageQuote[]> {
+    if (freshSinceDates.length === 0) return [];
+    const dates = sql.join(
+      freshSinceDates.map((d) => sql`(${d}::date)`),
+      sql`, `,
+    );
+    const result = await this.db.execute(sql`
+      select f.fresh_since::text as fresh_since, v.id as village_id, ${SELECT_COLUMNS}
+      from (values ${dates}) as f(fresh_since)
+      cross join villages v
+      cross join crops c
+      join lateral (${bestQuote(sql`v.id`, sql`f.fresh_since`)}) q on true
+      order by f.fresh_since, v.id, c.id
+    `);
+    return rowsOf(result).flatMap((raw) => {
+      const r = villageRowSchema.parse(raw);
+      const quote = toQuote(r);
+      return quote ? [{ freshSince: isoDate(r.fresh_since), villageId: r.village_id, crop: toCrop(r), quote }] : [];
+    });
   }
 }

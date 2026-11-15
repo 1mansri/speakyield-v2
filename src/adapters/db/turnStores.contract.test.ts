@@ -229,6 +229,20 @@ for (const [name, make] of Object.entries(harnesses)) {
         expect((await h.quotes.latestForVillage("crop-a", h.otherVillage, FRESH))?.quote).toBeNull();
         expect((await h.quotes.latestForVillage("crop-a", null, FRESH))?.quote).toBeNull();
       });
+
+      it("list, for every village and crop with a price, the same quote as the single lookup", async () => {
+        const OLD_ONLY = "2026-11-20";
+        const all = await h.quotes.latestForEveryVillage([FRESH, OLD_ONLY]);
+        // crop-b has no price and the other village no linked market, so only one pair per date.
+        expect(all.map((q) => [q.freshSince, q.villageId, q.crop.slug])).toEqual([
+          [FRESH, h.village, "crop-a"],
+          [OLD_ONLY, h.village, "crop-a"],
+        ]);
+        for (const q of all) {
+          expect(q.quote).toEqual((await h.quotes.latestForVillage("crop-a", h.village, q.freshSince))?.quote);
+        }
+        expect(await h.quotes.latestForEveryVillage([])).toEqual([]);
+      });
     });
   });
 }

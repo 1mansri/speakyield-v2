@@ -74,6 +74,7 @@ export function setupTurns(opts: { quotes?: Record<string, PriceQuote | null>; s
         const quote = opts.quotes && slug in opts.quotes ? opts.quotes[slug]! : PRICE;
         return { crop, quote };
       },
+      latestForEveryVillage: async () => [],
     },
     catalog: { list: async () => CROPS.map(({ slug, nameHi }) => ({ slug, nameHi })) },
     turns: {

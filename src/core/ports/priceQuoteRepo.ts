@@ -33,4 +33,18 @@ export interface PriceQuoteRepo {
     villageId: number | null,
     freshSince: IsoDate,
   ): Promise<{ crop: CropInfo; quote: PriceQuote | null } | null>;
+
+  /**
+   * One statement. For each `freshSince`, every village and crop that has a real price, with
+   * exactly the quote `latestForVillage` gives for that pair; pairs without a price are left out.
+   * Used to speak the price sentences ahead of time, after each refresh.
+   */
+  latestForEveryVillage(freshSinceDates: IsoDate[]): Promise<VillageQuote[]>;
+}
+
+export interface VillageQuote {
+  freshSince: IsoDate;
+  villageId: number;
+  crop: CropInfo;
+  quote: PriceQuote;
 }

@@ -1,14 +1,26 @@
 import { cron, type Inngest } from "inngest";
+import type { PriceSpeechSummary } from "@/core/usecases/pregeneratePriceSpeech";
 import type { RefreshSummary } from "@/core/usecases/refreshPrices";
 
 /**
- * `prices-refresh-daily`: a cron that calls the refreshPrices use case and nothing else
- * (CLAUDE.md rule 11). Inngest retries with backoff when data.gov.in is slow or down;
- * the use case is an upsert, so a retry is harmless.
+ * `prices-refresh-daily`: a cron with two steps, each calling one use case and nothing else
+ * (CLAUDE.md rule 11). Step 1 copies the mandi feed; step 2 speaks every price sentence a farmer can
+ * now be told, so a farmer's turn finds stored audio. Separate steps: a vendor failure in step 2 is
+ * retried on its own without reading the feed again. Inngest retries each step with backoff; both use
+ * cases are safe to repeat (an upsert; cache hits).
  */
-export function pricesRefreshDaily(inngest: Inngest, schedule: string, refresh: () => Promise<RefreshSummary>) {
+export function pricesRefreshDaily(
+  inngest: Inngest,
+  schedule: string,
+  refresh: () => Promise<RefreshSummary>,
+  speakPrices: () => Promise<PriceSpeechSummary>,
+) {
   return inngest.createFunction(
     { id: "prices-refresh-daily", name: "Daily mandi price refresh", retries: 4, triggers: [cron(schedule)] },
-    async ({ step }) => step.run("refresh-prices", refresh),
+    async ({ step }) => {
+      const prices = await step.run("refresh-prices", refresh);
+      const speech = await step.run("pregenerate-price-speech", speakPrices);
+      return { prices, speech };
+    },
   );
 }

@@ -38,6 +38,15 @@ export const config = {
     appId: "speakyield",
     /** Daily refresh, after markets have reported (IST). */
     pricesRefreshCron: "TZ=Asia/Kolkata 0 19 * * *",
+    /**
+     * After the refresh, price sentences are spoken ahead for today and tomorrow: the refresh runs in
+     * the evening, so tomorrow's farmers hear the same prices as "कल" until the next one.
+     */
+    priceSpeechDays: 2,
+    /** Sentences synthesised at once (at most 3 villages × 7 crops × 2 days, fewer once deduplicated). */
+    priceSpeechConcurrency: 2,
+    /** A background job can wait longer than a farmer's turn (4 s) for the vendor and the upload. */
+    priceSpeechTimeoutMs: 20_000,
   },
   sarvam: {
     baseUrl: "https://api.sarvam.ai",
