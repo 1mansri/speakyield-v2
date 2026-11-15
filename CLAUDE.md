@@ -1,0 +1,46 @@
+# SpeakYield prototype — working rules
+
+Hindi voice-first selling app for smallholder farmers in Samastipur, Bihar. Stage 2 prototype for the SEVA FIRST Innovation Challenge 2026. The full plan is in `docs/`; start with `docs/00-START-HERE.md` and build one phase at a time from `docs/07-PHASE-PLAN.md`.
+
+## Non-negotiables
+
+1. **Scope:** build only what the current phase lists. No extra features, pages or dependencies. If something seems missing, say so and ask.
+2. **Layering:** `src/core` is pure TypeScript and imports nothing from `src/adapters`, `src/app`, `src/ui`, Next.js, or `process.env`. Adapters implement ports from `src/core/ports`. Only `src/composition/container.ts` constructs adapters; only `src/composition/env.ts` reads environment variables. Route handlers are thin: parse → use case → serialise.
+3. **The language model never writes farmer-facing text and never outputs a number.** It returns enum-constrained JSON only. All speech comes from `core/replies` templates filled with database values.
+4. **Every price shown or spoken carries market, date and source.** This is a real product, not a staged demo: no sample prices, no seeded buyers or listings, no demo accounts, no demo-only switches. Never invent data, coordinates, prices, buyers or statistics; if real data is missing the app says so, and you tell the user.
+5. **Every voice step has a tap path. Every external call has a timeout and a fallback.** A vendor failure must degrade to tap-only, never to an error page.
+6. **Secrets** live in `.env.local`, Vercel env, Dokploy env and GitHub Actions secrets only. Never print, log, commit or echo them, and never bake them into the Docker image. No `NEXT_PUBLIC_` secrets (Clerk's publishable key is the one allowed `NEXT_PUBLIC_` value).
+7. **Farmer UI:** Hindi only (village Hindi), one action per screen, no scrolling, no typing of words, targets ≥ 56 px, mic 132 px, prices in large Latin digits. Follow `docs/03-UI-UX-DESIGN.md`; do not introduce a new visual direction. First visit follows its "First visit" section: the farmer hears one real price by one tap before the app asks for anything, and the microphone is requested only on the first mic tap, after the explainer. No 3D or animation libraries on the farmer path. The farmer app is served at `/app`.
+8. **Verify vendor APIs from current documentation** (Sarvam, Gemini, Anthropic, data.gov.in, Neon, Vercel, Vercel Blob, Clerk, Inngest, Dokploy) before writing an adapter or config. Do not rely on memory for model IDs, endpoints, formats or limits. Load the `claude-api` skill before writing Anthropic code and `clerk-nextjs-patterns` before writing Clerk code. `docs/11-SKILLS-GUIDE.md` says which skill fits which task.
+9. **Landing page (`/`):** the design is approved and fixed: `docs/10-LANDING-PAGE.md` and `design/landing2/barah-kilometre.html`. Port it faithfully; its palette, fonts and GSAP stay inside the landing route and never enter `/app`.
+
+10. **Farmers never sign in.** Clerk is for buyers and admins only; `<ClerkProvider>` is mounted only in the `(staff)` route group and Clerk code must never reach the `/app` bundle. Clerk's server SDK is imported only in `src/adapters/auth`.
+11. **Background jobs go through Inngest, and only background jobs.** Inngest functions live in `src/adapters/jobs` and only call a use case. Nothing in a voice or tap turn waits on Inngest.
+12. **The app must run both on Vercel and from the Docker image.** No Vercel-only API in `core` or in use cases; anything host-specific sits behind a port.
+
+13. **Data rules (`docs/12-WEB-AND-DATA-STANDARDS.md` §4):** app API under `/api/v1`, additive changes only; no database call inside a loop (one statement per repository method; the query-count test must pass); multi-step writes go through `UnitOfWork` in one transaction with no vendor call inside it; every write is safe to repeat (`clientTurnId`, upserts, unique constraints).
+14. **Channel-neutral core:** reply speech must make sense with no screen; choices are returned as data, not as screens; nothing in `core` assumes the web, WebM or 16 kHz audio. The phone call is the intended final channel (`docs/02`, D26).
+15. **Public pages follow `docs/12` §1–3:** lowercase ASCII hyphenated slugs, server-rendered text, metadata and canonical on every indexable page; `/app`, `/buyer` and the standby copy are `noindex`.
+
+16. **Environment variables are few and all listed in `.env.example`.** Do not add one for anything that is not a secret or a per-deployment address; use a constant in `src/composition/config.ts`. Adding one means editing `env.ts`, `.env.example` and the table in `docs/06` in the same commit.
+
+## Conventions
+
+- Package manager is **pnpm**. Never run `npm install` or `yarn`; never commit `package-lock.json`.
+
+- TypeScript strict; no `any`; Zod at every boundary (HTTP, env, vendor responses, model output).
+- Money as integer paise; weight as integer kg; dates as ISO strings; time through the `Clock` port.
+- New intent or effect = new handler registered in a map; do not grow a `switch`.
+- Every adapter has an in-memory fake and both pass the same contract test.
+- Tests: Vitest for `core/` (table-driven for parsing and dialogue); Playwright for the tap-path smoke test; name tests by behaviour.
+- Small files, one responsibility each; no barrel files in `core/`.
+- Commit per task with a clear message; never commit failing tests.
+
+## Commands (create these scripts in Phase 0)
+
+`pnpm dev` · `pnpm dev:jobs` (Inngest dev server) · `pnpm test` · `pnpm test:e2e` · `pnpm lint` · `pnpm typecheck` · `pnpm db:migrate` · `pnpm db:seed` · `pnpm prices:refresh` · `pnpm prices:report` (add a real field-reported price) · `pnpm tts:pregenerate` · `pnpm eval` · `docker compose up --build` (run the production image locally)
+
+## Verifying work
+
+- UI changes: use the `run` skill and check at 360 × 640 for `/app` and at 1280 wide for `/buyer` and `/admin`.
+- A phase is done only when its acceptance checks in `docs/07-PHASE-PLAN.md` pass; report the evidence for each check, and say plainly which checks need a physical phone and were not run.

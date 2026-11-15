@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SpeakYield: twelve kilometres to learn one price</title>
+<meta name="description" content="SpeakYield (बोलकर बेचें) is a Hindi voice-first app for smallholder farmers in Samastipur, Bihar. Ask today's price, compare money in hand, and sell, by speaking.">
+<meta name="theme-color" content="#E5A823">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Yatra+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --kajal:#1B1712;   /* lampblack line */
+  --haldi:#E5A823;   /* turmeric */
+  --neel:#24356F;    /* indigo */
+  --sindoor:#C8321B; /* vermilion */
+  --patta:#2F7A3E;   /* bean-leaf green */
+  --chuna:#F3EEDD;   /* lime wash */
+  --gobar:#C9B07A;   /* dung-washed earth */
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --gut:clamp(16px,4vw,64px);
+  --display:"Yatra One","Mukta",system-ui,sans-serif;
+  --tri:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='18'%3E%3Crect width='40' height='18' fill='%23F3EEDD'/%3E%3Cpath d='M1 17 L10 2 L19 17Z' fill='%23C8321B' stroke='%231B1712' stroke-width='1.5'/%3E%3Cpath d='M21 17 L30 2 L39 17Z' fill='%232F7A3E' stroke='%231B1712' stroke-width='1.5'/%3E%3C/svg%3E");
+  --diamond:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Crect width='14' height='14' fill='%23F3EEDD'/%3E%3Cpath d='M7 1.5 L12.5 7 L7 12.5 L1.5 7Z' fill='%23C8321B' stroke='%231B1712' stroke-width='1'/%3E%3C/svg%3E");
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--haldi);color:var(--kajal);font:400 17px/1.55 "Mukta",system-ui,sans-serif}
+img{display:block;max-width:100%}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+a{color:inherit}
+[lang="hi"]{line-height:1.45}
+:focus-visible{outline:3px solid var(--neel);outline-offset:6px}
+.skip{position:absolute;left:var(--gut);top:-80px;z-index:20;background:var(--kajal);color:var(--chuna);padding:12px 16px;min-height:48px}
+.skip:focus{top:8px}
+
+/* buttons: the double contour line of Mithila painting */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:8px 22px;font:700 17px/1.2 "Mukta",sans-serif;text-decoration:none;cursor:pointer;border:2px solid var(--kajal);background:var(--kajal);color:var(--chuna);box-shadow:0 0 0 3px var(--haldi),0 0 0 5px var(--kajal);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform 140ms var(--ease-out),background-color 200ms ease}
+.btn:active{transform:scale(.97)}
+.btn--line{background:transparent;color:var(--kajal)}
+.btn--neel{background:var(--neel);color:var(--chuna)}
+.btn svg{width:22px;height:22px;flex:none}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background:var(--neel)}
+  .btn--line:hover{background:var(--chuna)}
+  .btn--neel:hover{background:var(--kajal)}
+}
+.strip{height:18px;background:var(--tri) repeat-x 0 0/40px 18px;border-block:3px solid var(--kajal)}
+.frame{padding:10px;background:var(--diamond) 0 0/14px 14px;border:3px solid var(--kajal)}
+.frame img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:3px solid var(--kajal)}
+.frame img.wide{aspect-ratio:808/764}
+.msbadge{display:inline-block;font:400 16px/1 var(--display);padding:9px 12px 6px;background:var(--chuna);border:2px solid var(--kajal);border-radius:16px 16px 0 0;margin-right:8px}
+
+/* ---------- top line ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--gut)}
+.mark{display:flex;flex-direction:column;text-decoration:none;min-height:48px;justify-content:center}
+.mark b{font:400 26px/1.2 var(--display)}
+.mark span{font:500 13px/1.1 "Mukta",sans-serif}
+.top nav{display:flex;align-items:center;gap:22px}
+.top .buyer{font-weight:700;min-height:48px;display:inline-flex;align-items:center;text-underline-offset:5px}
+
+/* ---------- the road: stacked by default (no JS, reduced motion) ---------- */
+.road{position:relative}
+.upper{padding:8px var(--gut) 28px}
+.slate,.ctrl,.cart{display:none}
+.stops{display:grid;gap:36px;max-width:820px}
+.stop{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:20px;align-items:start}
+.stop > div{grid-column:1;grid-row:1}
+.stop__photo{grid-column:2;grid-row:1}
+.stop__km{font-weight:500;margin-bottom:10px}
+.stop h1,.stop h2{font:400 clamp(30px,4.2vw,64px)/1.2 var(--display);margin-bottom:8px;text-wrap:balance}
+.stop h1{font-size:clamp(44px,5.7vw,100px);line-height:1.25;margin-bottom:0}
+.stop__lede{font:400 clamp(20px,2.2vw,30px)/1.25 var(--display);margin-bottom:12px}
+.stop p{max-width:54ch;font-size:clamp(16px,1.35vw,20px)}
+.stop p + p{margin-top:8px}
+.stop blockquote{margin:10px 0 0;font:400 clamp(20px,2vw,26px)/1.45 var(--display)}
+.stop blockquote span{display:block;font:500 15px/1.4 "Mukta",sans-serif}
+.band{position:relative;background:var(--chuna)}
+.art{position:relative;height:260px;overflow-x:auto;overflow-y:hidden}
+#frieze{display:block;height:100%;aspect-ratio:5600/400;max-width:none}
+#frieze text{stroke:none;font-family:var(--display)}
+
+/* ---------- the road: travelled (JS on) ---------- */
+.road-on .road{height:calc(100vh + 6 * 80vh);height:calc(100svh + 6 * 80svh)}
+.road-on .stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+.road-on .upper{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,27vw,400px);gap:clamp(24px,4vw,64px);align-items:center;padding:0 var(--gut) 16px;min-height:0}
+.road-on .stops{max-width:none;gap:0;align-items:center}
+.road-on .stop{grid-area:1/1;grid-template-columns:minmax(0,1fr) clamp(130px,12vw,190px);gap:clamp(16px,2.5vw,40px);align-items:center;opacity:0;visibility:hidden;transition:opacity 220ms var(--ease-out),visibility 0s 220ms}
+.road-on .stop.is-on{opacity:1;visibility:visible;transition-delay:60ms,0s}
+.road-on .slate{display:block;background:var(--kajal);color:var(--chuna);padding:18px 22px 20px;box-shadow:0 0 0 3px var(--haldi),0 0 0 6px var(--kajal)}
+.slate__lab{display:flex;justify-content:space-between;gap:12px;font:500 15px/1.3 "Mukta",sans-serif}
+.slate__val{display:grid;font:400 clamp(72px,9.5vw,148px)/1.15 var(--display);color:var(--haldi);white-space:nowrap}
+.slate__val span{grid-area:1/1;line-height:inherit;opacity:0;transform:scale(.94);transform-origin:0 60%;transition:opacity 260ms var(--ease-out),transform 260ms var(--ease-out)}
+.slate__val .s-voice{font-size:.74em;align-self:center}
+.slate__note{display:grid;font-size:16px;line-height:1.35;min-height:2.7em}
+.slate__note span{grid-area:1/1;opacity:0;transition:opacity 220ms ease}
+.stage[data-slate="unknown"] .s-unknown,.stage[data-slate="known"] .s-known,.stage[data-slate="late"] .s-known,.stage[data-slate="voice"] .s-voice,
+.stage[data-slate="unknown"] .n-unknown,.stage[data-slate="known"] .n-known,.stage[data-slate="late"] .n-late,.stage[data-slate="voice"] .n-voice{opacity:1;transform:none}
+.meter{margin-top:12px;padding-top:12px;border-top:2px solid var(--chuna);display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:15px;line-height:1.3}
+.meter b{font:400 20px/1.2 var(--display);color:var(--haldi)}
+.meter__bar{grid-column:1/-1;height:10px;margin-top:6px;border:2px solid var(--chuna);overflow:hidden}
+.meter__bar i{display:block;height:100%;background:var(--sindoor);transform:scaleX(0);transform-origin:0 50%}
+.road-on .art{height:clamp(170px,33vh,360px);overflow:hidden}
+.road-on #frieze{position:absolute;left:0;top:0;will-change:transform}
+.road-on .cart{display:block;position:absolute;left:0;top:40.5%;height:50%;aspect-ratio:300/200;pointer-events:none}
+.road-on .draw{stroke-dasharray:1 2;stroke-dashoffset:1.05;fill-opacity:0}
+.road-on .ctrl{display:flex;align-items:center;gap:22px;padding:16px var(--gut) calc(16px + env(safe-area-inset-bottom,0px))}
+.ctrl__prev{width:56px;min-height:56px;padding:0}
+.ctrl__next{min-height:56px;min-width:min(300px,60vw);font-size:19px;position:relative}
+.ctrl__next.hint::after{content:"";position:absolute;inset:-9px;border:3px solid var(--neel);animation:hint 1.8s var(--ease-out) infinite;pointer-events:none}
+@keyframes hint{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.08,1.3);opacity:0}}
+.ctrl__how{font-size:15px;line-height:1.3}
+.miles{display:flex;gap:6px;margin-left:auto}
+.miles button{width:50px;height:54px;padding:8px 0 0;font:400 15px/1 var(--display);color:var(--kajal);background:var(--chuna);border:2px solid var(--kajal);border-radius:25px 25px 0 0;cursor:pointer;touch-action:manipulation;transition:transform 140ms var(--ease-out),background-color 200ms ease}
+.miles button:active{transform:scale(.95)}
+.miles button[aria-current="step"]{background:var(--neel);color:var(--chuna)}
+.pips{display:none}
+.ctrl__skip{font-weight:700;min-height:48px;display:inline-flex;align-items:center;text-underline-offset:5px;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.miles button:hover{background:var(--haldi)}.miles button[aria-current="step"]:hover{background:var(--neel)}}
+
+/* ---------- doorstep ---------- */
+.door{background:var(--neel);color:var(--chuna)}
+.door :focus-visible{outline-color:var(--haldi)}
+.door__in{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:40px clamp(32px,6vw,96px);padding:clamp(40px,5vw,72px) var(--gut);max-width:1500px;margin:0 auto}
+.door__head{grid-column:1/-1}
+.door__head .msbadge{color:var(--kajal)}
+.door__head h2{font:400 clamp(32px,4vw,56px)/1.2 var(--display);margin:12px 0 8px;text-wrap:balance}
+.door__head p{max-width:56ch;font-size:19px}
+.door__left{display:grid;justify-items:center;align-content:start;gap:22px}
+.bol{position:relative;width:228px;height:228px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;border-radius:50%;touch-action:manipulation;user-select:none;-webkit-user-select:none;color:var(--kajal)}
+.bol svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 60s linear infinite;animation-play-state:paused}
+.door.is-seen .bol svg{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bol__face{position:relative;width:150px;height:150px;border-radius:50%;background:var(--haldi);border:3px solid var(--kajal);box-shadow:0 0 0 4px var(--haldi),0 0 0 7px var(--kajal);display:grid;place-items:center;font:400 38px/1.2 var(--display);padding-top:6px;transition:transform 140ms var(--ease-out)}
+.bol:active .bol__face{transform:scale(.95)}
+.bol__ring{position:absolute;inset:39px;border-radius:50%;border:3px solid var(--chuna);opacity:0;pointer-events:none}
+.bol.is-ring .bol__ring{animation:ring 800ms var(--ease-out)}
+.bol.is-ring .bol__ring + .bol__ring{animation-delay:160ms}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.bol__hint{font-size:16px;text-align:center;min-height:1.6em}
+.say{display:grid;gap:10px;width:100%}
+.say button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:54px;padding:8px 16px;font:700 17px/1.2 "Mukta",sans-serif;color:var(--chuna);background:transparent;border:2px solid var(--chuna);cursor:pointer;touch-action:manipulation;transition:transform 140ms var(--ease-out),background-color 200ms ease,color 200ms ease}
+.say button span{font:400 20px/1.3 var(--display)}
+.say button:active{transform:scale(.97)}
+.say button[aria-pressed="true"]{background:var(--chuna);color:var(--kajal)}
+.talks{display:grid;gap:48px;align-content:start}
+.talk h3{font:700 17px/1.3 "Mukta",sans-serif;margin-bottom:6px}
+.talk h3 span{font:400 20px/1.3 var(--display);margin-left:8px}
+.said{font:400 clamp(32px,4.6vw,66px)/1.4 var(--display);color:var(--haldi);text-wrap:balance}
+.heard{font:400 clamp(22px,2.5vw,34px)/1.5 var(--display);margin-top:14px;max-width:26ch}
+.reply{margin-top:14px}
+.reply p{max-width:52ch}
+.stamp{display:inline-block;font:700 14px/1 "Mukta",sans-serif;padding:7px 10px 6px;border:2px solid var(--haldi);color:var(--haldi);transform:rotate(-3deg);margin-top:8px}
+.rank{display:grid;margin-top:8px;max-width:560px}
+.rank li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:16px;padding:10px 0;border-bottom:2px solid rgba(243,238,221,.45)}
+.rank li b{font:400 clamp(26px,3vw,40px)/1.2 var(--display)}
+.rank li:first-child b{color:var(--haldi)}
+.rank small{display:block;font-size:15px;opacity:.9}
+.formula{font:500 17px/1.5 "Mukta",sans-serif}
+.yes{font:400 clamp(32px,4.6vw,66px)/1.4 var(--display);color:var(--haldi)}
+.demo-on .talk .reply{opacity:0;transform:translateY(10px);transition:opacity 320ms var(--ease-out),transform 320ms var(--ease-out)}
+.demo-on .talk.is-played .reply{opacity:1;transform:none;transition-delay:calc(var(--i,0) * 160ms + 180ms)}
+
+/* ---------- plain words ---------- */
+.plain{background:var(--chuna)}
+.plain__in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start;padding:clamp(48px,7vw,96px) var(--gut);max-width:1500px;margin:0 auto}
+.plain .frame img{aspect-ratio:1080/1072}
+.plain h2{font:400 clamp(34px,5vw,70px)/1.2 var(--display);text-wrap:balance}
+.plain__cost{font:400 clamp(22px,2.4vw,32px)/1.4 var(--display);margin:18px 0 8px;max-width:26ch}
+.vows{margin:22px 0 30px;display:grid;gap:0;max-width:60ch}
+.vows li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:12px 0;border-top:2px solid var(--kajal);font-size:19px;line-height:1.4}
+.vows li:last-child{border-bottom:2px solid var(--kajal)}
+.vows svg{width:44px;height:22px}
+.acts{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+.plain .btn{box-shadow:0 0 0 3px var(--chuna),0 0 0 5px var(--kajal)}
+.plain .btn--line:hover{background:var(--haldi)}
+.acts__note{flex-basis:100%;font-size:16px;max-width:56ch}
+.foot{background:var(--kajal);color:var(--chuna);padding:26px var(--gut) calc(26px + env(safe-area-inset-bottom,0px));font-size:15px;line-height:1.6}
+.foot p{max-width:1500px;margin:0 auto}
+
+/* ---------- small laptops and landscape tablets ---------- */
+@media (min-width:821px) and (max-width:1180px){
+  .ctrl__how{display:none}
+  .slate__lab span + span{display:none}
+  .road-on .ctrl{gap:16px}
+}
+@media (min-width:821px) and (max-height:820px){
+  .road-on .art{height:clamp(170px,29vh,360px)}
+  .road-on .slate{padding:12px 18px 14px}
+  .slate__val{font-size:clamp(64px,min(9.5vw,13.5vh),148px)}
+  .slate__note{min-height:0}
+  .meter{margin-top:8px;padding-top:8px}
+  .road-on .upper{padding-bottom:10px}
+  .stop h1{font-size:clamp(44px,min(5.7vw,10vh),100px)}
+  .stop h1,.stop h2{line-height:1.15}
+}
+
+/* ---------- phone ---------- */
+@media (max-width:820px){
+  body{font-size:16px}
+  .top{padding:8px var(--gut)}
+  .mark b{font-size:21px}
+  .top .buyer{display:none}
+  .top .btn{min-height:48px;padding:6px 14px;font-size:15px}
+  .stop{grid-template-columns:minmax(0,1fr) 88px;gap:14px}
+  .frame{padding:6px;border-width:2px}
+  .frame img{border-width:2px}
+  .road-on .upper{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;align-content:start;padding-bottom:10px}
+  .road-on .slate{order:-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:10px 14px 12px;box-shadow:0 0 0 2px var(--haldi),0 0 0 4px var(--kajal);margin:4px}
+  .slate__lab{display:block;font-size:13px}
+  .slate__lab span + span{display:none}
+  .slate__val{grid-column:2;grid-row:1/3;font-size:58px;line-height:1.1}
+  .slate__val span{transform-origin:100% 60%}
+  .slate__note{display:none}
+  .slate__lab{align-self:center}
+  .meter{grid-column:1/-1;margin-top:6px;padding-top:8px;font-size:13px;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+  .meter b{font-size:16px;order:3}
+  .meter__bar{grid-column:auto;height:8px;margin-top:0}
+  .road-on .stop{grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:start}
+  .stop h1{font-size:clamp(38px,11.5vw,48px);line-height:1.22}
+  .stop__lede{font-size:19px;margin-bottom:8px}
+  .road-on .stop h2{font-size:clamp(25px,7vw,32px)}
+  .stop__km{margin-bottom:6px;font-size:15px}
+  .msbadge{font-size:14px;padding:7px 10px 5px}
+  .road-on .art{height:clamp(140px,23vh,210px)}
+  .road-on .ctrl{gap:14px;padding:12px var(--gut) calc(12px + env(safe-area-inset-bottom,0px))}
+  .road-on .ctrl{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"pips pips skip" "prev next next";gap:2px 14px;padding-top:4px}
+  .ctrl__prev{grid-area:prev}
+  .ctrl__next{grid-area:next;min-width:0}
+  .ctrl__how,.miles{display:none}
+  .ctrl__skip{grid-area:skip;font-size:15px}
+  .pips{grid-area:pips;display:flex;gap:5px;align-self:center}
+  .pips i{flex:1;height:12px;background:var(--chuna);border:2px solid var(--kajal);border-radius:6px 6px 0 0}
+  .pips i.is-done{background:var(--neel)}
+  .door__in,.plain__in{grid-template-columns:minmax(0,1fr)}
+  .door__left{grid-template-columns:minmax(0,1fr)}
+  .bol{width:200px;height:200px}
+  .bol__face{width:132px;height:132px;font-size:34px}
+  .bol__ring{inset:34px}
+  .say{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .say button{flex-direction:column;align-items:center;gap:0;padding:6px 4px;font-size:15px}
+  .say button span{font-size:17px}
+  .plain .frame{max-width:420px}
+  .acts .btn{flex:1 1 100%}
+}
+/* phones: the portrait floats beside the milestone and heading, the paragraphs run full width under it */
+@media (max-width:599px){
+  .stop,.road-on .stop{display:block}
+  .stop::after{content:"";display:block;clear:both}
+  .stop > div{display:contents}
+  .stop__photo{float:right;width:72px;margin:0 0 6px 12px}
+  .stop__km{font-size:14px}
+}
+@media (max-width:599px) and (max-height:800px){
+  .meter{display:none}
+  .road-on .art{height:clamp(120px,19vh,150px)}
+  .road-on .stop p{font-size:15px;line-height:1.45}
+  .road-on .stop blockquote{font-size:19px;margin-top:6px}
+  .stop__photo{width:64px}
+}
+@media (max-width:820px) and (max-height:700px){
+  .road-on .stop{grid-template-columns:minmax(0,1fr)}
+  .road-on .stop__photo{display:none}
+  .road-on .stop p{font-size:15px;line-height:1.45}
+  .road-on .stop h1{font-size:40px}
+  .road-on .stop__lede{font-size:17px;margin-bottom:4px}
+  .road-on .stop blockquote{font-size:19px;margin-top:6px}
+  .road-on .art{height:128px}
+  .slate__val{font-size:44px}
+  .meter{display:none}
+  .road-on .ctrl{grid-template-areas:"prev next next";padding-top:12px}
+  .pips,.ctrl__skip{display:none}
+}
+/* tall narrow screens (tablets held upright): give the frieze and the type the spare height */
+@media (min-width:600px) and (max-width:820px) and (min-height:860px){
+  .road-on .upper{align-content:safe center;gap:28px;padding-bottom:20px}
+  .road-on .slate{padding:16px 22px 18px}
+  .slate__lab{font-size:16px}
+  .slate__val{font-size:80px}
+  .meter{font-size:15px;margin-top:10px;padding-top:12px}
+  .road-on .stop{grid-template-columns:minmax(0,1fr) 168px;gap:28px;align-items:center}
+  .stop h1{font-size:68px}
+  .road-on .stop h2{font-size:46px}
+  .stop__lede{font-size:26px;margin-bottom:12px}
+  .stop p{font-size:20px}
+  .stop blockquote{font-size:28px}
+  .road-on .art{height:clamp(220px,28vh,330px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .demo-on .talk .reply{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#door">Skip the road, go to the voice demo</a>
+
+<main>
+<section class="road" id="road" aria-label="The 12 km road from Malti village to the Samastipur mandi">
+ <div class="stage" id="stage" data-slate="unknown">
+
+  <header class="top">
+   <a class="mark" href="#road" aria-label="SpeakYield, बोलकर बेचें"><b lang="hi">बोलकर बेचें</b><span>SpeakYield</span></a>
+   <nav aria-label="Actions">
+    <a class="buyer" href="#">Join as a buyer</a>
+    <a class="btn" href="#">Open the app</a>
+   </nav>
+  </header>
+
+  <div class="upper">
+   <ol class="stops" id="stops">
+    <li class="stop is-on">
+     <figure class="frame stop__photo"><img src="../landing/assets/farmer1.jpg" width="600" height="800" alt="Jay Kishor Singh, farmer, Malti village"></figure>
+     <div>
+      <p class="stop__km"><span class="msbadge" lang="hi">किमी 0</span>Malti village, Samastipur</p>
+      <h1 lang="hi">बारह किलोमीटर</h1>
+      <p class="stop__lede">Twelve kilometres to learn one number.</p>
+      <p>Jay Kishor Singh farms 2 bigha in Malti. He loads his parwal for the Bazar Samiti in Samastipur, 12 km away. He does not know today's price.</p>
+     </div>
+    </li>
+    <li class="stop">
+     <figure class="frame stop__photo"><img src="../landing/assets/farmer3.jpg" width="600" height="800" alt="Kundan Kumar, farmer, Malti village" loading="lazy"></figure>
+     <div>
+      <p class="stop__km"><span class="msbadge" lang="hi">किमी 3</span>On the road</p>
+      <h2>The fare is already running.</h2>
+      <p>A round trip to the mandi costs ₹100–200, spent before anyone knows what the crop will fetch.</p>
+      <p>Kundan Kumar of Malti takes this road with cauliflower from 2.5 bigha. He sold it at ₹15 a kg.</p>
+     </div>
+    </li>
+    <li class="stop">
+     <div>
+      <p class="stop__km"><span class="msbadge" lang="hi">किमी 6</span>Halfway</p>
+      <h2>Still no rate.</h2>
+      <p>Farmers here learn the day's rate only on reaching the mandi.</p>
+      <p>89.8% of Bihar's paddy sellers sell mainly to the local market or trader (NSS Report 587, 2018-19).</p>
+     </div>
+    </li>
+    <li class="stop">
+     <figure class="frame stop__photo"><img src="../landing/assets/farmer2.jpg" width="600" height="800" alt="Deepmala Kumari, farmer, Karua village" loading="lazy"></figure>
+     <div>
+      <p class="stop__km"><span class="msbadge" lang="hi">किमी 9</span>Nearly there</p>
+      <h2>Everyone is headed for the same gate.</h2>
+      <p>Deepmala Kumari farms 4 bigha in Karua. She sold her okra at ₹20 a kg, at this one market.</p>
+      <p>All three farmers we interviewed in Samastipur sell here and nowhere else.</p>
+     </div>
+    </li>
+    <li class="stop">
+     <figure class="frame stop__photo"><img class="wide" src="../landing/assets/jay.jpg" width="808" height="764" alt="Jay Kishor Singh" loading="lazy"></figure>
+     <div>
+      <p class="stop__km"><span class="msbadge" lang="hi">किमी 12</span>Bazar Samiti, Samastipur</p>
+      <h2>₹20 a kg. Now he knows.</h2>
+      <p>The price reaches him only here, with the parwal already at the gate. He sells at ₹20 a kg.</p>
+      <blockquote lang="hi">“उचित दाम नहीं मिल पाता है।”<span lang="en">"We don't get a fair price." Jay Kishor Singh</span></blockquote>
+     </div>
+    </li>
+    <li class="stop">
+     <div>
+      <p class="stop__km"><span class="msbadge" lang="hi">बिक्री के बाद</span>After the sale</p>
+      <h2>Then he hears of a better price.</h2>
+      <p>Word of a better rate at another market comes too late. The crop is sold, the fare is paid, and the road home is the same 12 km.</p>
+     </div>
+    </li>
+    <li class="stop">
+     <div>
+      <p class="stop__km"><span class="msbadge" lang="hi">किमी 0</span>Back at his door</p>
+      <h2>Fold the road.</h2>
+      <p>With SpeakYield the same answer arrives at km 0. He asks out loud in Hindi and hears today's price, with its market, date and source, before he loads anything.</p>
+     </div>
+    </li>
+   </ol>
+
+   <aside class="slate" aria-hidden="true">
+    <p class="slate__lab"><span lang="hi">आज का भाव · परवल</span><span>Today's rate, per kg</span></p>
+    <p class="slate__val"><span class="s-unknown">₹ ??</span><span class="s-known">₹20</span><span class="s-voice" lang="hi">बोलिए</span></p>
+    <p class="slate__note"><span class="n-unknown">Not known until he reaches the mandi.</span><span class="n-known">Learned at the gate, at km 12.</span><span class="n-late">Sold. A better price was somewhere else.</span><span class="n-voice">Asked aloud, answered at km 0.</span></p>
+    <div class="meter"><span lang="hi">आना-जाना किराया</span><b>₹100–200</b><span class="meter__bar"><i id="meterFill"></i></span></div>
+   </aside>
+  </div>
+
+  <div class="band">
+   <div class="strip"></div>
+   <div class="art" id="art">
+    <svg id="frieze" viewBox="0 0 5600 400" stroke="#1B1712" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+     <defs>
+      <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1B1712" stroke-width="1.6"/></pattern>
+      <pattern id="scales" width="16" height="12" patternUnits="userSpaceOnUse"><path d="M0 0a8 8 0 0 0 16 0M-8 6a8 8 0 0 0 16 0M8 6a8 8 0 0 0 16 0" fill="none" stroke="#1B1712" stroke-width="1.4"/></pattern>
+      <g id="plant"><path d="M0 0C-4 -40 4 -70 0 -110"/><path d="M0 -18C-30 -22 -40 -44 -36 -58C-18 -54 -4 -40 0 -18Z" fill="#2F7A3E"/><path d="M0 -40C30 -44 40 -66 36 -80C18 -76 4 -62 0 -40Z" fill="#2F7A3E"/><path d="M0 -66C-24 -70 -31 -88 -28 -99C-14 -96 -3 -84 0 -66Z" fill="#2F7A3E"/><circle cx="0" cy="-118" r="9" fill="#E5A823"/><circle cx="0" cy="-118" r="3" fill="#1B1712"/></g>
+      <g id="leaf"><path d="M0 -196C-12 -184 -12 -170 0 -160C12 -170 12 -184 0 -196Z" fill="#F3EEDD"/></g>
+      <g id="bird"><path d="M-22 0C-20 -19 10 -21 22 -7L36 -11L27 0C19 15 -9 15 -22 0Z" fill="#24356F"/><circle cx="16" cy="-6" r="2.4" fill="#F3EEDD"/><path d="M-22 0L-44 -9M-22 2L-46 4M-22 4L-42 15"/></g>
+      <g id="tree"><path d="M-11 0C-8 -44 -8 -70 -12 -104M11 0C8 -44 8 -70 12 -104"/><path d="M-4 -8V-96M4 -8V-96" stroke-width="1.6"/><circle cx="0" cy="-160" r="64" fill="#2F7A3E"/><circle cx="0" cy="-160" r="54"/><use href="#leaf"/><use href="#leaf" transform="rotate(60 0 -160)"/><use href="#leaf" transform="rotate(120 0 -160)"/><use href="#leaf" transform="rotate(180 0 -160)"/><use href="#leaf" transform="rotate(240 0 -160)"/><use href="#leaf" transform="rotate(300 0 -160)"/><circle cx="0" cy="-160" r="10" fill="#E5A823"/></g>
+      <g id="fish"><path d="M-18 8L4 28L-18 48L-10 28Z" fill="#C8321B"/><path d="M4 28C24 2 78 2 100 28C78 54 24 54 4 28Z" fill="#E5A823"/><path d="M14 28C32 11 66 11 78 28C66 45 32 45 14 28Z" fill="url(#scales)"/><path d="M78 13C83 22 83 34 78 43"/><circle cx="88" cy="25" r="4" fill="#1B1712"/></g>
+      <g id="ray"><path d="M-9 -47L0 -70L9 -47Z" fill="#C8321B"/></g>
+      <g id="sun"><use href="#ray"/><use href="#ray" transform="rotate(30)"/><use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(90)"/><use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(150)"/><use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(210)"/><use href="#ray" transform="rotate(240)"/><use href="#ray" transform="rotate(270)"/><use href="#ray" transform="rotate(300)"/><use href="#ray" transform="rotate(330)"/><circle r="44" fill="#E5A823"/><circle r="36"/><path d="M-24 -8C-18 -16 -8 -16 -3 -8C-8 -2 -18 -2 -24 -8ZM3 -8C8 -16 18 -16 24 -8C18 -2 8 -2 3 -8Z" fill="#F3EEDD"/><circle cx="-13" cy="-8" r="2.6" fill="#1B1712"/><circle cx="13" cy="-8" r="2.6" fill="#1B1712"/><path d="M0 -4V10M-12 18C-4 26 4 26 12 18"/></g>
+      <g id="lotus"><path d="M0 0V-22"/><g transform="translate(0 -22)"><path id="pet" d="M0 0C-10 -12 -7 -28 0 -36C7 -28 10 -12 0 0Z" fill="#C8321B"/><use href="#pet" transform="rotate(-48)"/><use href="#pet" transform="rotate(48)"/></g></g>
+      <g id="ms"><path d="M-26 0V-48a26 26 0 0 1 52 0V0Z" fill="#F3EEDD"/><path d="M-26 -42v-6a26 26 0 0 1 52 0v6Z" fill="#E5A823"/></g>
+      <g id="parwal"><path d="M0 0V10"/><path d="M0 10C11 20 11 44 0 56C-11 44 -11 20 0 10Z" fill="#2F7A3E"/><path d="M0 16V50" stroke="#F3EEDD" stroke-width="2"/></g>
+     </defs>
+
+     <!-- the road itself is always there -->
+     <rect x="0" y="296" width="5600" height="76" fill="#C9B07A" stroke="none"/>
+     <path d="M0 296H5600M0 303H5600M0 365H5600M0 372H5600"/>
+     <path d="M0 334H5600" stroke="#F3EEDD" stroke-width="4" stroke-dasharray="26 22" stroke-linecap="butt"/>
+     <rect x="0" y="372" width="5600" height="28" fill="url(#hatch)" stroke="none"/>
+     <g font-size="22" text-anchor="middle" fill="#1B1712">
+      <use href="#ms" x="700" y="296"/><text x="700" y="285">0</text>
+      <use href="#ms" x="1400" y="296"/><text x="1400" y="285">3</text>
+      <use href="#ms" x="2100" y="296"/><text x="2100" y="285">6</text>
+      <use href="#ms" x="2800" y="296"/><text x="2800" y="285">9</text>
+      <use href="#ms" x="3760" y="296"/><text x="3760" y="285">12</text>
+     </g>
+
+     <!-- Malti: hut, sun, parwal trellis -->
+     <g class="draw" data-x="140" transform="translate(140 296)">
+      <path d="M0 0V-92H170V0Z" fill="#F3EEDD"/><path d="M8 -8V-84H162V-8"/>
+      <path d="M64 0V-62H106V0Z" fill="#24356F"/>
+      <circle cx="30" cy="-50" r="7" fill="#C8321B"/><circle cx="140" cy="-50" r="7" fill="#C8321B"/>
+      <path d="M-22 -92L85 -176L192 -92Z" fill="#E5A823"/><path d="M-4 -98L85 -166L174 -98Z" fill="url(#hatch)"/>
+     </g>
+     <g class="draw" data-x="470"><use href="#sun" x="470" y="92"/></g>
+     <g class="draw" data-x="750" transform="translate(750 296)">
+      <path d="M0 0V-156M6 0V-156M180 0V-156M186 0V-156M-10 -156H196M-10 -149H196"/>
+      <path d="M3 -150C34 -118 62 -172 93 -140S152 -118 183 -150"/>
+      <use href="#parwal" x="34" y="-136"/><use href="#parwal" x="74" y="-150"/><use href="#parwal" x="116" y="-134"/><use href="#parwal" x="154" y="-128"/>
+      <path d="M52 -146C44 -132 52 -122 62 -124C64 -134 60 -142 52 -146ZM134 -132C126 -118 134 -108 144 -110C146 -120 142 -128 134 -132Z" fill="#2F7A3E"/>
+     </g>
+     <g class="draw" data-x="990"><use href="#plant" x="990" y="296"/></g>
+
+     <!-- km 3 to 6: pond, the first question -->
+     <g class="draw qm" data-x="1540" fill="#C8321B" font-size="92"><text x="1560" y="150">?</text></g>
+     <g class="draw" data-x="1450" transform="translate(1450 296) scale(.8)">
+      <ellipse cx="170" cy="-46" rx="172" ry="42" fill="#24356F"/><ellipse cx="170" cy="-46" rx="160" ry="33"/>
+      <use href="#fish" transform="translate(60 -76) scale(.72)"/><use href="#fish" transform="translate(300 -22) scale(-.62 .62)"/>
+      <use href="#lotus" x="20" y="-70"/><use href="#lotus" x="326" y="-74"/>
+     </g>
+
+     <!-- km 6 to 9: more that he does not know -->
+     <g class="draw" data-x="2200"><use href="#tree" x="2200" y="296"/><use href="#bird" x="2206" y="48"/></g>
+     <g class="draw qm" data-x="2300" fill="#C8321B"><text x="2296" y="126" font-size="80">?</text><text x="2376" y="150" font-size="56">?</text></g>
+     <g class="draw" data-x="2320"><use href="#plant" x="2320" y="296"/><use href="#plant" x="2390" y="296"/></g>
+
+     <!-- km 9 to 12 -->
+     <g class="draw qm" data-x="2850" fill="#C8321B"><text x="2846" y="136" font-size="96">?</text><text x="2940" y="92" font-size="60">?</text><text x="3010" y="146" font-size="76">?</text></g>
+     <g class="draw" data-x="2880"><use href="#plant" x="2880" y="296"/><use href="#plant" x="2950" y="296"/><use href="#plant" x="3020" y="296"/></g>
+
+     <!-- Bazar Samiti gate -->
+     <g class="draw" data-x="3120" transform="translate(3120 296)">
+      <path d="M0 0V-218H46V0ZM520 0V-218H566V0Z" fill="#F3EEDD"/><path d="M9 -8V-210H37V-8ZM529 -8V-210H557V-8Z" fill="url(#hatch)"/>
+      <path d="M-20 -218V-262H586V-218Z" fill="#E5A823"/><path d="M-11 -226V-254H577V-226Z"/>
+      <path d="M170 -262L283 -290L396 -262Z" fill="#C8321B"/>
+      <text x="283" y="-230" font-size="27" text-anchor="middle" fill="#1B1712">बाज़ार समिति</text>
+      <path d="M430 -218V-190M384 -190H476M384 -190L370 -150M384 -190L398 -150M476 -190L462 -150M476 -190L490 -150"/>
+      <path d="M362 -150H406C402 -136 366 -136 362 -150ZM454 -150H498C494 -136 458 -136 454 -150Z" fill="#C8321B"/>
+     </g>
+
+     <!-- after the sale: another market, a better price -->
+     <g class="draw" data-x="4220" data-t="4.5" transform="translate(4220 296)">
+      <path d="M0 0V-150H34V0ZM220 0V-150H254V0Z" fill="#F3EEDD"/><path d="M-14 -150V-190H268V-150Z" fill="#24356F"/>
+      <text x="127" y="-161" font-size="23" text-anchor="middle" fill="#F3EEDD">दूसरी मंडी</text>
+      <path d="M20 -214H216L240 -238L216 -262H20Z" fill="#C8321B"/><path d="M127 -214V-190"/>
+      <text x="122" y="-229" font-size="25" text-anchor="middle" fill="#F3EEDD">बेहतर भाव</text>
+     </g>
+     <g class="draw" data-x="4640"><use href="#plant" x="4640" y="296"/><use href="#plant" x="4700" y="296"/><use href="#tree" x="4860" y="296"/></g>
+     <g class="draw" data-x="5020" transform="translate(5040 296)">
+      <ellipse cx="170" cy="-46" rx="172" ry="42" fill="#24356F"/><ellipse cx="170" cy="-46" rx="160" ry="33"/>
+      <use href="#fish" transform="translate(110 -70) scale(.9 .72)"/><use href="#lotus" x="20" y="-70"/>
+      <use href="#plant" x="420" y="0"/><use href="#plant" x="480" y="0"/>
+     </g>
+    </svg>
+
+    <svg class="cart" id="cart" viewBox="0 0 300 200" stroke="#1B1712" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+     <path d="M46 160L40 190H28M80 158L88 190H100"/>
+     <path d="M40 120H84L94 160L64 150L32 162Z" fill="#F3EEDD"/>
+     <path d="M46 58H76L84 120H40Z" fill="#E5A823"/><path d="M46 58H76L84 120H40Z" fill="url(#hatch)"/>
+     <path d="M74 68L114 98M72 78L112 106"/>
+     <circle cx="60" cy="40" r="17" fill="#F3EEDD"/>
+     <path d="M43 37C44 14 77 14 79 34C67 27 54 28 43 37Z" fill="#C8321B"/>
+     <path d="M58 42C62 36 71 36 75 42C71 47 62 47 58 42Z" fill="#F3EEDD"/><circle cx="67" cy="42" r="2.6" fill="#1B1712"/>
+     <path d="M110 96L132 112"/>
+     <path d="M136 108C142 56 276 56 282 108Z" fill="#2F7A3E"/><path d="M136 108C142 56 276 56 282 108Z" fill="url(#scales)"/>
+     <path d="M124 108H292L283 126H132Z" fill="#C8321B"/>
+     <g class="wheel" data-o="160 160"><circle cx="160" cy="160" r="30" fill="#F3EEDD"/><circle cx="160" cy="160" r="22"/><path d="M160 138V182M138 160H182M144.5 144.5L175.5 175.5M175.5 144.5L144.5 175.5" stroke-width="2"/><circle cx="160" cy="160" r="6" fill="#1B1712"/></g>
+     <g class="wheel" data-o="254 160"><circle cx="254" cy="160" r="30" fill="#F3EEDD"/><circle cx="254" cy="160" r="22"/><path d="M254 138V182M232 160H276M238.5 144.5L269.5 175.5M269.5 144.5L238.5 175.5" stroke-width="2"/><circle cx="254" cy="160" r="6" fill="#1B1712"/></g>
+    </svg>
+   </div>
+   <div class="strip"></div>
+  </div>
+
+  <div class="ctrl" id="ctrl">
+   <button class="btn btn--line ctrl__prev" id="prev" type="button" aria-label="Previous stop" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+   </button>
+   <button class="btn btn--neel ctrl__next hint" id="next" type="button">
+    <span id="nextLab">Walk the next 3 km</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+   </button>
+   <p class="ctrl__how">Tap, scroll, or use<br>the arrow keys.</p>
+   <div class="miles" id="miles" role="group" aria-label="Stops on the road">
+    <button type="button" aria-label="km 0, Malti" aria-current="step">0</button>
+    <button type="button" aria-label="km 3">3</button>
+    <button type="button" aria-label="km 6">6</button>
+    <button type="button" aria-label="km 9">9</button>
+    <button type="button" aria-label="km 12, the mandi">12</button>
+    <button type="button" aria-label="After the sale" lang="hi">बाद</button>
+    <button type="button" aria-label="Back at km 0, with SpeakYield" lang="hi">घर</button>
+   </div>
+   <div class="pips" id="pips" aria-hidden="true"><i class="is-done"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <a class="ctrl__skip" href="#door">Skip the road</a>
+  </div>
+ </div>
+</section>
+
+<section class="door" id="door" aria-labelledby="doorH">
+ <div class="strip"></div>
+ <div class="door__in">
+  <div class="door__head">
+   <p><span class="msbadge" lang="hi">किमी 0</span>At his door</p>
+   <h2 id="doorH">Three things he can say without leaving home.</h2>
+   <p>There is one big button, <span lang="hi">बोलिए</span> (speak). No typing, no menus, no login. Tap it here to hear what comes back.</p>
+  </div>
+
+  <div class="door__left">
+   <button class="bol" id="bol" type="button" aria-describedby="bolHint">
+    <svg viewBox="-110 -110 220 220" aria-hidden="true" focusable="false" stroke="#F3EEDD" stroke-width="2.5" stroke-linejoin="round"><g id="bolRays" fill="#C8321B"></g></svg>
+    <span class="bol__ring"></span><span class="bol__ring"></span>
+    <span class="bol__face" lang="hi">बोलिए</span>
+   </button>
+   <p class="bol__hint" id="bolHint">Tap the button to hear the reply.</p>
+   <div class="say" id="say" role="group" aria-label="What the farmer says">
+    <button type="button" aria-pressed="true">Ask <span lang="hi">पूछिए</span></button>
+    <button type="button" aria-pressed="false">Compare <span lang="hi">तुलना</span></button>
+    <button type="button" aria-pressed="false">Sell <span lang="hi">बेचिए</span></button>
+   </div>
+  </div>
+
+  <div class="talks" id="talks">
+   <article class="talk">
+    <h3>Ask<span lang="hi">पूछिए</span></h3>
+    <p class="said" lang="hi">“आज परवल का भाव क्या है?”</p>
+    <div class="reply" style="--i:0">
+     <p class="heard" lang="hi">“परवल, बाज़ार समिति समस्तीपुर। आज ₹20 किलो। स्रोत: नमूना डेटा।”</p>
+     <span class="stamp" lang="hi">नमूना · sample price</span>
+    </div>
+    <div class="reply" style="--i:1"><p>The app speaks today's price with its market, its date and its source, every time. The AI never makes up a price.</p></div>
+   </article>
+
+   <article class="talk">
+    <h3>Compare<span lang="hi">तुलना</span></h3>
+    <p class="said" lang="hi">“कहाँ बेचूँ?”</p>
+    <div class="reply" style="--i:0">
+     <p>It speaks the money he keeps in hand at each market after transport and fees, best first.</p>
+     <span class="stamp" lang="hi">उदाहरण · illustrative, 10 quintals of maize</span>
+    </div>
+    <ol class="rank reply" style="--i:1">
+     <li><span>FPO pooled sale<small>₹1,880 more than the village trader</small></span><b>₹21,380</b></li>
+     <li><span>Mandi, 30 km away</span><b>₹20,470</b></li>
+     <li><span>Village trader</span><b>₹19,500</b></li>
+    </ol>
+    <div class="reply" style="--i:2"><p class="formula">Money in hand = price × quantity − transport − fees</p></div>
+   </article>
+
+   <article class="talk">
+    <h3>Sell<span lang="hi">बेचिए</span></h3>
+    <p class="said" lang="hi">“पाँच क्विंटल परवल बेचना है”</p>
+    <div class="reply" style="--i:0"><p class="heard" lang="hi">“पाँच क्विंटल परवल बेचना है। सही है?”</p><p>The app reads the listing back to him.</p></div>
+    <div class="reply" style="--i:2"><p class="yes" lang="hi">“हाँ”</p></div>
+    <div class="reply" style="--i:3"><p>After the spoken <span lang="hi">“हाँ”</span>, verified buyers call the farmer.</p></div>
+   </article>
+  </div>
+ </div>
+ <div class="strip"></div>
+</section>
+
+<section class="plain" id="plain" aria-labelledby="plainH">
+ <div class="plain__in">
+  <figure class="frame"><img src="../landing/assets/field.jpg" width="1080" height="1072" alt="Kundan Kumar standing in his vine field near Malti" loading="lazy"></figure>
+  <div>
+   <h2 id="plainH">What it costs, and what it will not do.</h2>
+   <p class="plain__cost">₹7.05 serves one farmer for a month. Farmers pay nothing.</p>
+   <ul class="vows">
+    <li><svg viewBox="-20 0 124 56" aria-hidden="true"><use href="#fish" stroke="#1B1712" stroke-width="3" fill="none"/></svg>The AI never makes up a price.</li>
+    <li><svg viewBox="-20 0 124 56" aria-hidden="true"><use href="#fish" stroke="#1B1712" stroke-width="3" fill="none"/></svg>Every price comes with its date and source.</li>
+    <li><svg viewBox="-20 0 124 56" aria-hidden="true"><use href="#fish" stroke="#1B1712" stroke-width="3" fill="none"/></svg>If speech is not understood, there are crop photos to tap.</li>
+    <li><svg viewBox="-20 0 124 56" aria-hidden="true"><use href="#fish" stroke="#1B1712" stroke-width="3" fill="none"/></svg>The pilot is 200 farmers in Samastipur.</li>
+   </ul>
+   <div class="acts">
+    <a class="btn" href="#">Open the app</a>
+    <a class="btn btn--line" href="#">Join as a buyer</a>
+    <p class="acts__note">Buyers and FPOs: a listing reaches you only after the farmer has heard it read back and said <span lang="hi">“हाँ”</span>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="foot">
+ <p>Team SpeakYield, IIT Kharagpur. SEVA FIRST Innovation Challenge 2026, REG-001-OP-050. Photographs of Jay Kishor Singh, Deepmala Kumari and Kundan Kumar are used with their consent.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var q = new URLSearchParams(location.search);
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+
+  /* ---------- doorstep: tap बोलिए, hear the reply (CSS transitions, interruptible) ---------- */
+  (function () {
+    var rays = $('#bolRays'), s = '';
+    for (var k = 0; k < 16; k++) s += '<path d="M-11 -84L0 -108L11 -84Z" transform="rotate(' + (k * 22.5) + ')"/>';
+    rays.innerHTML = s;
+    var door = $('#door'), bol = $('#bol'), hint = $('#bolHint');
+    var tabs = $$('#say button'), talks = $$('#talks .talk');
+    var names = ['Ask', 'Compare', 'Sell'], cur = 0, played = false;
+    root.classList.add('demo-on');
+    function show(i, play) {
+      cur = i; played = false;
+      tabs.forEach(function (t, j) { t.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+      talks.forEach(function (t, j) { t.hidden = j !== i; t.classList.remove('is-played'); });
+      hint.textContent = 'Tap the button to hear the reply.';
+      if (play) playNow();
+    }
+    function playNow() {
+      var t = talks[cur];
+      void t.offsetWidth;
+      t.classList.add('is-played');
+      played = true;
+      bol.classList.remove('is-ring'); void bol.offsetWidth; bol.classList.add('is-ring');
+      hint.textContent = 'Tap again for ' + names[(cur + 1) % 3] + '.';
+    }
+    bol.addEventListener('click', function () { if (!played) playNow(); else show((cur + 1) % 3, true); });
+    tabs.forEach(function (t, i) { t.addEventListener('click', function () { show(i, true); }); });
+    show(q.has('talk') ? +q.get('talk') : 0, q.has('talk'));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { door.classList.toggle('is-seen', es[0].isIntersecting); }).observe(door);
+      /* the first question answers itself once when the button comes into view, so the pattern is shown before it is asked for */
+      var once = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        once.disconnect();
+        if (!played && cur === 0) playNow();
+      }, { threshold: 0.6 });
+      once.observe(bol);
+    }
+  })();
+
+  /* ---------- the road ---------- */
+  var tooShort = window.innerHeight < 540;
+  if (!window.gsap || !window.ScrollTrigger || reduce || q.has('flat') || tooShort) { root.dataset.ready = '1'; return; }
+  gsap.registerPlugin(ScrollTrigger);
+  root.classList.add('road-on');
+
+  var X = [560, 1260, 1960, 2660, 3360, 4040];   /* cart position in frieze units at each stop */
+  var N = 7, AHEAD = 1150;
+  var road = $('#road'), stage = $('#stage'), art = $('#art'), frieze = $('#frieze'), cart = $('#cart');
+  var stops = $$('#stops .stop'), miles = $$('#miles button');
+  var prev = $('#prev'), next = $('#next'), nextLab = $('#nextLab'), pips = $$('#pips i');
+  var slate = ['unknown', 'unknown', 'unknown', 'unknown', 'known', 'late', 'voice'];
+  var labels = ['Walk the next 3 km', 'Walk the next 3 km', 'Walk the next 3 km', 'Walk the last 3 km', 'Sell and turn home', 'Fold the road', 'Now speak at km 0'];
+  var s = 1, cartX = 0, step = -1;
+
+  $$('#frieze path, #frieze circle, #frieze ellipse, #frieze line').forEach(function (e) { e.setAttribute('pathLength', '1'); });
+
+  function measure() {
+    s = art.clientHeight / 400;
+    cartX = Math.min(art.clientWidth * 0.3, X[0] * s - 4);
+    gsap.set(cart, { x: cartX - 206 * s });
+  }
+  function trackX(i) { return function () { return cartX - X[i] * s; }; }
+  function timeFor(x) {            /* when does the cart come within sight of x? */
+    var c = x - AHEAD;
+    if (c <= X[0]) return -1;
+    for (var i = 0; i < 5; i++) if (c <= X[i + 1]) return i + (c - X[i]) / (X[i + 1] - X[i]);
+    return 4.5;
+  }
+  measure();
+  gsap.set(frieze, { x: trackX(0)() });
+
+  var tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+  var intro = gsap.timeline({ paused: true });
+  for (var i = 0; i < 5; i++) {
+    tl.to(frieze, { x: trackX(i + 1), duration: 1 }, i);
+    tl.to('.wheel', { rotation: (X[i + 1] - X[0]) * 1.2, duration: 1, svgOrigin: function (j, el) { return el.dataset.o; } }, i);
+  }
+  tl.to(frieze, { x: trackX(0), duration: 1, ease: 'power2.inOut' }, 5);
+  tl.to('.wheel', { rotation: 0, duration: 1, ease: 'power2.inOut', svgOrigin: function (j, el) { return el.dataset.o; } }, 5);
+  tl.to('#frieze .qm', { opacity: 0, duration: 0.45, ease: 'power1.out' }, 5.15);   /* nothing left unknown once the road is folded */
+  tl.fromTo('#meterFill', { scaleX: 0 }, { scaleX: 1, duration: 5 }, 0);
+  $$('#frieze .draw').forEach(function (g, j) {
+    var t = g.dataset.t ? +g.dataset.t : timeFor(+g.dataset.x);
+    if (t < 0) {
+      intro.to(g, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut' }, 0.15 + j * 0.16)
+           .to(g, { fillOpacity: 1, duration: 0.5, ease: 'power1.out' }, 0.75 + j * 0.16);
+    } else {
+      t = Math.min(t, 4.5);
+      tl.to(g, { strokeDashoffset: 0, duration: 0.42 }, t).to(g, { fillOpacity: 1, duration: 0.2 }, t + 0.26);
+    }
+  });
+
+  function setStep(i) {
+    if (i === step) return;
+    step = i;
+    stops.forEach(function (el, j) { el.classList.toggle('is-on', j === i); });
+    miles.forEach(function (el, j) { if (j === i) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current'); });
+    pips.forEach(function (el, j) { el.classList.toggle('is-done', j <= i); });
+    stage.dataset.slate = slate[i];
+    prev.disabled = i === 0;
+    nextLab.textContent = labels[i];
+    if (i > 0) next.classList.remove('hint');
+  }
+
+  var st = ScrollTrigger.create({
+    trigger: road, start: 'top top', end: 'bottom bottom',
+    animation: tl, scrub: q.has('step') ? true : 0.5, invalidateOnRefresh: true,
+    onRefreshInit: measure,
+    onRefresh: function () { gsap.set(cart, { x: cartX - 206 * s }); },
+    onUpdate: function (self) { setStep(Math.round(self.progress * (N - 1))); }
+  });
+
+  function goTo(i, instant) {
+    if (i >= N) { $('#door').scrollIntoView({ behavior: instant ? 'auto' : 'smooth' }); return; }
+    i = Math.max(0, i);
+    window.scrollTo({ top: Math.round(st.start + (st.end - st.start) * i / (N - 1)), behavior: instant ? 'auto' : 'smooth' });
+  }
+  /* quick repeated taps count from where the last tap was headed, not from where the smooth scroll has reached */
+  var aim = -1, aimAt = 0;
+  function nudge(d) {
+    var base = (aim >= 0 && Date.now() - aimAt < 900) ? aim : step;
+    aim = Math.max(0, Math.min(N, base + d)); aimAt = Date.now();
+    goTo(aim);
+  }
+  next.addEventListener('click', function () { nudge(1); });
+  prev.addEventListener('click', function () { nudge(-1); });
+  miles.forEach(function (b, i) { b.addEventListener('click', function () { goTo(i); }); });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if (window.scrollY > st.end + 4) return;
+    e.preventDefault();
+    nudge(e.key === 'ArrowRight' ? 1 : -1);
+  });
+
+  setStep(0);
+  if (q.has('step')) {              /* for screenshots and deep links: ?step=0..6 */
+    var n = Math.max(0, Math.min(N - 1, +q.get('step') || 0));
+    intro.progress(1);
+    var jump = function () { ScrollTrigger.refresh(); goTo(n, true); ScrollTrigger.update(); tl.progress(n / (N - 1)); setStep(n); };
+    jump();
+    window.addEventListener('load', function () { setTimeout(jump, 60); });
+  } else {
+    intro.play();
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
+  root.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>

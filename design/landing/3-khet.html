@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeakYield — Direction 3: खेत</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--leaf:#1E4D30;--deep:#12301F;--mist:#E6EEDA;--white:#FCFDF8;--gold:#EFA51B;--soil:#3A2A1E;--serif:"Tiro Devanagari Hindi",serif;--sans:"Hind",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--sans);font-size:18px;line-height:1.6;color:var(--soil);background:var(--white)}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
+.btn{display:inline-block;font:600 18px var(--sans);padding:14px 28px;border-radius:999px;text-decoration:none;background:var(--gold);color:var(--deep)}
+.btn.out{background:transparent;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{position:absolute;left:0;right:0;top:0;z-index:2;color:var(--white)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:20px;padding-bottom:20px;gap:16px}
+.brand{font:400 28px var(--serif);text-decoration:none}
+nav{display:flex;gap:28px;font-size:16px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+@media(max-width:760px){nav{display:none}}
+
+.hero{position:relative;min-height:min(92vh,860px);display:flex;align-items:flex-end;color:var(--white);background:var(--deep) url(assets/field.jpg) 62% 22%/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,48,31,.94) 0,rgba(18,48,31,.82) 38%,rgba(18,48,31,.18) 72%,rgba(18,48,31,0) 100%),linear-gradient(0deg,rgba(18,48,31,.75) 0,rgba(18,48,31,0) 40%)}
+.hero .wrap{position:relative;width:100%;padding-top:120px;padding-bottom:clamp(40px,7vw,88px)}
+.hero blockquote{font:400 clamp(44px,7.4vw,104px)/1.16 var(--serif);max-width:11em}
+.hero cite{display:block;font:500 clamp(16px,1.4vw,19px) var(--sans);font-style:normal;margin-top:14px;opacity:.9}
+.hero p{max-width:48ch;font-size:clamp(18px,1.7vw,22px);margin:28px 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){.hero{background-position:70% 0;background-size:auto 58%;background-color:var(--deep)}
+ .hero::before{background:linear-gradient(0deg,rgba(18,48,31,1) 0,rgba(18,48,31,1) 46%,rgba(18,48,31,.25) 72%,rgba(18,48,31,.35) 100%)}}
+
+.wave{display:block;width:100%;height:70px;background:var(--deep)}
+section{padding:clamp(56px,8vw,112px) 0}
+h2{font:400 clamp(34px,5vw,64px)/1.15 var(--serif);max-width:17em;color:var(--deep)}
+.lede{max-width:58ch;margin-top:16px;font-size:clamp(18px,1.6vw,21px)}
+
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2.4vw,28px);margin-top:48px}
+.person img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.person h3{font:400 clamp(22px,2.4vw,28px) var(--serif);margin-top:14px;color:var(--deep)}
+.person p{font-size:16px}
+.person b{color:var(--leaf)}
+@media(max-width:720px){.people{grid-template-columns:1fr 1fr}.person:last-child{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}}
+.stat{margin-top:56px;display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,4vw,48px);align-items:center;background:var(--mist);border-radius:28px;padding:clamp(22px,4vw,44px)}
+.stat b{font:400 clamp(72px,12vw,150px)/1 var(--serif);color:var(--leaf)}
+@media(max-width:640px){.stat{grid-template-columns:1fr}}
+
+.green{background:var(--leaf);color:var(--white)}
+.green h2{color:var(--white)}
+.talk{display:grid;gap:clamp(28px,4vw,48px);margin-top:52px}
+.turn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3vw,36px);align-items:center}
+.said{font:400 clamp(26px,3.6vw,44px)/1.25 var(--serif);background:var(--white);color:var(--deep);border-radius:28px 28px 28px 6px;padding:clamp(18px,2.6vw,30px)}
+.heard{border-left:3px solid var(--gold);padding-left:clamp(14px,2vw,24px)}
+.heard b{font:400 clamp(24px,2.6vw,32px) var(--serif);display:block;color:var(--gold)}
+@media(max-width:760px){.turn{grid-template-columns:1fr}}
+
+.money{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,80px);align-items:center}
+@media(max-width:820px){.money{grid-template-columns:1fr}}
+.opts{display:grid;gap:12px}
+.opt{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 24px;border-radius:20px;background:var(--mist)}
+.opt b{font:400 clamp(28px,3.4vw,40px) var(--serif);color:var(--deep)}
+.opt.best{background:var(--leaf);color:var(--white)}.opt.best b{color:var(--gold)}
+.opts small{font-size:14px;opacity:.75}
+
+.who{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,32px);margin-top:8px}
+.who>div{border-radius:28px;padding:clamp(24px,4vw,48px)}
+.who .a{background:var(--mist)}.who .b{background:var(--deep);color:var(--white)}.who .b h2{color:var(--white)}
+.who h2{font-size:clamp(28px,3.4vw,42px)}
+.who ul{margin-top:14px;padding-left:22px}.who li{margin:6px 0}
+@media(max-width:780px){.who{grid-template-columns:1fr}}
+.nums{display:flex;flex-wrap:wrap;gap:clamp(24px,7vw,96px);margin-top:56px}
+.nums b{font:400 clamp(52px,7vw,88px)/1 var(--serif);color:var(--leaf);display:block}
+footer{border-top:1px solid rgba(58,42,30,.2);padding:26px 0;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+
+/* motion layer */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+.btn,button{transition:transform 160ms var(--ease-out),background-color 160ms ease,color 160ms ease,box-shadow 160ms ease}
+.btn:active,button:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}}
+.hero blockquote,.hero p,.hero .cta{animation:enter 520ms var(--ease-out) both}
+.hero blockquote{animation-delay:0ms}.hero p{animation-delay:70ms}.hero .cta{animation-delay:140ms}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}
+.hero blockquote{text-wrap:balance}
+.person img{transition:transform 400ms var(--ease-out)}.person{overflow:hidden}.person .ph{border-radius:20px;overflow:hidden}
+@media(hover:hover) and (pointer:fine){.person:hover img{transform:scale(1.03)}}
+/* live app preview */
+.demo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,72px);align-items:center;margin-top:52px}
+@media(max-width:860px){.demo{grid-template-columns:1fr}}
+.says3{display:grid;gap:14px}
+.says3 button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;width:100%;padding:clamp(16px,2.2vw,24px) clamp(18px,2.6vw,30px);border-radius:28px 28px 28px 6px;background:rgba(252,253,248,.1);box-shadow:inset 0 0 0 2px rgba(252,253,248,.35);transition:background-color 180ms ease,transform 160ms var(--ease-out)}
+.says3 button:active{transform:scale(.98)}
+.says3 button[aria-pressed=true]{background:var(--white);color:var(--deep);box-shadow:none}
+.says3 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.says3 q{font:400 clamp(24px,3.2vw,38px)/1.25 var(--serif);quotes:"“" "”"}
+.says3 span{font-size:16px;opacity:.85}.says3 b{color:var(--gold);font-weight:600;margin-right:6px}
+.says3 button[aria-pressed=true] b{color:var(--leaf)}
+.phone3{justify-self:center;width:min(300px,78vw);aspect-ratio:9/17.5;background:var(--white);color:var(--deep);border-radius:38px;border:10px solid #0B1F14;padding:26px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+.phone3 .out{transition:opacity 180ms ease;min-height:150px;display:grid;align-content:center;gap:4px}.phone3 .out.sw{opacity:0}
+.phone3 .out strong{font:400 46px/1.1 var(--serif);color:var(--leaf)}
+.phone3 .out small{font-size:14px;opacity:.75}
+.phone3 .micb{width:112px;height:112px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font:600 24px var(--sans);position:relative}
+.phone3 .micb::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid var(--gold);opacity:.5;animation:ring 2.8s ease-out infinite}
+@keyframes ring{from{transform:scale(.9);opacity:.6}to{transform:scale(1.25);opacity:0}}
+.phone3 .lab{font-size:13px;opacity:.6}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#">SpeakYield</a>
+  <nav><a href="#problem">The problem</a><a href="#how">How it works</a><a href="#buyers">For buyers and FPOs</a></nav>
+  <a class="btn" href="#">Open the app</a>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <blockquote lang="hi">“उचित दाम नहीं मिल पाता है।”<cite lang="en">"We don't get a fair price." A vegetable grower in Malti, Samastipur</cite></blockquote>
+  <p>SpeakYield is how a Bihar farmer finds out, by asking aloud in Hindi: today's price, where they will keep the most money, and who will buy.</p>
+  <div class="cta"><a class="btn" href="#">Open the app</a><a class="btn out" href="#how">See how it works</a></div>
+</div></div>
+<svg class="wave" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 35 H180 l12-18 12 36 12-44 12 56 12-40 12 22 12-12 H420 l10-10 10 20 10-30 10 40 10-20 H640 l12-22 12 44 12-52 12 60 12-38 12 16 H900 l10-8 10 16 10-8 H1200" fill="none" stroke="#EFA51B" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path d="M0 70 H1200" stroke="#FCFDF8" stroke-width="140" transform="translate(0 70)"/></svg>
+
+<section id="problem"><div class="wrap">
+  <h2>They grow it on two bigha, carry it 12 km, and learn the price on arrival.</h2>
+  <p class="lede">We interviewed three vegetable growers in Samastipur. All three sell at one market. They hear about a better price somewhere else after the crop is already sold.</p>
+  <div class="people">
+    <div class="person"><div class="ph"><img src="assets/farmer1.jpg" alt="Jay Kishor Singh"></div><h3>Jay Kishor Singh</h3><p>Malti · 2 bigha<br>Sold parwal at <b>₹20 a kg</b></p></div>
+    <div class="person"><div class="ph"><img src="assets/farmer2.jpg" alt="Deepmala Kumari"></div><h3>Deepmala Kumari</h3><p>Karua · 4 bigha<br>Sold okra at <b>₹20 a kg</b></p></div>
+    <div class="person"><div class="ph"><img src="assets/farmer3.jpg" alt="Kundan Kumar"></div><div><h3>Kundan Kumar</h3><p>Malti · 2.5 bigha<br>Sold cauliflower at <b>₹15 a kg</b></p></div></div>
+  </div>
+  <div class="stat"><b>89.8%</b><p class="lede" style="margin:0">of Bihar's paddy sellers sell mainly to the local market or trader. Only one in three knew the support price, and half said they were paid below the market rate.<br><small>NSS Report 587, 2018-19</small></p></div>
+</div></section>
+
+<section class="green" id="how"><div class="wrap">
+  <h2>A conversation, not an app to learn.</h2>
+  <div class="demo">
+    <div class="says3">
+      <button aria-pressed="true" data-i="0"><q lang="hi">आज परवल का भाव क्या है?</q><span><b>Ask</b>The price is spoken aloud, with its market, date and source.</span></button>
+      <button aria-pressed="false" data-i="1"><q lang="hi">कहाँ बेचूँ?</q><span><b>Compare</b>Money in hand at each market after transport and fees. Best option first.</span></button>
+      <button aria-pressed="false" data-i="2"><q lang="hi">पाँच क्विंटल परवल बेचना है</q><span><b>Sell</b>The listing is read back. After a spoken <span lang="hi">हाँ</span>, verified buyers call the farmer.</span></button>
+    </div>
+    <div class="phone3" lang="hi" aria-live="polite">
+      <span class="lab" lang="en">What the farmer sees and hears</span>
+      <div class="out" id="out"><strong>₹20 किलो</strong>परवल · समस्तीपुर मंडी<small>नमूना भाव</small></div>
+      <div class="micb">बोलिए</div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap money">
+  <div><h2>A higher price is not always more money.</h2><p class="lede">SpeakYield subtracts transport and fees for every market within reach, then tells the farmer what they will actually keep.</p></div>
+  <div class="opts">
+    <div class="opt"><span>Village trader</span><b>₹19,500</b></div>
+    <div class="opt"><span>Mandi, 30 km</span><b>₹20,470</b></div>
+    <div class="opt best"><span>FPO pooled sale</span><b>₹21,380</b></div>
+    <small>10 quintals of maize. Illustrative inputs; the app uses live prices and field-measured transport costs.</small>
+  </div>
+</div></section>
+
+<section id="buyers" style="padding-top:0"><div class="wrap">
+  <div class="who">
+    <div class="a"><h2>For farmers who would rather speak than type</h2><ul><li>No typing, no menus, no login</li><li>Every price comes with its date and source</li><li>Crop photos to tap if speech is not understood</li><li>The AI never makes up a price</li></ul></div>
+    <div class="b"><h2>For buyers and FPOs who want verified supply</h2><p class="lede">See fresh listings from Samastipur villages, call the farmer directly, and pool small lots through the FPO.</p><p style="margin-top:24px"><a class="btn" href="#">Join as a buyer</a></p></div>
+  </div>
+  <div class="nums"><div><b>₹7.05</b>to serve one farmer for a month</div><div><b>₹0</b>cost to the farmer</div><div><b>200</b>farmers in the Samastipur pilot</div></div>
+</div></section>
+
+<footer><div class="wrap"><span>Team SpeakYield · IIT Kharagpur</span><span>SEVA FIRST Innovation Challenge 2026 · REG-001-OP-050</span></div></footer>
+<script>
+const R=['<strong>₹20 किलो</strong>परवल · समस्तीपुर मंडी<small>नमूना भाव</small>','<strong>₹9,850</strong>समस्तीपुर में, भाड़ा घटाकर<small>नमूना</small>','<strong>ठीक है?</strong>पाँच क्विंटल परवल, मालती गाँव से<small>हाँ / नहीं</small>'];
+document.querySelectorAll('.says3 button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.says3 button').forEach(x=>x.setAttribute('aria-pressed',x===b));out.classList.add('sw');setTimeout(()=>{out.innerHTML=R[b.dataset.i];out.classList.remove('sw')},140)});
+</script>
+</body>
+</html>

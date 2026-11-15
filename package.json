@@ -1,0 +1,52 @@
+{
+  "name": "speakyield",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:jobs": "inngest-cli dev -u http://localhost:3000/api/inngest --no-discovery",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env.local --import tsx scripts/db-migrate.ts",
+    "db:seed": "node --env-file-if-exists=.env.local --import tsx drizzle/seed.ts",
+    "prices:coverage": "node --env-file-if-exists=.env.local --import tsx scripts/price-coverage.ts",
+    "prices:refresh": "node --env-file-if-exists=.env.local --import tsx scripts/prices-refresh.ts",
+    "prices:report": "node --env-file-if-exists=.env.local --import tsx scripts/prices-report.ts"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.11.3",
+    "drizzle-orm": "^0.45.4",
+    "inngest": "^4.26.2",
+    "next": "16.4.6",
+    "pg": "^8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.0"
+  },
+  "packageManager": "pnpm@11.15.1",
+  "engines": {
+    "node": ">=22.12"
+  }
+}

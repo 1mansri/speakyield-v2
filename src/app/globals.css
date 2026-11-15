@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Farmer app tokens arrive in Phase 1 (docs/03). System fonts only on /app (docs/12 §5). */
+body {
+  font-family: system-ui, "Noto Sans Devanagari", sans-serif;
+}

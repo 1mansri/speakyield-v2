@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SpeakYield (बोलकर बेचें): sell by speaking</title>
+<meta name="description" content="SpeakYield is a Hindi voice-first web app for smallholder farmers in Samastipur, Bihar. One button: बोलिए. Ask the price, compare markets, sell by speaking.">
+<meta name="theme-color" content="#E3EAE8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martel+Sans:wght@400;600;800&family=Yatra+One&display=swap" rel="stylesheet">
+<script>
+  /* Hide the hero pieces only while the entrance is pending; always released after 2.5 s. */
+  /* The class is added by script, so with JS off nothing is ever hidden. */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('pre');
+    setTimeout(function(){document.documentElement.classList.remove('pre')},2500);
+  }
+</script>
+<style>
+:root{
+  --wall:#E3EAE8;      /* chuna: lime wash with a pinch of neel */
+  --neel:#1D35AE;      /* neel: washing-blue / ultramarine wall paint */
+  --peela:#F4C20D;     /* peela: yellow oxide (ramraj) sign paint */
+  --ink:#16210C;       /* where neel and peela overprint */
+  --wall-soft:#C9D4DA; /* neel-tinted wash, for quiet text on neel */
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --pad:clamp(20px,5vw,72px);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06  0 0 0 0 .08  0 0 0 0 .16  0 0 0 .34 -.13'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --display:"Yatra One","Martel Sans","Noto Sans Devanagari",system-ui,sans-serif;
+  --text:"Martel Sans","Noto Sans Devanagari",system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;scroll-padding-top:12px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--wall) var(--grain);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.6;overflow-x:hidden}
+main{overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,p,ul,ol,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+a,button{touch-action:manipulation}
+button,.btn,.say{-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.on-neel :focus-visible{outline-color:var(--peela)}
+.skip{position:absolute;left:12px;top:-80px;background:var(--ink);color:var(--wall);padding:14px 18px;z-index:20;font-weight:800}
+.skip:focus{top:12px}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding-inline:var(--pad)}
+.hi{font-family:var(--display);font-weight:400}
+.svgdefs{position:absolute;width:0;height:0}
+
+/* painted button: a brushed block, not a pill */
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 22px;font:800 1rem/1.2 var(--text);text-decoration:none;color:var(--ink);transition:transform 140ms var(--ease-out)}
+.btn::before{content:"";position:absolute;inset:0;background:var(--peela);filter:url(#rough);z-index:-1}
+.btn.line{color:inherit}
+.btn.line::before{background:transparent;border:3px solid currentColor}
+.btn:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{transform:translateY(-2px)}
+  .btn:hover:active{transform:scale(.97)}
+}
+
+/* ---------- first screen: the wall ---------- */
+.hero{min-height:min(100vh,1040px);min-height:min(100svh,1040px);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px 0}
+.mark{display:flex;flex-direction:column;text-decoration:none;color:var(--neel);line-height:1.15;min-height:48px;justify-content:center}
+.mark b{font:400 1.45rem/1.3 var(--display)}
+.mark span{font:800 .8rem/1.2 var(--text);color:var(--ink)}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding-block:8px 20px}
+.speak{display:flex;align-items:flex-end;justify-content:center;max-width:100%}
+.word{font:400 clamp(7rem,25.5vw,25rem)/1.22 var(--display);color:var(--neel);white-space:nowrap;letter-spacing:-.01em}
+.word .l{display:inline-block}
+.word .l i{display:inline-block;font-style:normal;transform-origin:50% 22%;will-change:transform}
+.pre .word .l,.pre .mic-wrap{opacity:0}
+.mic-wrap{position:relative;flex:none;width:clamp(150px,17vw,250px);aspect-ratio:1;margin:0 0 4.5vw -5.5vw;mix-blend-mode:multiply}
+.ring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--neel);opacity:0;pointer-events:none;will-change:transform,opacity}
+.mic-wrap.idle .ring{animation:breathe 2.8s var(--ease-out) infinite}
+.mic-wrap.idle .ring.r2{animation-delay:1.4s}
+.mic-wrap.off .ring{animation-play-state:paused}
+@keyframes breathe{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}
+@keyframes breathe-s{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.22);opacity:0}}
+.mic{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:50%;background:var(--peela);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:transform 140ms var(--ease-out);font:inherit}
+.mic svg{width:42%;height:42%;margin-top:-8%}
+.mic:active{transform:scale(.96)}
+.mic[aria-pressed="true"]{background:var(--neel);color:var(--peela)}
+.mic .lbl{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font:800 clamp(.82rem,1.05vw,1rem)/1 var(--text);white-space:nowrap}
+.tell{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 48px;align-items:end;padding-bottom:22px}
+.status{font-size:clamp(1.05rem,1.45vw,1.3rem);font-weight:600;line-height:1.5;max-width:34em;min-height:3em}
+.status .heard{display:block;font:400 clamp(1.5rem,2.6vw,2.2rem)/1.4 var(--display);color:var(--neel)}
+.fine{font-size:.9rem;line-height:1.5;max-width:36em;justify-self:end}
+
+/* the dado: lower wall band painted neel, where the three sentences are written */
+.dado{position:relative;background:var(--neel) var(--grain);color:var(--wall)}
+.edge::before{content:"";position:absolute;left:0;right:0;top:-9px;height:20px;background:inherit;filter:url(#rough);pointer-events:none}
+.says{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(20px,3vw,48px);padding-block:22px 26px}
+.say{display:flex;flex-direction:column;justify-content:flex-start;min-height:72px;padding:8px 0;text-decoration:none;color:var(--wall);transition:transform 140ms var(--ease-out)}
+.say .hi{font-size:clamp(1.45rem,2.35vw,2.3rem);line-height:1.4;color:var(--peela)}
+.say small{font:600 .9rem/1.4 var(--text);color:var(--wall)}
+.say:active{transform:scale(.98)}
+.says.nudge .say .hi{animation:nudge 900ms var(--ease-out) 1}
+@keyframes nudge{0%{transform:translateX(0)}35%{transform:translateX(10px)}100%{transform:translateX(0)}}
+@media (hover:hover) and (pointer:fine){.say:hover .hi{color:var(--wall)}}
+
+/* ---------- the conversation ---------- */
+.turn{position:relative;padding-block:clamp(64px,8vw,112px)}
+.turn.neel{background:var(--neel) var(--grain);color:var(--wall)}
+.turn.peela{background:var(--peela) var(--grain)}
+.who{font:800 .95rem/1.4 var(--text);margin-bottom:10px}
+.said{font:400 clamp(2.5rem,7.6vw,7.4rem)/1.32 var(--display);color:var(--neel);text-wrap:balance}
+.neel .said{color:var(--peela)}
+.said .w{display:inline-block}
+.said:focus{outline:none}
+.reply{margin-top:clamp(28px,4vw,56px)}
+.lede{font-size:clamp(1.1rem,1.6vw,1.4rem);font-weight:600;line-height:1.55;max-width:32em}
+.body{max-width:34em}
+.body + .body{margin-top:14px}
+.neel .body,.neel .lede{color:var(--wall)}
+.next{margin-top:clamp(40px,6vw,72px);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;font-weight:600}
+.next a{font:400 clamp(1.4rem,2.4vw,2rem)/1.4 var(--display);color:inherit;min-height:48px;display:inline-flex;align-items:center;text-underline-offset:8px;text-decoration-thickness:3px}
+
+/* two-ink photo print */
+.duo{position:relative;isolation:isolate;background:var(--wall);overflow:hidden;filter:url(#rough)}
+.duo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.2) brightness(1.05)}
+.duo::after{content:"";position:absolute;inset:0;background:var(--neel);mix-blend-mode:screen}
+.duo::before{content:"";position:absolute;inset:0;background:var(--wall);mix-blend-mode:multiply;z-index:1}
+
+/* why */
+.why-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:center}
+.why-grid .duo{aspect-ratio:808/764}
+.gloss{font-size:clamp(1.1rem,1.6vw,1.35rem);font-weight:600;margin-top:10px}
+.big-fact{position:relative;isolation:isolate;margin-top:clamp(56px,8vw,110px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px clamp(24px,4vw,56px);align-items:center;padding:clamp(22px,3.4vw,44px) clamp(20px,4vw,56px)}
+.big-fact::before{content:"";position:absolute;inset:0;background:var(--peela);filter:url(#rough);z-index:-1}
+.big-fact .num{font:800 clamp(4.2rem,13.5vw,11.5rem)/1.1 var(--text);letter-spacing:-.03em;color:var(--neel);mix-blend-mode:multiply}
+.big-fact p{font-size:clamp(1.15rem,2vw,1.7rem);font-weight:800;line-height:1.4;max-width:20em}
+.big-fact cite{display:block;font:600 .9rem/1.5 var(--text);font-style:normal;margin-top:10px}
+.three{margin-top:clamp(48px,7vw,96px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px)}
+.roster li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:18px;align-items:center;padding-block:14px;border-bottom:3px solid var(--neel)}
+.roster li:first-child{border-top:3px solid var(--neel)}
+.roster .duo{width:84px;height:84px}
+.roster b{display:block;font:800 clamp(1.15rem,1.7vw,1.45rem)/1.3 var(--text);color:var(--neel)}
+.roster span{font-size:.98rem;line-height:1.45;display:block}
+
+/* ask */
+.ask-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:end}
+.sample{position:relative;isolation:isolate;color:var(--ink);padding:clamp(22px,3vw,40px);max-width:38rem}
+.sample::before{content:"";position:absolute;inset:0;background:var(--peela);filter:url(#rough);z-index:-1}
+.tag{display:inline-block;font:800 .85rem/1 var(--text);border:2px solid var(--ink);padding:7px 10px 6px;margin-bottom:14px}
+.sample .price{font:400 clamp(2.3rem,5vw,4.3rem)/1.2 var(--display)}
+.sample .price .n{font:800 .92em/1 var(--text);letter-spacing:-.02em}
+.sample .line{font:400 clamp(1.25rem,2vw,1.7rem)/1.45 var(--display);margin-top:6px}
+.sample .slots{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:14px}
+.sample .slots span{border-bottom:3px solid var(--ink);font-weight:800;padding:2px 2px 0}
+.sample .note{font-size:.92rem;line-height:1.5;margin-top:16px}
+
+/* compare */
+.bars{margin-top:8px}
+.bar{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 22px;padding:14px clamp(14px,2.4vw,28px) 12px;margin-top:12px;color:var(--wall);min-height:84px}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:var(--len);background:var(--neel);filter:url(#rough);z-index:-1;transform-origin:0 50%}
+.bar.best{color:var(--ink)}
+.bar.best i{background:var(--peela)}
+.bar .amt{font:800 clamp(2.1rem,5.4vw,4.2rem)/1.2 var(--text);letter-spacing:-.02em}
+.bar .what{font-weight:800;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.35}
+.bar .what em{font-style:normal;font-weight:600;display:block;font-size:.92rem}
+.formula{font:400 clamp(1.3rem,2.6vw,2.2rem)/1.5 var(--display);color:var(--neel)}
+.formula small{display:block;font:600 1rem/1.5 var(--text);color:var(--ink)}
+.cmp-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,80px);align-items:start;margin-top:clamp(28px,4vw,52px)}
+
+/* sell */
+.talk{display:grid;gap:clamp(18px,2.6vw,30px);max-width:60rem}
+.talk .app{font:400 clamp(1.5rem,3.4vw,2.9rem)/1.4 var(--display);color:var(--ink);padding-left:clamp(20px,14vw,220px)}
+.talk .haan{font:400 clamp(5rem,17vw,14rem)/1.2 var(--display);color:var(--neel);mix-blend-mode:multiply;padding-top:.16em;width:fit-content;transform-origin:30% 60%}
+.talk .who{margin-bottom:0}
+.sell-end{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,80px);align-items:end;margin-top:clamp(20px,3vw,40px)}
+.sell-end .lede{font-size:clamp(1.5rem,3vw,2.6rem);font-weight:800;line-height:1.25}
+
+/* close */
+.cost{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:center}
+.cost .num{font:800 clamp(4.6rem,17vw,15rem)/1.1 var(--text);letter-spacing:-.03em;color:var(--peela)}
+.cost .after{font-size:clamp(1.3rem,2.6vw,2.2rem);font-weight:800;line-height:1.3;max-width:18em}
+.cost .duo{aspect-ratio:1080/1072;background:var(--wall)}
+.plain{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px clamp(28px,5vw,80px);font-size:clamp(1.1rem,1.7vw,1.4rem);font-weight:600;line-height:1.5}
+.plain li{padding-top:14px;border-top:3px solid var(--peela)}
+.acts{margin-top:clamp(40px,6vw,80px);display:flex;flex-wrap:wrap;gap:16px 20px;align-items:center}
+.acts .btn{min-height:64px;padding-inline:34px;font-size:1.2rem}
+.foot{margin-top:clamp(48px,7vw,96px);font-size:.92rem;line-height:1.6;color:var(--wall-soft);max-width:44em}
+
+/* mic that follows the reader */
+.back{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:var(--peela);color:var(--ink);display:grid;place-items:center;border:3px solid var(--ink);z-index:10;opacity:0;visibility:hidden;transform:scale(.9);transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out),visibility 0s 200ms}
+.back.show{opacity:1;visibility:visible;transform:none;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+.back svg{width:28px;height:28px}
+.back:active{transform:scale(.94)}
+
+/* ---------- phone: recomposed, not shrunk ---------- */
+@media (max-width:820px){
+  body{font-size:16px}
+  .top .btn{min-height:48px;padding-inline:16px;font-size:.95rem}
+  .stage{padding-block:0 8px}
+  .speak{flex-direction:column;align-items:center}
+  .word{font-size:min(36vw,30svh)}
+  .mic-wrap{width:min(42vw,24svh);min-width:132px;margin:-15vw 0 0 0}
+  .mic-wrap.idle .ring{animation-name:breathe-s}
+  .tell{grid-template-columns:minmax(0,1fr);text-align:center;gap:6px;padding:14px var(--pad) 16px}
+  .status{min-height:4.2em;margin-inline:auto}
+  .fine{justify-self:center;font-size:.82rem}
+  .says{grid-template-columns:minmax(0,1fr);padding-block:10px 14px}
+  .say{min-height:64px;padding:6px 0;border-bottom:2px solid rgba(227,234,232,.28)}
+  .say:last-child{border-bottom:0}
+  .say .hi{font-size:1.45rem}
+  .why-grid,.three,.ask-grid,.cmp-grid,.sell-end,.cost{grid-template-columns:minmax(0,1fr)}
+  .why-grid .duo{max-width:300px;order:2}
+  .big-fact{grid-template-columns:minmax(0,1fr)}
+  .plain{grid-template-columns:minmax(0,1fr)}
+  .acts .btn{width:100%}
+  .cost .duo{max-width:440px}
+  .talk .app{padding-left:20px}
+  .bar{display:block;padding-block:10px 12px}
+  .bar .amt,.bar .what{display:block}
+}
+@media (max-width:820px) and (max-height:700px){
+  .word{font-size:min(32vw,26svh)}
+  .status{font-size:1rem;min-height:3.2em}
+  .fine{font-size:.78rem}
+  .tell{padding-block:8px 12px}
+  .say{min-height:56px}
+  .say small{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .mic-wrap.idle .ring{animation:none;opacity:.35;transform:scale(1.18)}
+  .mic-wrap.idle .ring.r2{opacity:.18;transform:scale(1.36)}
+  .says.nudge .say .hi{animation:none}
+  .btn,.say,.mic,.back{transition:none}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#why">Skip to the conversation</a>
+
+<svg class="svgdefs" aria-hidden="true" focusable="false">
+  <filter id="rough" x="-4%" y="-12%" width="108%" height="124%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <symbol id="mic-i" viewBox="0 0 48 48"><rect x="17" y="4" width="14" height="26" rx="7" fill="currentColor"/><path d="M10 22v2a14 14 0 0 0 28 0v-2M24 38v7M15 45h18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+</svg>
+
+<main>
+<!-- =================== the wall =================== -->
+<section class="hero" aria-label="Speak">
+  <div class="wrap top">
+    <a class="mark" href="#top" aria-label="SpeakYield, बोलकर बेचें"><b lang="hi">बोलकर बेचें</b><span>SpeakYield</span></a>
+    <a class="btn" href="#">Open the app</a>
+  </div>
+
+  <div class="wrap stage">
+    <div class="speak">
+      <h1 class="word" lang="hi" aria-label="बोलिए (speak)"><span class="l" aria-hidden="true"><i>बो</i></span><span class="l" aria-hidden="true"><i>लि</i></span><span class="l" aria-hidden="true"><i>ए</i></span></h1>
+      <div class="mic-wrap idle" id="micWrap">
+        <span class="ring r1"></span><span class="ring r2"></span>
+        <button class="mic" id="mic" type="button" aria-pressed="false" aria-describedby="status">
+          <svg aria-hidden="true"><use href="#mic-i"/></svg>
+          <span class="lbl" id="micLbl">Tap to speak</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap tell">
+    <p class="status" id="status" aria-live="polite">This page listens the way the app does. Tap the mic and say it in Hindi, or tap one of the three sentences.</p>
+    <p class="fine">The mic turns on only when you tap. This page stores and sends no audio. If your browser can turn speech into words, its own speech service does that.</p>
+  </div>
+
+  <nav class="dado edge on-neel" aria-label="Things a farmer can say">
+    <div class="wrap says" id="says">
+      <a class="say" href="#ask" data-go="ask"><span class="hi" lang="hi">“आज परवल का भाव क्या है?”</span><small>Ask today's price</small></a>
+      <a class="say" href="#compare" data-go="compare"><span class="hi" lang="hi">“कहाँ बेचूँ?”</span><small>Compare where to sell</small></a>
+      <a class="say" href="#sell" data-go="sell"><span class="hi" lang="hi">“पाँच क्विंटल परवल बेचना है”</span><small>Sell by speaking</small></a>
+    </div>
+  </nav>
+</section>
+
+<!-- =================== why =================== -->
+<section class="turn" id="why">
+  <div class="wrap">
+    <div class="why-grid">
+      <figure class="duo"><img src="../landing/assets/jay.jpg" width="808" height="764" alt="Jay Kishor Singh, a farmer from Malti village, seated outdoors in a checked turban and shawl"></figure>
+      <div>
+        <p class="who">Jay Kishor Singh, Malti village, 2 bigha, says</p>
+        <h2 class="said hi" lang="hi" tabindex="-1">“उचित दाम नहीं मिल पाता है।”</h2>
+        <p class="gloss">We don't get a fair price.</p>
+      </div>
+    </div>
+
+    <div class="big-fact">
+      <div class="num">89.8%</div>
+      <p>of Bihar's paddy sellers sell mainly to the local market or trader.
+        <cite>NSS Report 587, 2018-19</cite></p>
+    </div>
+
+    <div class="three">
+      <div>
+        <p class="lede">We interviewed three farmers in Samastipur. All three sell at one market.</p>
+        <p class="body" style="margin-top:14px">Bazar Samiti, Samastipur is 12 km from Malti village, and a round trip costs ₹100–200. They learn the day's rate only on reaching the mandi, and hear of a better price elsewhere too late.</p>
+      </div>
+      <ul class="roster">
+        <li><div class="duo"><img src="../landing/assets/farmer1.jpg" width="600" height="800" loading="lazy" alt="Jay Kishor Singh"></div><div><b>Jay Kishor Singh</b><span>Malti, 2 bigha. Sold parwal at ₹20 a kg.</span></div></li>
+        <li><div class="duo"><img src="../landing/assets/farmer2.jpg" width="600" height="800" loading="lazy" alt="Deepmala Kumari"></div><div><b>Deepmala Kumari</b><span>Karua, 4 bigha. Sold okra (bhindi) at ₹20 a kg.</span></div></li>
+        <li><div class="duo"><img src="../landing/assets/farmer3.jpg" width="600" height="800" loading="lazy" alt="Kundan Kumar"></div><div><b>Kundan Kumar</b><span>Malti, 2.5 bigha. Sold cauliflower at ₹15 a kg.</span></div></li>
+      </ul>
+    </div>
+
+    <p class="next">So the farmer asks <a class="hi" lang="hi" href="#ask" data-go="ask">“आज परवल का भाव क्या है?”</a></p>
+  </div>
+</section>
+
+<!-- =================== ask =================== -->
+<section class="turn neel edge on-neel" id="ask">
+  <div class="wrap">
+    <p class="who">Ask (पूछिए). The farmer says</p>
+    <h2 class="said hi" lang="hi" tabindex="-1">“आज परवल का भाव क्या है?”</h2>
+    <div class="reply ask-grid">
+      <div>
+        <p class="who">SpeakYield answers aloud</p>
+        <div class="sample">
+          <span class="tag" lang="hi">नमूना (sample)</span>
+          <p class="price hi" lang="hi">परवल <span class="n">₹20</span> किलो</p>
+          <p class="line hi" lang="hi">बाज़ार समिति, समस्तीपुर</p>
+          <p class="slots"><span lang="hi">तारीख़ (date)</span><span lang="hi">स्रोत (source)</span></p>
+          <p class="note">Sample reply. ₹20 a kg is the rate Jay Kishor Singh told us he sold parwal at. A live answer names the market, the date and the source.</p>
+        </div>
+      </div>
+      <div>
+        <p class="lede">It speaks today's price with the market, the date and the source.</p>
+        <p class="body" style="margin-top:14px">Every price comes with its date and source. The AI never makes up a price.</p>
+        <p class="body">No typing, no menus, no login. If the speech is not understood, the farmer taps a photo of the crop.</p>
+      </div>
+    </div>
+    <p class="next">Then <a class="hi" lang="hi" href="#compare" data-go="compare">“कहाँ बेचूँ?”</a></p>
+  </div>
+</section>
+
+<!-- =================== compare =================== -->
+<section class="turn edge" id="compare" style="background:var(--wall) var(--grain)">
+  <div class="wrap">
+    <p class="who">Compare (तुलना). The farmer says</p>
+    <h2 class="said hi" lang="hi" tabindex="-1">“कहाँ बेचूँ?”</h2>
+    <div class="reply">
+      <p class="who">SpeakYield answers with money in hand, best first</p>
+      <span class="tag" lang="hi" style="margin:6px 0 0">उदाहरण (illustrative): 10 quintals of maize</span>
+      <ol class="bars" id="bars">
+        <li class="bar best" style="--len:100%"><i></i><span class="amt">₹21,380</span><span class="what">FPO pooled sale</span></li>
+        <li class="bar" style="--len:95.7%"><i></i><span class="amt">₹20,470</span><span class="what">Mandi, 30 km away</span></li>
+        <li class="bar" style="--len:91.2%"><i></i><span class="amt">₹19,500</span><span class="what">Village trader</span></li>
+      </ol>
+      <div class="cmp-grid">
+        <p class="formula hi" lang="hi">हाथ में पैसा = भाव × मात्रा − ढुलाई − शुल्क
+          <small lang="en">money in hand = price × quantity − transport − fees</small></p>
+        <div>
+          <p class="lede">It speaks how much money the farmer keeps in hand at each market, after transport and fees.</p>
+          <p class="body" style="margin-top:14px">The comparison does the subtraction, so the answer is the amount that reaches the farmer's hand.</p>
+        </div>
+      </div>
+    </div>
+    <p class="next">Then <a class="hi" lang="hi" href="#sell" data-go="sell">“पाँच क्विंटल परवल बेचना है”</a></p>
+  </div>
+</section>
+
+<!-- =================== sell =================== -->
+<section class="turn peela edge" id="sell">
+  <div class="wrap">
+    <p class="who">Sell (बेचिए). The farmer says</p>
+    <h2 class="said hi" lang="hi" tabindex="-1">“पाँच क्विंटल परवल बेचना है”</h2>
+    <div class="reply talk">
+      <p class="who">SpeakYield reads the listing back</p>
+      <p class="app hi" lang="hi">“परवल, पाँच क्विंटल। ठीक है?”</p>
+      <p class="who">The farmer says</p>
+      <p class="haan hi" lang="hi">“हाँ”</p>
+    </div>
+    <div class="sell-end">
+      <p class="lede">After the spoken “हाँ”, verified buyers call the farmer.</p>
+      <div>
+        <p class="body" style="margin-bottom:16px">Buyers and FPOs: listings reach you by crop and quantity, already confirmed by voice.</p>
+        <a class="btn line" href="#">Join as a buyer</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== close =================== -->
+<section class="turn neel edge on-neel" id="open">
+  <div class="wrap">
+    <div class="cost">
+      <div>
+        <div class="num">₹7.05</div>
+        <p class="after">to serve one farmer for a month. Free for farmers.</p>
+      </div>
+      <figure class="duo"><img src="../landing/assets/field.jpg" width="1080" height="1072" loading="lazy" alt="Kundan Kumar standing in his vine field in Malti village"></figure>
+    </div>
+    <ul class="plain">
+      <li>A pilot of 200 farmers in Samastipur, in the Mithila region of Bihar.</li>
+      <li>One big बोलिए button. No typing, no menus, no login.</li>
+      <li>Every price comes with its date and source. The AI never makes up a price.</li>
+      <li>Crop photos to tap if the speech is not understood.</li>
+    </ul>
+    <div class="acts">
+      <a class="btn" href="#">Open the app</a>
+      <a class="btn line" href="#">Join as a buyer</a>
+    </div>
+    <p class="foot">Team SpeakYield, IIT Kharagpur. SEVA FIRST Innovation Challenge 2026, REG-001-OP-050. Photographs of Jay Kishor Singh, Deepmala Kumari and Kundan Kumar are used with their consent.</p>
+  </div>
+</section>
+</main>
+
+<a class="back" id="back" href="#top" aria-label="Back to the mic"><svg aria-hidden="true"><use href="#mic-i"/></svg></a>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var root = document.documentElement;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasG = !!window.gsap;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  var micWrap = $('#micWrap'), mic = $('#mic'), micLbl = $('#micLbl'), status = $('#status'), says = $('#says');
+  var letters = $$('.word .l i'), rings = $$('.ring');
+  var IDLE = status.textContent;
+  var replay = {};
+
+  /* ---- spoken sentences: split into words, stamped on one by one ---- */
+  $$('.said').forEach(function (h) {
+    var words = h.textContent.trim().split(/\s+/);
+    h.setAttribute('aria-label', h.textContent.trim());
+    h.textContent = '';
+    words.forEach(function (w, i) {
+      var s = document.createElement('span');
+      s.className = 'w'; s.setAttribute('aria-hidden', 'true'); s.textContent = w;
+      h.appendChild(s);
+      if (i < words.length - 1) h.appendChild(document.createTextNode(' '));
+    });
+  });
+
+  if (hasG && !reduce) {
+    /* play once when the thing is actually on screen, at any window height */
+    var seen = function (el, fn) {
+      if (!el) return;
+      if (!('IntersectionObserver' in window)) { fn(); return; }
+      var io = new IntersectionObserver(function (es) {
+        for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { io.disconnect(); fn(); return; }
+      }, { rootMargin: '0px 0px -12% 0px' });
+      io.observe(el);
+    };
+    /* one entrance: the word is painted on, then the mic lands */
+    var intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    intro.from('.word .l', { opacity: 0, yPercent: 14, rotation: -3, duration: .7, stagger: .09 })
+         .from('#micWrap', { opacity: 0, scale: .9, duration: .5 }, '-=.35');
+    root.classList.remove('pre');
+
+    $$('.turn').forEach(function (sec) {
+      var ws = $$('.said .w', sec);
+      if (!ws.length) return;
+      var tl = gsap.timeline({ paused: true })
+        .from(ws, { opacity: 0, scale: 1.18, yPercent: -8, duration: .45, stagger: .075, ease: 'power3.out' });
+      replay[sec.id] = tl;
+      seen($('.said', sec), function () { tl.play(); });
+    });
+    var barTl = gsap.from('#bars .bar i', { scaleX: .4, duration: .9, stagger: .12, ease: 'power3.out', paused: true });
+    seen($('#bars'), function () { barTl.play(); });
+    var haanTl = gsap.from('.haan', { scale: 1.3, opacity: 0, duration: .5, ease: 'power3.out', paused: true });
+    seen($('.haan'), function () { haanTl.play(); });
+  } else {
+    root.classList.remove('pre');
+  }
+
+  /* ---- go to an answer (links work without JS; this adds the spoken replay) ---- */
+  function go(id) {
+    var sec = document.getElementById(id);
+    if (!sec) return;
+    sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    var h = $('.said', sec);
+    if (h) h.focus({ preventScroll: true });
+    /* already spoken once: say it again on arrival. Otherwise the observer plays it. */
+    if (replay[id] && replay[id].progress() === 1) setTimeout(function () { replay[id].restart(); }, 450);
+  }
+  $$('[data-go]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); stop(); go(a.getAttribute('data-go')); });
+  });
+
+  /* ---- what was heard -> which answer ---- */
+  function route(t) {
+    t = (t || '').toLowerCase();
+    if (/भाव|दाम|रेट|कीमत|bhav|bhaav|price|rate/.test(t)) return 'ask';
+    if (/कहाँ|कहां|किधर|kaha|where/.test(t)) return 'compare';
+    if (/बेच|bech|sell/.test(t)) return 'sell';
+    return null;
+  }
+  function say(html) { status.innerHTML = html; }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+
+  /* ---- listening ---- */
+  var listening = false, raf = 0, lvl = 0, boost = .35, timer = 0;
+  var stream = null, ctx = null, analyser = null, buf = null, rec = null;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var coarse = matchMedia('(pointer: coarse)').matches;
+
+  function paint(t) {
+    var target;
+    if (analyser) {
+      analyser.getByteTimeDomainData(buf);
+      var sum = 0;
+      for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+      target = Math.min(1, Math.sqrt(sum / buf.length) * 5);
+    } else {
+      /* gentle synthetic signal when there is no microphone to read */
+      target = boost * (0.5 + 0.3 * Math.sin(t / 210) + 0.2 * Math.sin(t / 67));
+    }
+    lvl += (target - lvl) * 0.28;
+    if (!reduce) {
+      for (var k = 0; k < letters.length; k++) {
+        var a = lvl * (0.55 + 0.45 * Math.sin(t / 95 + k * 1.9));
+        letters[k].style.transform = 'scaleY(' + (1 + a * 0.2).toFixed(3) + ')';
+      }
+      rings[0].style.transform = 'scale(' + (1.05 + lvl * (innerWidth < 821 ? 0.14 : 0.5)).toFixed(3) + ')';
+      rings[1].style.transform = 'scale(' + (1.1 + lvl * (innerWidth < 821 ? 0.2 : 0.95)).toFixed(3) + ')';
+    }
+    rings[0].style.opacity = (0.45 + lvl * 0.55).toFixed(2);
+    rings[1].style.opacity = (0.15 + lvl * 0.5).toFixed(2);
+    if (listening) raf = requestAnimationFrame(paint);
+  }
+
+  function begin() {
+    listening = true;
+    mic.setAttribute('aria-pressed', 'true');
+    micLbl.textContent = 'Tap to stop';
+    micWrap.classList.remove('idle');
+    letters.forEach(function (l) { l.style.transition = 'none'; });
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(paint);
+    clearTimeout(timer);
+    timer = setTimeout(function () { finish(null, ''); }, 9000);
+  }
+
+  function stop() {
+    if (!listening) return;
+    listening = false;
+    clearTimeout(timer); cancelAnimationFrame(raf);
+    mic.setAttribute('aria-pressed', 'false');
+    micLbl.textContent = 'Tap to speak';
+    micWrap.classList.add('idle');
+    letters.forEach(function (l) { l.style.transition = 'transform 300ms cubic-bezier(.23,1,.32,1)'; l.style.transform = ''; });
+    rings.forEach(function (r) { r.style.transform = ''; r.style.opacity = ''; });
+    if (rec) { try { rec.onresult = rec.onerror = rec.onend = null; rec.abort(); } catch (e) {} rec = null; }
+    if (stream) { stream.getTracks().forEach(function (tr) { tr.stop(); }); stream = null; }
+    if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; }
+    analyser = null; lvl = 0;
+  }
+
+  function nudge() {
+    says.classList.remove('nudge'); void says.offsetWidth; says.classList.add('nudge');
+  }
+
+  function finish(id, heard) {
+    stop();
+    if (id) {
+      say('<span class="heard hi" lang="hi">“' + esc(heard) + '”</span>Heard. Going to the answer.');
+      setTimeout(function () { go(id); }, reduce ? 0 : 700);
+    } else if (heard) {
+      say('<span class="heard hi" lang="hi">“' + esc(heard) + '”</span>That is not one of the three yet. Tap a sentence, the way a farmer taps a crop photo.');
+      nudge();
+    } else {
+      say('Did not catch that. Tap one of the three sentences, the way a farmer taps a crop photo when speech is not understood.');
+      nudge();
+    }
+  }
+
+  function startRec() {
+    if (!SR) return false;
+    try {
+      rec = new SR();
+      rec.lang = 'hi-IN'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
+      if ('processLocally' in rec) { try { rec.processLocally = false; } catch (e) {} }
+      var last = '';
+      rec.onspeechstart = function () { boost = 1; };
+      rec.onspeechend = function () { boost = .35; };
+      rec.onresult = function (ev) {
+        var text = '', fin = false;
+        for (var i = 0; i < ev.results.length; i++) { text += ev.results[i][0].transcript; if (ev.results[i].isFinal) fin = true; }
+        last = text.trim();
+        if (!listening) return;
+        var id = route(last);
+        if (id) { finish(id, last); return; }
+        say('<span class="heard hi" lang="hi">“' + esc(last) + '”</span>सुन रहे हैं… Listening.');
+        if (fin) finish(null, last);
+      };
+      rec.onerror = function (ev) {
+        if (!listening) return;
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { noMic(); }
+        else if (ev.error !== 'no-speech' && ev.error !== 'aborted') { rec = null; if (!analyser) noWords(); }
+      };
+      rec.onend = function () { if (listening && rec) finish(route(last), last); };
+      rec.start();
+      return true;
+    } catch (e) { rec = null; return false; }
+  }
+
+  function noMic() {
+    /* denied or unsupported: same motion from a synthetic signal, same answers by tap */
+    analyser = null; boost = .6;
+    say('No microphone here, so the page is moving on a sample signal. Tap one of the three sentences and it answers the same way.');
+    nudge();
+    clearTimeout(timer);
+    timer = setTimeout(function () { stop(); say(IDLE); }, 6000);
+  }
+  function noWords() {
+    say('सुन रहे हैं… The page hears your voice level, but this browser cannot turn speech into words. Tap the sentence you said.');
+    nudge();
+  }
+
+  function start() {
+    begin();
+    say('Allow the microphone when your browser asks.');
+    boost = .35;
+    var md = navigator.mediaDevices;
+    /* phones often cannot share the mic between a level meter and speech recognition */
+    if (SR && coarse) {
+      if (startRec()) say('सुन रहे हैं… Listening. Try “भाव क्या है?”, “कहाँ बेचूँ?” or “बेचना है”.');
+      else noMic();
+      return;
+    }
+    if (!md || !md.getUserMedia) { if (SR && startRec()) { say('सुन रहे हैं… Listening.'); } else noMic(); return; }
+    md.getUserMedia({ audio: true }).then(function (s) {
+      if (!listening) { s.getTracks().forEach(function (tr) { tr.stop(); }); return; }
+      stream = s;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        ctx = new AC();
+        if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+        var src = ctx.createMediaStreamSource(s);
+        analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+        buf = new Uint8Array(analyser.fftSize);
+        src.connect(analyser);
+      }
+      if (startRec()) say('सुन रहे हैं… Listening. Try “भाव क्या है?”, “कहाँ बेचूँ?” or “बेचना है”.');
+      else noWords();
+    }).catch(function () { if (listening) noMic(); });
+  }
+
+  mic.addEventListener('click', function () { if (listening) { stop(); say(IDLE); } else start(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && listening) { stop(); say(IDLE); mic.focus(); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && listening) { stop(); say(IDLE); } });
+
+  /* ---- pause the idle loop off-screen; show the small mic once the hero is gone ---- */
+  var back = $('#back');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      var on = es[0].isIntersecting;
+      micWrap.classList.toggle('off', !on);
+      back.classList.toggle('show', !on);
+      if (!on && listening) { stop(); say(IDLE); }
+    }, { threshold: 0.05 }).observe($('.hero'));
+  } else { back.classList.add('show'); }
+  back.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    mic.focus({ preventScroll: true });
+  });
+
+  /* ---- screenshot helper: ?demo=listen freezes a listening frame without a mic ---- */
+  if (/[?&]demo=listen/.test(location.search)) {
+    begin(); clearTimeout(timer); cancelAnimationFrame(raf); listening = false; lvl = .8; boost = 1;
+    say('<span class="heard hi" lang="hi">“कहाँ बेचूँ?”</span>सुन रहे हैं… Listening.');
+    paint(300);
+  }
+
+  root.dataset.ready = '1';
+});
+</script>
+</body>
+</html>

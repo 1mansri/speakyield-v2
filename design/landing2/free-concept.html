@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SpeakYield (बोलकर बेचें): sell by speaking</title>
+<meta name="description" content="SpeakYield is a Hindi voice-first web app for smallholder farmers in Samastipur, Bihar. Ask today's price, compare markets by money in hand, and sell with one spoken yes.">
+<meta name="theme-color" content="#F0B429">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,100..800&display=swap" rel="stylesheet">
+<style>
+/* Concept: the page is a village transistor radio. Tune the dial; each station plays one exchange. */
+:root{
+  --makka:#F0B429;        /* maize kernels: the radio body */
+  --makka-deep:#C4880C;   /* shaded maize: moulded edges */
+  --parwal:#17382A;       /* dark stripe of a parwal skin: dial window, ink */
+  --parwal-mid:#2A5A40;   /* bezel, secondary marks */
+  --stripe:#E3ECC6;       /* pale stripe of a parwal: lit dial glass */
+  --stripe-dim:#A9BF94;   /* unlit print on the dial */
+  --needle:#D5341F;       /* the red pointer of a radio dial */
+  --ink:#141A12;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --gutter:clamp(16px,4vw,56px);
+  --font:"Anek Devanagari","Noto Sans Devanagari","Nirmala UI","Mangal",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--makka);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.5;
+  font-stretch:100%;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+p,h1,h2,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit}
+[lang="hi"]{line-height:1.35}
+.wrap{max-width:1320px;margin-inline:auto;padding-inline:var(--gutter)}
+.skip{position:absolute;left:var(--gutter);top:-80px;background:var(--parwal);color:var(--stripe);padding:14px 18px;border-radius:8px;z-index:50}
+.skip:focus{top:12px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+.dial :focus-visible,.knob:focus-visible,.push.dark:focus-visible{outline-color:#fff;outline-offset:-5px}
+.knob:focus-visible{outline-offset:3px;outline-color:var(--ink)}
+
+/* ---------- maker's plate (top edge of the set) ---------- */
+.plate{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;min-height:48px;align-items:center}
+.brand b{font-stretch:125%;font-weight:800;font-size:24px;letter-spacing:-.01em}
+.brand span{font-weight:500;font-size:17px;color:var(--parwal)}
+.acts{display:flex;gap:12px}
+.push{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:10px;
+  font:600 18px/1 var(--font);font-stretch:105%;text-decoration:none;white-space:nowrap;cursor:pointer;
+  border:3px solid var(--parwal);color:var(--parwal);background:transparent;
+  transition:transform 140ms var(--ease-out),background-color 160ms ease;touch-action:manipulation;user-select:none}
+.push.dark{background:var(--parwal);color:#F6F9EA}
+.push:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){
+  .push:hover{background:rgba(23,56,42,.12)}
+  .push.dark:hover{background:#0F2A1E}
+}
+
+/* ---------- name + what it is ---------- */
+.intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:end;padding-block:clamp(4px,1.2vw,18px) clamp(20px,2.4vw,34px)}
+h1{font-weight:800;font-stretch:118%;font-size:clamp(50px,7vw,104px);line-height:1;white-space:nowrap;letter-spacing:-.02em;color:var(--parwal);padding-top:.14em}
+h1 small{display:block;white-space:normal;font-size:clamp(20px,2.3vw,32px);font-weight:600;font-stretch:100%;letter-spacing:0;line-height:1.2;color:var(--ink);margin-top:clamp(-18px,-1.2vw,-3px)}
+.lede{font-size:clamp(18px,1.55vw,22px);line-height:1.45;max-width:34em}
+.hint{margin-top:14px;font-weight:700;font-size:clamp(18px,1.4vw,20px);color:var(--parwal);display:flex;gap:10px;align-items:center}
+.hint svg{flex:none}
+.no-js .hint{display:none}
+
+/* ---------- the dial ---------- */
+.tuner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,1.6vw,24px);align-items:center}
+.dial{position:relative;height:128px;background:var(--parwal);border-radius:16px;border:3px solid #0C2217;
+  box-shadow:inset 0 0 0 7px var(--parwal-mid);overflow:hidden;cursor:pointer}
+.dial::before,.dial::after{content:"";position:absolute;left:22px;right:22px;pointer-events:none}
+.dial::before{top:17px;height:16px;background:repeating-linear-gradient(90deg,var(--stripe-dim) 0 2px,transparent 2px 13px)}
+.dial::after{bottom:17px;height:10px;background:repeating-linear-gradient(90deg,var(--stripe-dim) 0 2px,transparent 2px 26px)}
+.stations{position:absolute;inset:0;display:flex;padding-inline:14px}
+.stations li{flex:1 1 0;min-width:0;display:flex}
+.stations a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:48px;padding-top:12px;
+  text-decoration:none;color:var(--stripe-dim);transition:color 180ms ease;touch-action:manipulation;user-select:none}
+.stations a b{font-weight:600;font-stretch:88%;font-size:clamp(24px,2.5vw,34px);line-height:1.3}
+.stations a span{font-size:15px;font-weight:500;line-height:1.1}
+.stations a[aria-selected="true"],.stations a[aria-current="true"]{color:#F8FBEC}
+@media (hover:hover) and (pointer:fine){.stations a:hover{color:#F8FBEC}}
+.needle{position:absolute;top:7px;bottom:7px;left:0;width:4px;margin-left:-2px;pointer-events:none;will-change:transform;
+  background:linear-gradient(180deg,var(--needle) 0 25px,transparent 25px calc(100% - 22px),var(--needle) calc(100% - 22px) 100%)}
+.needle::before{content:"";position:absolute;left:-5px;top:0;border:7px solid transparent;border-top:10px solid var(--needle);border-bottom:0}
+.lit{position:absolute;top:11px;bottom:11px;left:0;width:10px;border-radius:9px;background:rgba(227,236,198,.13);pointer-events:none;will-change:transform}
+.no-js .needle,.no-js .knob,.no-js .lit,.no-js .onward{display:none}
+.no-js .tuner{grid-template-columns:1fr}
+.knob{position:relative;width:88px;height:88px;border-radius:50%;border:0;padding:0;background:none;cursor:pointer;
+  touch-action:manipulation;transition:transform 140ms var(--ease-out);color:var(--stripe)}
+.knob:active{transform:scale(.95)}
+.knob i{position:absolute;inset:0;border-radius:50%;will-change:transform;
+  background:repeating-conic-gradient(var(--parwal) 0 5deg,var(--parwal-mid) 5deg 10deg)}
+.knob i::after{content:"";position:absolute;left:50%;top:4px;width:6px;height:14px;margin-left:-3px;border-radius:3px;background:var(--needle)}
+.knob::after{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--parwal);border:2px solid #0C2217}
+.knob svg{position:absolute;inset:0;margin:auto;z-index:1}
+
+/* ---------- on air ---------- */
+.air{position:relative;padding-block:clamp(26px,3vw,44px) clamp(36px,5vw,72px)}
+.static{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;z-index:3;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .09 0 0 0 0 .22 0 0 0 0 .16 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.station{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4.5vw,72px);align-items:start;scroll-margin-top:16px}
+.js .station[hidden]{display:none}
+.js .station{min-height:440px}
+.no-js .station + .station{margin-top:72px;padding-top:56px;border-top:3px solid var(--parwal)}
+h2{font-size:clamp(19px,1.5vw,22px);font-weight:700;font-stretch:105%;line-height:1.25;color:var(--parwal)}
+.quote{display:block;margin-top:10px;font-weight:700;font-stretch:112%;font-size:clamp(36px,4.5vw,66px);line-height:1.28;letter-spacing:-.01em;color:var(--ink);quotes:none;padding-top:.08em}
+.quote .w{display:inline-block}
+.gloss{margin-top:12px;font-size:19px;max-width:26em}
+/* the speaker: a grille strip; bars move while someone is speaking */
+.grille{position:relative;margin-top:24px;height:84px;max-width:600px;border-radius:10px;overflow:hidden;
+  background:radial-gradient(circle at 5px 5px,var(--makka-deep) 2.4px,transparent 2.8px) 0 2px/10px 10px}
+.wave{position:absolute;inset:10px 6px;display:flex;align-items:center;gap:5px}
+.wave i{flex:1;height:100%;border-radius:4px;background:var(--parwal);transform:scaleY(.14)}
+
+.answer{background:var(--stripe);border:3px solid var(--parwal);border-radius:14px;padding:clamp(20px,2.4vw,34px) clamp(18px,2.6vw,38px)}
+.who{font-weight:700;font-size:18px;color:var(--parwal);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.sample{display:inline-block;font-weight:600;font-size:15px;line-height:1.2;padding:5px 10px 3px;border:2px dashed var(--needle);border-radius:999px;color:#8C1E10;background:#F6F9EA;white-space:nowrap}
+.spoken{margin-top:12px;font-weight:700;font-stretch:104%;font-size:clamp(24px,2.5vw,36px);line-height:1.35}
+.spoken .num{font-stretch:112%;font-weight:800;white-space:nowrap}
+.facts{margin-top:18px;display:grid;grid-template-columns:auto 1fr;gap:10px 22px;border-top:2px solid var(--parwal);padding-top:16px;font-size:18px}
+.facts dt{font-weight:700;color:var(--parwal)}
+.note{margin-top:18px;font-size:18px;max-width:38em}
+.note strong{font-weight:700}
+
+/* compare: money in hand */
+.hand{margin-top:16px;display:grid;gap:14px}
+.hand li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:end}
+.hand .where{font-weight:600;font-size:19px}
+.hand .amt{font-weight:800;font-stretch:115%;font-size:clamp(26px,2.6vw,38px);line-height:1;font-variant-numeric:tabular-nums}
+.hand .track{grid-column:1 / -1;height:16px;border-radius:4px;background:rgba(23,56,42,.14);overflow:hidden}
+.hand .bar{display:block;height:100%;width:var(--w);background:var(--parwal-mid);transform-origin:0 50%;border-radius:4px;will-change:transform}
+.hand li:first-child .bar{background:var(--parwal)}
+.hand li:first-child .where::after{content:"best";margin-left:10px;font-size:14px;font-weight:700;color:#F6F9EA;background:var(--parwal);padding:3px 8px 1px;border-radius:4px;vertical-align:2px}
+.formula{margin-top:20px;padding-top:16px;border-top:2px solid var(--parwal);font-weight:700;font-size:clamp(18px,1.5vw,21px);font-stretch:96%}
+
+/* sell: a spoken exchange */
+.talk{margin-top:14px;display:grid;gap:16px}
+.talk li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:baseline}
+.talk .by{font-weight:700;font-size:16px;color:var(--parwal)}
+.talk .said{font-weight:700;font-size:clamp(22px,2.2vw,32px);line-height:1.35}
+.talk .then{font-weight:600;font-size:clamp(19px,1.6vw,22px);line-height:1.4}
+.row-act{margin-top:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.row-act p{font-size:18px;flex:1 1 220px}
+
+/* why */
+.portrait{margin-top:20px;width:min(100%,360px);aspect-ratio:808/700;object-fit:cover;object-position:50% 20%;border-radius:12px;border:3px solid var(--parwal)}
+.big{font-weight:800;font-stretch:120%;font-size:clamp(54px,6vw,92px);line-height:1;color:var(--parwal);letter-spacing:-.02em}
+.people{margin-top:20px;border-top:2px solid var(--parwal)}
+.people li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:16px;align-items:center;padding:12px 0;border-bottom:2px solid rgba(23,56,42,.25)}
+.people li:last-child{border-bottom:0;padding-bottom:0}
+.people img{width:60px;height:72px;object-fit:cover;object-position:50% 18%;border-radius:8px}
+.people b{display:block;font-weight:700;font-size:19px;line-height:1.25}
+.people span{display:block;font-size:17px;line-height:1.35}
+
+/* pilot: the app's own one button */
+.bolo{margin-top:18px;display:flex;align-items:center;gap:22px}
+.mic{flex:none;display:grid;place-items:center;width:148px;height:148px;border-radius:50%;background:var(--needle);color:#fff;text-decoration:none;
+  border:6px solid var(--parwal);transition:transform 140ms var(--ease-out);touch-action:manipulation;user-select:none}
+.mic:active{transform:scale(.96)}
+.mic b{font-weight:800;font-size:38px;font-stretch:108%;line-height:1.3;padding-top:.1em}
+.bolo p{font-size:19px;max-width:15em}
+.field{margin-top:24px;width:100%;aspect-ratio:16/8;object-fit:cover;object-position:50% 22%;border-radius:12px;border:3px solid var(--parwal)}
+.list{margin-top:14px;display:grid;gap:0}
+.list li{padding:12px 0;border-bottom:2px solid rgba(23,56,42,.25);font-size:clamp(19px,1.6vw,22px);font-weight:600;line-height:1.35}
+.list li:first-child{border-top:2px solid var(--parwal)}
+
+.onward{margin-top:clamp(22px,2.6vw,36px);display:flex;justify-content:flex-end}
+.next{gap:12px;min-height:58px;padding:0 20px 0 24px;background:var(--makka)}
+.next b{font-weight:700;font-stretch:88%;font-size:26px;line-height:1.3;padding-top:.08em}
+.next svg{flex:none}
+
+/* ---------- back plate ---------- */
+.back{background:var(--parwal);color:var(--stripe)}
+.back .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(32px,4vw,56px)}
+.back p{font-size:18px;max-width:36em}
+.back p + p{margin-top:10px;color:var(--stripe-dim)}
+.back b{color:#F8FBEC;font-weight:700}
+.back .acts{justify-content:flex-end;flex-wrap:wrap}
+.back .push{border-color:var(--stripe);color:var(--stripe)}
+.back .push.dark{background:var(--makka);border-color:var(--makka);color:var(--ink)}
+.back :focus-visible{outline-color:#fff;outline-offset:3px}
+@media (hover:hover) and (pointer:fine){
+  .back .push:hover{background:rgba(227,236,198,.14)}
+  .back .push.dark:hover{background:#FFC94A}
+}
+
+/* ---------- tablet ---------- */
+@media (max-width:1000px){
+  .intro{grid-template-columns:1fr;gap:14px}
+  .station{grid-template-columns:1fr;gap:26px}
+  .js .station{min-height:0}
+  h1{font-size:clamp(50px,10.4vw,100px)}
+  .knob{width:68px;height:68px}
+  .knob::after{inset:10px}
+  .back .wrap{grid-template-columns:1fr}
+  .back .acts{justify-content:flex-start}
+  .portrait{width:min(100%,300px)}
+}
+
+/* ---------- phone: the dial moves under the thumb ---------- */
+@media (max-width:640px){
+  body{font-size:17px;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+  .plate{padding-block:10px}
+  .brand span,.plate .acts .push:not(.dark){display:none}
+  .brand b{font-size:21px}
+  .plate .push{min-height:48px;padding:0 16px;font-size:17px}
+  h1{font-size:clamp(46px,15.2vw,72px);font-stretch:108%}
+  .hint{margin-top:10px}
+  .tuner{position:fixed;left:0;right:0;bottom:0;z-index:20;display:block;background:var(--makka);
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:3px solid var(--parwal)}
+  .knob{display:none}
+  .dial{height:82px;border-radius:12px;box-shadow:inset 0 0 0 4px var(--parwal-mid)}
+  .dial::before{top:8px;height:7px;left:12px;right:12px}
+  .dial::after{display:none}
+  .stations{padding-inline:6px}
+  .stations a{padding-top:15px}
+  .stations a b{font-size:21px;line-height:1.25}
+  .stations a span{font-size:13.5px}
+  .needle{top:4px;bottom:4px;background:linear-gradient(180deg,var(--needle) 0 12px,transparent 12px calc(100% - 7px),var(--needle) calc(100% - 7px) 100%)}
+  .needle::before{left:-4px;border-width:6px;border-top-width:8px}
+  .air{padding-block:6px 36px}
+  .quote{font-size:clamp(33px,10vw,44px);font-stretch:104%}
+  .grille{height:56px;margin-top:18px}
+  .wave{inset:8px 6px}
+  .lit{top:6px;bottom:6px;border-radius:7px}
+  .onward{display:block}
+  .next{width:100%;padding:0 14px;gap:10px}
+  .wave{gap:4px}
+  .talk li{grid-template-columns:1fr;gap:2px}
+  .mic{width:128px;height:128px}
+  .mic b{font-size:33px}
+  .bolo{gap:16px}
+  .field{aspect-ratio:16/10}
+  .back .acts{display:grid;grid-template-columns:1fr}
+  .back .push{width:100%}
+  .no-js .station{scroll-margin-top:8px}
+}
+@media (max-width:380px){
+  .stations a b{font-size:19px}
+  .stations a span{font-size:12.5px}
+  .mic{width:116px;height:116px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#set">Skip to the stations</a>
+
+<header class="plate wrap">
+  <a class="brand" href="#set" aria-label="SpeakYield, बोलकर बेचें"><b>SpeakYield</b><span lang="hi">बोलकर बेचें</span></a>
+  <div class="acts">
+    <a class="push" href="#">Join as a buyer</a>
+    <a class="push dark" href="#">Open the app</a>
+  </div>
+</header>
+
+<main id="set">
+  <div class="intro wrap">
+    <h1><span lang="hi">बोलकर बेचें</span><small>Sell by speaking.</small></h1>
+    <div>
+      <p class="lede">SpeakYield is a Hindi voice app for smallholder farmers in Samastipur, Bihar. The farmer presses one big <span lang="hi">बोलिए</span> button and speaks. The app answers aloud.</p>
+      <p class="hint">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3v17M5 13l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Tap a station on the dial to hear it.
+      </p>
+    </div>
+  </div>
+
+  <nav class="tuner wrap" aria-label="Stations">
+    <button class="knob" type="button" data-step="-1" aria-label="Tune to the previous station"><i></i>
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="dial">
+      <div class="lit" aria-hidden="true"></div>
+      <ul class="stations">
+        <li><a href="#ask"><b lang="hi">पूछिए</b><span>Ask</span></a></li>
+        <li><a href="#compare"><b lang="hi">तुलना</b><span>Compare</span></a></li>
+        <li><a href="#sell"><b lang="hi">बेचिए</b><span>Sell</span></a></li>
+        <li><a href="#why"><b lang="hi">क्यों</b><span>Why</span></a></li>
+        <li><a href="#pilot"><b lang="hi">पायलट</b><span>Pilot</span></a></li>
+      </ul>
+      <div class="needle" aria-hidden="true"></div>
+    </div>
+    <button class="knob" type="button" data-step="1" aria-label="Tune to the next station"><i></i>
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M8 4l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+
+  <div class="air wrap">
+    <div class="static" aria-hidden="true"></div>
+
+    <section class="station" id="ask" aria-labelledby="h-ask">
+      <div class="says">
+        <h2 id="h-ask">Ask today's price</h2>
+        <q class="quote" lang="hi">“आज परवल का भाव क्या है?”</q>
+        <p class="gloss">The farmer asks, "What is the price of parwal today?"</p>
+        <div class="grille" aria-hidden="true"><div class="wave"></div></div>
+      </div>
+      <div class="answer">
+        <p class="who line">SpeakYield answers aloud <span class="sample"><span lang="hi">नमूना</span> (sample price)</span></p>
+        <p class="spoken line" lang="hi">“परवल का भाव आज <span class="num">₹2,000</span> प्रति क्विंटल है।”</p>
+        <dl class="facts line">
+          <dt>Market</dt><dd lang="hi">बाज़ार समिति, समस्तीपुर</dd>
+          <dt>Date</dt><dd>Spoken with the price, every time</dd>
+          <dt>Source</dt><dd>Sample data in this demo</dd>
+        </dl>
+        <p class="note line">Every price comes with its market, date and source. <strong>The AI never makes up a price.</strong></p>
+      </div>
+    </section>
+
+    <section class="station" id="compare" aria-labelledby="h-compare">
+      <div class="says">
+        <h2 id="h-compare">Compare where to sell</h2>
+        <q class="quote" lang="hi">“कहाँ बेचूँ?”</q>
+        <p class="gloss">The farmer asks, "Where should I sell?" The app speaks the money kept in hand at each market after transport and fees, best first.</p>
+        <div class="grille" aria-hidden="true"><div class="wave"></div></div>
+      </div>
+      <div class="answer">
+        <p class="who line">Money in hand for 10 quintals of maize <span class="sample">illustrative example</span></p>
+        <ol class="hand">
+          <li class="line"><span class="where">FPO pooled sale</span><span class="amt" data-n="21380">₹21,380</span><span class="track"><span class="bar" style="--w:100%"></span></span></li>
+          <li class="line"><span class="where">Mandi, 30 km away</span><span class="amt" data-n="20470">₹20,470</span><span class="track"><span class="bar" style="--w:95.74%"></span></span></li>
+          <li class="line"><span class="where">Village trader</span><span class="amt" data-n="19500">₹19,500</span><span class="track"><span class="bar" style="--w:91.21%"></span></span></li>
+        </ol>
+        <p class="formula line">Money in hand = price × quantity − transport − fees</p>
+        <p class="note line">In this example the pooled sale leaves ₹1,880 more than the village trader.</p>
+      </div>
+    </section>
+
+    <section class="station" id="sell" aria-labelledby="h-sell">
+      <div class="says">
+        <h2 id="h-sell">Sell with one spoken yes</h2>
+        <q class="quote" lang="hi">“पाँच क्विंटल परवल बेचना है”</q>
+        <p class="gloss">The farmer says, "I want to sell five quintals of parwal."</p>
+        <div class="grille" aria-hidden="true"><div class="wave"></div></div>
+      </div>
+      <div class="answer">
+        <p class="who line">What happens next <span class="sample"><span lang="hi">नमूना</span> (sample wording)</span></p>
+        <ol class="talk">
+          <li class="line"><span class="by">The app</span><span class="said" lang="hi">“परवल, पाँच क्विंटल। सही है?”</span></li>
+          <li class="line"><span class="by">The farmer</span><span class="said" lang="hi">“हाँ”</span></li>
+          <li class="line"><span class="by">Then</span><span class="then">Verified buyers call the farmer.</span></li>
+        </ol>
+        <div class="row-act line">
+          <a class="push dark" href="#">Join as a buyer</a>
+          <p>For buyers and FPOs. Farmers do not sign up; they go straight to the app.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="station" id="why" aria-labelledby="h-why">
+      <div class="says">
+        <h2 id="h-why">Why farmers need it</h2>
+        <q class="quote" lang="hi">“उचित दाम नहीं मिल पाता है।”</q>
+        <p class="gloss">"We don't get a fair price." Jay Kishor Singh, Malti village.</p>
+        <img class="portrait" src="../landing/assets/jay.jpg" width="808" height="764" alt="Jay Kishor Singh of Malti village, wrapped in a shawl" loading="lazy">
+      </div>
+      <div class="answer">
+        <p class="big line">89.8%</p>
+        <p class="note line"><strong>of Bihar's paddy sellers sell mainly to the local market or trader.</strong> NSS Report 587, 2018-19.</p>
+        <p class="note line">We interviewed three farmers in Samastipur. All three sell at one market: Bazar Samiti, Samastipur, 12 km from Malti village. A round trip costs ₹100–200. They learn the day's rate only on reaching the mandi, and hear of a better price elsewhere too late.</p>
+        <ul class="people">
+          <li class="line"><img src="../landing/assets/farmer1.jpg" width="600" height="800" alt="Jay Kishor Singh" loading="lazy"><div><b>Jay Kishor Singh</b><span>Malti, 2 bigha. Sold parwal at ₹20 a kg.</span></div></li>
+          <li class="line"><img src="../landing/assets/farmer2.jpg" width="600" height="800" alt="Deepmala Kumari" loading="lazy"><div><b>Deepmala Kumari</b><span>Karua, 4 bigha. Sold okra (bhindi) at ₹20 a kg.</span></div></li>
+          <li class="line"><img src="../landing/assets/farmer3.jpg" width="600" height="800" alt="Kundan Kumar" loading="lazy"><div><b>Kundan Kumar</b><span>Malti, 2.5 bigha. Sold cauliflower at ₹15 a kg.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="station" id="pilot" aria-labelledby="h-pilot">
+      <div class="says">
+        <h2 id="h-pilot">The pilot in Samastipur</h2>
+        <div class="bolo">
+          <a class="mic" href="#" aria-label="Open the app"><b lang="hi">बोलिए</b></a>
+          <p>This is the whole app: one button. Tap it to open the app.</p>
+        </div>
+        <img class="field" src="../landing/assets/field.jpg" width="1080" height="1072" alt="Kundan Kumar standing in a vine field" loading="lazy">
+      </div>
+      <div class="answer">
+        <p class="big line">₹7.05</p>
+        <p class="note line"><strong>to serve one farmer for a month. Free for farmers.</strong></p>
+        <ul class="list">
+          <li class="line">The pilot is 200 farmers in Samastipur.</li>
+          <li class="line">No typing, no menus, no login.</li>
+          <li class="line">Crop photos to tap if speech is not understood.</li>
+          <li class="line">Every price comes with date and source.</li>
+        </ul>
+        <div class="row-act line">
+          <a class="push dark" href="#">Open the app</a>
+        </div>
+      </div>
+    </section>
+
+    <p class="onward"><button class="push next" type="button"><span class="next-say">Next station</span> <b lang="hi">तुलना</b> <span class="next-en">Compare</span>
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11h13M12 5l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>
+  </div>
+</main>
+
+<footer class="back">
+  <div class="wrap">
+    <div>
+      <p><b>Team SpeakYield, IIT Kharagpur.</b> SEVA FIRST Innovation Challenge 2026, registration REG-001-OP-050.</p>
+      <p>Photographs show the three farmers interviewed in Samastipur and are used with their consent.</p>
+    </div>
+    <div class="acts">
+      <a class="push" href="#">Join as a buyer</a>
+      <a class="push dark" href="#">Open the app</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  var root = document.documentElement;
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.stations a'));
+  var panels = tabs.map(function(t){ return document.getElementById(t.getAttribute('href').slice(1)); });
+  var dial = document.querySelector('.dial');
+  var needle = document.querySelector('.needle');
+  var knobs = Array.prototype.slice.call(document.querySelectorAll('.knob'));
+  var noise = document.querySelector('.static');
+  var lit = document.querySelector('.lit'), tuner = document.querySelector('.tuner'), air = document.querySelector('.air');
+  var next = document.querySelector('.next'), lw = 0;
+  if (!tabs.length || !dial) return;
+
+  var G = window.gsap || null;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motion = !!G && !reduce;
+  var cur = -1, tl = null, nx = 0, knobTurn = 0;
+
+  root.classList.remove('no-js'); root.classList.add('js');
+
+  // tab semantics (links stay links when scripts are off)
+  document.querySelector('.stations').setAttribute('role','tablist');
+  tabs.forEach(function(t,i){
+    t.parentNode.setAttribute('role','presentation');
+    t.setAttribute('role','tab'); t.id = 'tab-' + panels[i].id;
+    t.setAttribute('aria-controls', panels[i].id);
+    panels[i].setAttribute('role','tabpanel');
+    panels[i].setAttribute('aria-labelledby', t.id);
+  });
+
+  // a still waveform for when nobody is speaking
+  function rest(k){ return (0.16 + 0.62*Math.abs(Math.sin(k*0.61))*Math.abs(Math.sin(k*0.19+0.4))).toFixed(2); }
+  // build wave bars and split the spoken line into words (whole words only: Devanagari must not be cut)
+  panels.forEach(function(p){
+    var w = p.querySelector('.wave');
+    if (w){ var s=''; for (var k=0;k<34;k++) s+='<i style="transform:scaleY('+rest(k)+')"></i>'; w.innerHTML = s; }
+    var q = p.querySelector('.quote');
+    if (q){
+      q.innerHTML = q.textContent.split(' ').map(function(x){ return '<span class="w">'+x+'</span>'; }).join(' ');
+    }
+  });
+
+  function centre(i){
+    var d = dial.getBoundingClientRect(), r = tabs[i].getBoundingClientRect();
+    return r.left - d.left + r.width/2 - dial.clientLeft;
+  }
+  // the lit window behind the tuned station is one station wide and travels with the needle
+  function litW(){ lw = Math.max(40, tabs[0].getBoundingClientRect().width - 6); lit.style.width = lw + 'px'; }
+  function placeNeedle(x){ nx = x;
+    if (G){ G.set(needle,{x:x}); G.set(lit,{x:x - lw/2}); }
+    else { needle.style.transform = 'translateX('+x+'px)'; lit.style.transform = 'translateX('+(x - lw/2)+'px)'; } }
+  // after tuning, bring the top of the broadcast back into view if the visitor had scrolled past it
+  function settle(){
+    var fixed = window.getComputedStyle(tuner).position === 'fixed';
+    var r = (fixed ? air : tuner).getBoundingClientRect();
+    if (r.top < 0) window.scrollTo(0, Math.max(0, window.pageYOffset + r.top - (fixed ? 4 : 12)));
+  }
+  function rupees(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+  function broadcast(p, t){
+    // one timeline per station: the farmer speaks, the speaker moves, then the answer arrives
+    var words = p.querySelectorAll('.quote .w'), bars = p.querySelectorAll('.wave i'),
+        lines = p.querySelectorAll('.line'), fill = p.querySelectorAll('.bar'), amts = p.querySelectorAll('.amt');
+    if (words.length) t.fromTo(words,{autoAlpha:0,y:14},{autoAlpha:1,y:0,duration:.42,stagger:.09,ease:'power3.out'},'say');
+    if (bars.length){
+      t.fromTo(bars,{scaleY:function(k){ return +rest(k); }},{scaleY:function(){ return G.utils.random(.3,1); },duration:.16,ease:'sine.inOut',
+        repeat:5,yoyo:true,repeatRefresh:true,stagger:{each:.01,from:'center'}},'say')
+       .to(bars,{scaleY:function(k){ return +rest(k); },duration:.3,ease:'power2.out',overwrite:true},'>');
+    }
+    if (lines.length) t.fromTo(lines,{autoAlpha:0,y:12},{autoAlpha:1,y:0,duration:.4,stagger:.07,ease:'power3.out'},'say+=.45');
+    if (fill.length) t.fromTo(fill,{scaleX:0},{scaleX:1,duration:.9,stagger:.07,ease:'power3.out'},'say+=.6');
+    Array.prototype.forEach.call(amts,function(a,j){
+      var o = {v:0}, end = +a.getAttribute('data-n');
+      t.to(o,{v:end,duration:.9,ease:'power3.out',onUpdate:function(){ a.textContent = rupees(o.v); },
+        onComplete:function(){ a.textContent = rupees(end); }},'say+='+(.6+j*.07));
+    });
+  }
+
+  function tune(i, o){
+    o = o || {};
+    i = (i + tabs.length) % tabs.length;
+    if (i === cur && !o.force) return;
+    var prev = cur; cur = i;
+    if (tl){ tl.progress(1).kill(); tl = null; }       // never leave a line half hidden
+    tabs.forEach(function(t,k){ t.setAttribute('aria-selected', k===i ? 'true':'false'); t.tabIndex = k===i ? 0 : -1; });
+    panels.forEach(function(p,k){ p.hidden = k!==i; });
+    var x = centre(i), p = panels[i];
+    if (next){ var nt = tabs[(i+1)%tabs.length];
+      next.querySelector('.next-say').textContent = i === tabs.length-1 ? 'First station' : 'Next station';
+      next.querySelector('b').textContent = nt.querySelector('b').textContent;
+      next.querySelector('.next-en').textContent = nt.querySelector('span').textContent; }
+    if (!o.stay) settle();
+    if (o.hash !== false && window.history && history.replaceState){ try{ history.replaceState(null,'','#'+p.id); }catch(e){} }
+
+    if (!motion || o.instant){ placeNeedle(x); return; }
+    // keyboard tuning is repeated quickly: move the needle fast and skip the broadcast
+    if (o.keyboard){ G.to(needle,{x:x,duration:.16,ease:'power2.out',overwrite:true}); G.to(lit,{x:x - lw/2,duration:.16,ease:'power2.out',overwrite:true}); nx = x; return; }
+
+    var dir = prev < 0 ? 1 : (i > prev ? 1 : -1);
+    knobTurn += dir * 150;
+    tl = G.timeline();
+    tl.to(needle,{x:x,duration:prev<0 ? 1.0 : .6,ease:'back.out(1.5)',overwrite:true},0)
+      .to(lit,{x:x - lw/2,duration:prev<0 ? .8 : .45,ease:'power3.out',overwrite:true},0)
+      .to('.knob i',{rotation:knobTurn,duration:.6,ease:'power3.out',overwrite:true},0)
+      .fromTo(noise,{autoAlpha:.55},{autoAlpha:0,duration:.38,ease:'power1.out'},0)
+      .addLabel('say', prev<0 ? .35 : .12);
+    nx = x;
+    broadcast(p, tl);
+  }
+
+  // input: tap a station, tap anywhere on the dial, turn a knob, or use the arrow keys
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); tune(i); });
+    t.addEventListener('keydown',function(e){
+      var n = -1;
+      if (e.key==='ArrowRight' || e.key==='ArrowDown') n = (cur+1)%tabs.length;
+      else if (e.key==='ArrowLeft' || e.key==='ArrowUp') n = (cur-1+tabs.length)%tabs.length;
+      else if (e.key==='Home') n = 0;
+      else if (e.key==='End') n = tabs.length-1;
+      else if (e.key===' '){ e.preventDefault(); tune(i,{force:true}); return; }
+      if (n>-1){ e.preventDefault(); tune(n,{keyboard:true}); tabs[n].focus(); }
+    });
+  });
+  dial.addEventListener('click',function(e){
+    var d = dial.getBoundingClientRect(), px = e.clientX - d.left, best = 0, bd = 1e9;
+    tabs.forEach(function(t,k){ var c = centre(k), dd = Math.abs(c - px); if (dd < bd){ bd = dd; best = k; } });
+    tune(best);
+  });
+  if (next) next.addEventListener('click',function(){ tune(cur + 1); });
+  knobs.forEach(function(k){ k.addEventListener('click',function(){ tune(cur + (+k.getAttribute('data-step'))); }); });
+
+  var rz;
+  window.addEventListener('resize',function(){ clearTimeout(rz); rz = setTimeout(function(){ litW(); if (cur>-1) placeNeedle(centre(cur)); },120); });
+  window.addEventListener('hashchange',function(){
+    var k = panels.map(function(p){ return '#'+p.id; }).indexOf(location.hash);
+    if (k>-1 && k!==cur) tune(k,{hash:false,stay:true});
+  });
+
+  // stop the broadcast when the set is scrolled out of view, pick it up again on return
+  if (motion && window.ScrollTrigger){
+    G.registerPlugin(ScrollTrigger);
+    ScrollTrigger.create({trigger:'.air',start:'top bottom',end:'bottom top',
+      onLeave:function(){ if (tl) tl.pause(); }, onLeaveBack:function(){ if (tl) tl.pause(); },
+      onEnter:function(){ if (tl) tl.resume(); }, onEnterBack:function(){ if (tl) tl.resume(); }});
+  }
+
+  // first station: from the link (#compare) or ?s=2, else Ask. One sweep of the needle on load.
+  var start = panels.map(function(p){ return '#'+p.id; }).indexOf(location.hash);
+  var m = /[?&]s=(\d)/.exec(location.search);
+  if (start < 0 && m) start = Math.min(tabs.length-1, Math.max(0, +m[1]-1));
+  var deep = start > -1;
+  if (start < 0) start = 0;
+  litW(); placeNeedle(18);
+  function begin(){ litW(); tune(start,{hash:deep, force:true, stay:true}); if (tl && /[?&]still=1/.test(location.search)) tl.progress(1); }
+  if (document.fonts && document.fonts.ready){
+    var done = false, go = function(){ if (!done){ done = true; begin(); } };
+    document.fonts.ready.then(go); setTimeout(go, 900);
+  } else begin();
+
+  root.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>
