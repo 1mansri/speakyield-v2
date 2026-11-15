@@ -39,6 +39,17 @@ export const config = {
     /** Daily refresh, after markets have reported (IST). */
     pricesRefreshCron: "TZ=Asia/Kolkata 0 19 * * *",
   },
+  sarvam: {
+    baseUrl: "https://api.sarvam.ai",
+    stt: {
+      /** Current default model (docs.sarvam.ai, checked 15 Nov 2026). */
+      model: "saaras:v4",
+      mode: "transcribe",
+      languageCode: "hi-IN",
+      /** docs/02: STT 6 s budget, then the tap path. */
+      timeoutMs: 6_000,
+    },
+  },
   db: {
     /** Small pool: one function instance serves few concurrent turns. */
     poolMax: 5,
