@@ -1,0 +1,2 @@
+# Fake key in a test fixture ("key-12345678"), not a secret; replaced by "test-key" later.
+13cb1f9092b7b347b708b72545450d883594672d:src/adapters/tts/textToSpeech.contract.test.ts:generic-api-key:32

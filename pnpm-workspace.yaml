@@ -5,6 +5,9 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 
-# Patched version for advisories in inngest-cli's dependency (dev tool only).
+# Patched versions for advisories in transitive dependencies:
+# adm-zip in inngest-cli (dev tool only); zod pinned to 4.1.11 by @vercel/cli-config@0.3.1, reached
+# through @vercel/blob > @vercel/oidc (GHSA-mrhx-c7xc-m3w5; same major, the 0.4.0 line already uses ^4.6.6).
 overrides:
   adm-zip: ">=0.6.1"
+  "@vercel/cli-config@0.3.1>zod": "^4.6.6"

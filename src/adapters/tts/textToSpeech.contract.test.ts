@@ -29,7 +29,7 @@ function fakeSarvam() {
 }
 
 const sarvam = fakeSarvam();
-const options = { apiKey: "key-12345678", baseUrl: "https://sarvam.test", model: "bulbul:v3", speaker: "ishita", pace: 0.9, sampleRateHz: 16_000, codec: "aac" as const, timeoutMs: 50 };
+const options = { apiKey: "test-key", baseUrl: "https://sarvam.test", model: "bulbul:v3", speaker: "ishita", pace: 0.9, sampleRateHz: 16_000, codec: "aac" as const, timeoutMs: 50 };
 
 const harnesses: Record<string, () => Harness> = {
   sarvam: () => ({ tts: new SarvamTts({ ...options, fetch: sarvam.fetchImpl }), failNext: (k) => sarvam.failNext(k) }),
@@ -76,7 +76,7 @@ describe("Sarvam request shape (docs.sarvam.ai text-to-speech)", () => {
     const tts = new SarvamTts({ ...options, fetch: sarvam.fetchImpl });
     await tts.synthesize("नमस्ते");
     expect(sarvam.bodies.at(-1)).toEqual({ text: "नमस्ते", language_code: "hi-IN", model: "bulbul:v3", speaker: "ishita", pace: 0.9, speech_sample_rate: 16_000, output_audio_codec: "aac" });
-    expect(sarvam.keys.at(-1)).toBe("key-12345678");
+    expect(sarvam.keys.at(-1)).toBe("test-key");
     expect(tts.voiceId).toBe("sarvam:bulbul:v3:ishita:pace0.9:aac16000");
   });
 });
