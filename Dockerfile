@@ -38,6 +38,9 @@ COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
 USER node
 EXPOSE 3000
+# Liveness of this process only: any HTTP answer counts, including 503 from /api/health when the
+# database is unreachable. Restarting the app cannot fix the database, and the app already answers
+# farmers with a Hindi "try again" message in that case; restart loops would only add errors.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(()=>process.exit(0)).catch(()=>process.exit(1))"
 CMD ["node", "server.js"]
