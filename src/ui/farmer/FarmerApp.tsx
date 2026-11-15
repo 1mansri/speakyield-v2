@@ -64,6 +64,8 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
   const [chromeUrl, setChromeUrl] = useState<string | null>(null);
   const memory = useRef<DeviceMemory | null>(null);
   const lastAudio = useRef<string | null>(null);
+  /** The crop of an answer that came back without audio: "दोबारा सुनिए" asks it again (docs/05 §6). */
+  const retryCrop = useRef<string | null>(null);
   const { speaking } = useAudioQueue();
   const rec = useRecorder();
 
@@ -121,6 +123,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
       if (card.kind !== "choose_crop") memory.current = remember({ firstPriceHeard: true });
       if (via === "voice" && card.kind !== "choose_crop") memory.current = remember({ firstVoiceDone: true });
 
+      retryCrop.current = !response.speech.audioUrl && card.kind !== "choose_crop" ? card.crop.slug : null;
       const outcome = await say(response.speech.audioUrl);
       if (outcome === "stopped") return;
 
@@ -218,6 +221,14 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
     const m = mem();
     const voiceOn = voiceAvailable && recordingMime() !== null;
     if (!voiceOn) setTapOnly(voiceAvailable ? "unavailable" : "off");
+    // A browser that already blocks the microphone: tap-only from the start (screen 12), quietly.
+    else
+      void micPermission().then((p) => {
+        if (p === "denied") {
+          setTapOnly("denied");
+          setMessage(PHRASES.micBlocked);
+        }
+      });
     if (!m.storySeen) return setView({ name: "story" });
     setView({ name: "home" });
     if (!voiceOn) {
@@ -239,6 +250,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
 
   const replay = () => {
     buzz();
+    if (view.name === "answer" && retryCrop.current) return void pickCrop(retryCrop.current);
     if (lastAudio.current) void playAudio(lastAudio.current);
   };
 
@@ -341,7 +353,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
           {header(true)}
           <PriceAnswer card={view.card} />
           <div className="fa-actions">
-            <button type="button" className="fa-btn" onClick={replay} disabled={!lastAudio.current}>
+            <button type="button" className="fa-btn" onClick={replay}>
               🔁 दोबारा सुनिए
             </button>
             {view.nextActions.map((a) => (
@@ -388,7 +400,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
           {tiles(crops.slice(0, HOME_TILES), pulseTiles)}
           <div className="fa-spacer" />
           <nav className="fa-bar">
-            <button type="button" className="fa-btn" onClick={replay} disabled={!lastAudio.current}>
+            <button type="button" className="fa-btn" onClick={replay}>
               🔁 दोबारा सुनिए
             </button>
             <button type="button" className="fa-btn" onClick={help}>
@@ -406,7 +418,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
           {working && <p className="fa-prompt fa-sample">भाव देख रहे हैं…</p>}
           <div className="fa-spacer" />
           <nav className="fa-bar">
-            <button type="button" className="fa-btn" onClick={replay} disabled={!lastAudio.current}>
+            <button type="button" className="fa-btn" onClick={replay}>
               🔁 दोबारा सुनिए
             </button>
             <button type="button" className="fa-btn" onClick={help}>
