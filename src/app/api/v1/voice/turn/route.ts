@@ -2,13 +2,14 @@ import type { NextRequest } from "next/server";
 import { config } from "@/composition/config";
 import { container } from "@/composition/container";
 import { checkUpload } from "../../_lib/audioUpload";
+import { readBoundedBody } from "../../_lib/boundedBody";
 import { apiError, json } from "../../_lib/http";
 import { clientTurnId } from "../../_schemas/tapTurn";
 
 /** STT 6 s + speech 5 s + database, with room to spare; well under the platform's limit. */
 export const maxDuration = 30;
 
-/** Multipart overhead allowed on top of the clip itself before the body is even read. */
+/** Multipart overhead allowed on top of the clip itself. */
 const ENVELOPE_BYTES = 64 * 1024;
 
 /**
@@ -20,13 +21,19 @@ export async function POST(request: NextRequest) {
   const sessionId = request.cookies.get(config.session.cookieName)?.value;
   if (!sessionId) return apiError("SESSION_REQUIRED");
 
+  // The declared length refuses an honest oversized upload before reading; the limit itself is
+  // enforced while the body is read, because the header can lie or be absent.
+  const maxBody = config.voiceTurn.maxBytes + ENVELOPE_BYTES;
   const declared = Number(request.headers.get("content-length") ?? "0");
-  if (declared > config.voiceTurn.maxBytes + ENVELOPE_BYTES) return apiError("AUDIO_TOO_LONG");
-  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("multipart/form-data")) return apiError("BAD_REQUEST");
+  if (declared > maxBody) return apiError("AUDIO_TOO_LONG");
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().startsWith("multipart/form-data")) return apiError("BAD_REQUEST");
 
+  const body = await readBoundedBody(request.body, maxBody);
+  if (!body.ok) return apiError(body.reason === "too_large" ? "AUDIO_TOO_LONG" : "BAD_REQUEST");
   let form: FormData;
   try {
-    form = await request.formData();
+    form = await new Response(body.bytes, { headers: { "content-type": contentType } }).formData();
   } catch {
     return apiError("BAD_REQUEST");
   }
