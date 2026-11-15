@@ -43,9 +43,9 @@ Honesty rules that apply here as everywhere:
 - Every rupee figure in the demo sections carries the नमूना / illustrative stamp, or is replaced by a live value fetched from the app's own price endpoint with its market, date and source. Never show an unlabelled invented number.
 - Only "IIT Kharagpur" as the team's institution.
 
-## Visual identity (landing only)
+## Visual identity (shared with the farmer app since D40)
 
-The landing page deliberately has its own look; the farmer app keeps the survey-sheet identity in `03-UI-UX-DESIGN.md`. They share the name बोलकर बेचें, the word बोलिए, and the farmers' photographs. Do not carry the landing palette into the app or the app palette into the landing.
+This identity now belongs to the whole product: the farmer app at `/app` uses the same palette, typefaces and Mithila-manner art (`03-UI-UX-DESIGN.md`, D40). Put the tokens and fonts in one shared place and use them from both routes. What stays landing-only is GSAP and the scrubbed road; the app gets the same look with CSS.
 
 | Token | Value | Use |
 |---|---|---|

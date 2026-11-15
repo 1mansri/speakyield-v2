@@ -5,7 +5,7 @@ Claude Code skills are instruction packs loaded on demand. This doc says which i
 ## Three rules
 
 1. **The docs win over any skill.** The farmer UI direction (`03`) and the landing page (`10`) are approved. Design skills are used to build and check those designs, never to propose a new look. Tell the skill so when loading it.
-2. **One skill per task, two at most.** Loading more mixes their advice and costs tokens.
+2. **Load the full set the task needs.** For UI work that is the table in `03` "Skills to load for UI work", which is required: the landing design used about ten skills and the app must get the same care. For other work, one or two skills are usually enough. Invoke skills with the Skill tool; naming them is not loading them.
 3. **No skill replaces current vendor documentation.** For Sarvam, Inngest, Neon, Drizzle, Vercel Blob, Docker and Dokploy there is no installed skill; read the vendor's current docs (see "Gaps" below).
 
 ## By phase

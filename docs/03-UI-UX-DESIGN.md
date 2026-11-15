@@ -4,20 +4,25 @@ The user is a farmer who may not read, on a slow phone, possibly in sunlight, po
 
 Evidence behind these rules is in `RESEARCH.md` §8 (fifteen design rules). Follow those rules; this doc turns them into a spec.
 
-## Identity (same family as the deck, so video, deck and app look like one product)
+## Identity (one look for the landing page and the app: D40)
 
-| Token | Value | Use |
+The farmer app uses the same identity as the approved landing page (`10-LANDING-PAGE.md`, `design/landing2/barah-kilometre.html`): the Mithila-manner line art, the same colours and the same two typefaces. The earlier "survey sheet" look is retired.
+
+| Token | Value | Use in the app |
 |---|---|---|
-| `--paper` | `#F1EBDA` | page background |
-| `--ink` | `#2A211A` | text, lines |
-| `--red` | `#B5301A` | the mic, the best option, brand |
-| `--green` | `#2F6B3A` | "yes", verified, listening-confirmed (used sparingly) |
-| `--card` | `#FBF8F0` | answer cards |
-| `--muted` | `#6B625A` | secondary text (never below 4.5:1 contrast) |
+| `--haldi` | `#E5A823` | page ground |
+| `--kajal` | `#1B1712` | text, line work, the price slate |
+| `--sindoor` | `#C8321B` | the mic, the best option, brand |
+| `--neel` | `#24356F` | the main action button on a screen |
+| `--patta` | `#2F7A3E` | "yes", verified, plants |
+| `--chuna` | `#F3EEDD` | answer cards, frieze ground |
+| `--gobar` | `#C9B07A` | road and ground in drawings |
 
-- Type: **Anek Devanagari** (variable, self-hosted, subset to Devanagari + Latin digits) for headings and numbers; system Devanagari (Noto) for body. Prices in large Latin digits (`₹20`), minimum 56 px. Body Hindi minimum 20 px. No English on the farmer path except digits and "₹".
-- Shape: square corners or 4 px radius, 2 px ink outlines, no shadows, no gradients. A faint survey-grid background at low opacity on the home screen only.
-- Photos: real crop photographs, square, consistent crop and light (shoot or source under a free licence; record the source in `ui/content/credits.ts`). No abstract icons for crops.
+- Type: **Yatra One** for headings, prices and spoken lines; **Mukta** (400/500/700) for body and buttons. Self-hosted with `next/font`, subset to Devanagari, Latin digits and "₹", `font-display: swap`, so the first screen shows in the system font and never waits. Prices in large Latin digits (`₹20`), minimum 56 px, shown on the dark price slate as on the landing page. Body Hindi minimum 20 px. No English on the farmer path except digits and "₹".
+- Shape and ornament: the landing page's double ink outline on cards and buttons, flat fills, no shadows, no gradients; the sawtooth triangle border as a divider, used at most once per screen.
+- Art: original inline SVG in the Mithila manner (double contour line, flat natural-pigment fills), with the same characters as the landing page's road: the farmer, the cart, the mandi gate, the buyer. Characters appear on the welcome screen, the story, the empty and error states and the microphone explainer. Keep it as SVG.
+- Contrast: text is `--kajal` on `--haldi` or `--chuna`, or `--haldi`/`--chuna` on `--kajal`. Never `--sindoor` text on `--haldi`. Check every pair at 4.5:1.
+- Photos: real crop photographs, square, consistent crop and light, in the landing page's stamp frame (source recorded in `ui/content/credits.ts`). No abstract icons for crops.
 - Language: village Hindi (भाव, मंडी, क्विंटल, किलो). Have a Samastipur speaker read every string aloud before it ships.
 
 ## First visit (onboarding)
@@ -39,7 +44,18 @@ Evidence and sources: `RESEARCH.md` §11. The rule behind every step: **the farm
 3. Scene, the price appearing on the screen: "फ़ोन आपको मंडी का भाव बताएगा, मंडी के नाम और तारीख़ के साथ."
 4. Scene, a buyer on a phone call, the farmer's phone ringing: "बेचना हो तो बोलिए, ख़रीदार आपको फ़ोन करेंगे. यह मुफ़्त है. इससे फ़ोन में कुछ ख़राब नहीं होगा. हम कभी OTP, बैंक या आधार की जानकारी नहीं माँगते."
 
-Story rules for version 1: four animated drawn scenes and one audio file, not video and not photographs (D30). The drawings are inline SVG in the app's own look (ink outlines on paper, the red button exactly as it appears on the home screen), with recognisable people, phone and vegetables, not abstract icons. Motion is CSS only, `transform` and `opacity`, one simple movement per scene (the thumb presses, the ring pulses, the price counts up, the phone rings); no animation library, and with `prefers-reduced-motion` the scenes are shown still. The screen in scenes 2 and 3 is drawn from the real home and price screens, so what the farmer sees next matches. A large "आगे ▶" button is always there, so nobody is trapped. Size: at most 150 KB in total, fetched while the welcome screen is showing, then kept by the service worker. *After launch:* once farmers are using the app, replace the drawings with real photographs of them, taken with their consent; the script, timing and screen stay the same.
+Story rules (D40, replacing the four still scenes of D30): the story is one tall illustrated road that moves upward through four scenes, in the landing page's art.
+
+- **Characters act it out.** The farmer and the buyer are drawn people who do things: the farmer lifts the phone and presses the button, speaks, hears the price; the buyer picks up his phone and the farmer's phone rings. Each scene has one clear action.
+- **Thought and speech bubbles are the subtitles.** Each spoken line appears in a bubble next to the character who says or thinks it, timed to the narration, in Yatra One at 20 px or more. There is no separate caption bar.
+- **It plays by itself, and it can be scrolled.** After "शुरू करें" the road advances scene by scene in time with the narration, so a farmer who has never scrolled sees the whole story without touching the screen. A farmer who swipes or scrolls moves between scenes by hand (CSS scroll snap, one scene per screen); the narration jumps to that scene's line. Reaching the end, by either route, goes to the crop tiles.
+- **Sound:** one audio file holds the narration with a quiet background bed under it (field and market sounds, at least 15 dB below the voice, no music with words). One file, so the bed and the voice can never drift apart and sound stays behind one unlock.
+- **Motion:** CSS and the Web Animations API only, `transform` and `opacity`; no animation library on `/app` (D9). With `prefers-reduced-motion` the scenes are still and change by cross-fade.
+- **Honesty:** the price scene shows empty digit boxes or the real price just fetched, never a made-up number.
+- **Limits:** 25 seconds at most; a large "आगे ▶" button is always visible, so nobody is trapped; the first real price is still heard within 40 seconds of opening. Size: at most 200 KB for the drawings and the audio together, fetched while the welcome screen is showing, then kept by the service worker.
+- The same four scenes, with the same characters, are the landing page's visual language, so `/` and `/app` read as one product.
+
+*After launch:* photographs of real farmers, taken with their consent, are added to the scenes in the stamp frame; the script and timing stay the same.
 
 **Device memory (local storage on the phone, no account):** `storySeen`, `firstPriceHeard`, `firstVoiceDone`, the village, and the farmer's number once given. Because phones are shared, these only shorten the path; they never show personal data on the home screen.
 
@@ -63,7 +79,7 @@ All screens fit one viewport at 360 × 640. No scrolling, no tabs, no hamburger 
 10. **Posted** — success sound, "आपका माल दर्ज हो गया", how many approved buyers can see it ("आपका माल 3 ख़रीदारों को दिख रहा है"; if none yet, it says so plainly) and what happens next: "ख़रीदार आपको फ़ोन करेंगे." Once a buyer is interested, the next visit shows that buyer's card (name, town, ✔ approved badge).
 11. **Did not understand** — after one miss: "समझ नहीं आया. फ़सल चुनिए:" with the crop tiles. Never a second "please repeat".
 12. **Mic blocked / offline** — tap-only mode with the same cards; a helper-call button.
-13. **Story** (first visit, and on "▶ कैसे चलता है") — four animated drawn scenes with a spoken story of about 20 seconds; "आगे ▶" always visible. Script and rules under "First visit".
+13. **Story** (first visit, and on "▶ कैसे चलता है") — the scrolling illustrated story (four scenes, characters with speech bubbles, narration with a background bed) of about 20 seconds; "आगे ▶" always visible. Script and rules under "First visit".
 14. **Microphone explainer** (before the browser's prompt, on the first mic tap and whenever permission has been withdrawn) — a picture of the browser's prompt with its allow button marked, the voice saying "अब फ़ोन पूछेगा कि आवाज़ सुनने दें या नहीं. 'Allow' या 'अनुमति दें' दबाइए.", and one button "ठीक है" that triggers the real prompt. Refused → screen 12.
 
 When the app has just asked a question (quantity, हाँ / नहीं), the mic opens by itself once the app stops speaking and listens for up to 8 seconds; the tap choices stay on screen the whole time.
@@ -77,19 +93,25 @@ idle · listening · working · speaking · error · offline. While the app is s
 - Mic ring: `transform: scale()` driven by an `AnalyserNode` level on `requestAnimationFrame`. This is the signature interaction; tune it carefully.
 - Screen changes: 180 ms opacity + 8 px translate, ease-out. Cards: 220 ms.
 - Numbers: the price counts up over 400 ms once.
+- Story: characters move with CSS keyframes and the Web Animations API, started when their scene is on screen; bubbles fade in on the narration's cue times.
 - Only `transform` and `opacity` are animated. `prefers-reduced-motion` turns all of it off except the ring.
-- Use CSS and the Web Animations API on the farmer path. No animation library there (bundle budget). GSAP is allowed on the landing page `/` only.
-- The landing page `/` has its own approved identity and motion, specified in `10-LANDING-PAGE.md`. Nothing in this doc's tokens applies to it, and none of its tokens apply to the app.
+- No animation library on `/app` (bundle budget, D9). GSAP stays on the landing page `/` only; the app reaches the same look with CSS.
 
-## Responsiveness
+## Responsiveness (every route works on phone, tablet and desktop)
 
-| Width | Layout |
+| Width | `/app` (farmer) |
 |---|---|
-| 320–480 px | The app, full screen. Designed here first. |
-| 481–1023 px | Same app centred in a 420 px column on the paper background. |
-| ≥ 1024 px (`/admin` and `/buyer`) | Admin: buyer approvals and the turn trace. Buyer board: table of listings. `/app` on desktop redirects nowhere; it shows the centred column. |
+| 320–599 px | The app, full screen, no scrolling inside a screen. Designed here first. |
+| 600–1023 px (tablet) | The same single column, 520 px wide, with larger type and tiles; the frieze art fills the sides. In landscape the mic and the answer card sit side by side. |
+| ≥ 1024 px (desktop) | Two panes: the left pane shows the frieze and the current scene or character; the right pane is the app column (480 px). Works with mouse and keyboard: every control is focusable, Space or Enter presses the mic. |
 
-Use `dvh` units, safe-area insets, and test in landscape (lock the layout to a centred column).
+| Width | `/`, `/faq`, `/buyer`, `/admin` |
+|---|---|
+| phone | Landing: the tiers in `10`. Buyer and admin: cards in one column, no table wider than the screen. |
+| tablet | Landing: tablet tier in `10`. Buyer and admin: two columns of cards or a compact table. |
+| desktop | Landing: desktop tiers in `10`. Buyer board: table of listings. Admin: approvals beside the turn trace. |
+
+Rules: no horizontal scrolling at any width from 320 px up; use `dvh` units and safe-area insets; test at 360 × 640, 768 × 1024, 1024 × 768, 1280 × 720 and 1440 × 900, and in landscape on a phone. The farmer path stays the priority: nothing added for wide screens may load on a phone.
 
 ## The admin screen `/admin` (the team's real operations view; also what makes the pitch memorable)
 
@@ -106,10 +128,18 @@ English labels are fine here; this view is for the team.
 - Every price shows and speaks its market, date and source. Stale prices (older than 3 days) say so.
 - `lang="hi"`; buttons have Hindi `aria-label`s.
 
-## Skills to load while building the UI (in this order)
+## Skills to load for UI work (required, not optional)
 
-1. `frontend-design` at the start of Phase 1 UI work, with this doc as the brief (the direction is already chosen; do not ask it for new directions).
-2. `emil-design-eng` when polishing the mic ring, button feedback and transitions.
-3. `ui-ux-pro-max` for the accessibility and touch-target review at the end of Phase 3.
-4. `web-perf` in Phase 4 for the bundle and Core Web Vitals check on a throttled profile.
-5. `run` after every UI change to see it in a real browser at 360 px.
+The landing design was made with these skills, and the app must be built with the same set (`design/landing2/barah-kilometre.notes.md` lists what each one contributed). Invoke each with the Skill tool before the work it covers; reading this list is not loading the skill. The docs still win: tell each skill that the direction is fixed and it is here to build and check it, not to propose a new look.
+
+| When | Skills |
+|---|---|
+| Before any screen is designed or restyled | `skill-router` first (it loads the hidden skills), then `frontend-design` and `design-taste-frontend` |
+| Layout on phones, tablets and desktop | `mobile-native` (through `skill-router`), `frontend-ui-engineering` |
+| The story, the mic ring, button feedback, transitions | `animate` and `animation-performance` (through `skill-router`), `emil-design-eng` |
+| Before showing screenshots or calling a UI task done | `interface-review` (through `skill-router`) and `ui-ux-pro-max` for targets, focus, contrast and reduced motion |
+| Size and speed | `web-perf` |
+| Looking at the result | `run`, at 360 × 640, 768 × 1024 and 1440 × 900 |
+| Landing page only | `gsap-core`, `gsap-timeline`, `gsap-react`, `gsap-scrolltrigger`, `gsap-performance` |
+
+Every report on UI work ends with a line "Skills loaded:" naming each skill invoked and one thing taken from it. A UI task whose report has no such line is not done.
