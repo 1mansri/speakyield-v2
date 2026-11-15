@@ -4,3 +4,7 @@ allowBuilds:
   protobufjs: false
   sharp: false
   unrs-resolver: false
+
+# Patched version for advisories in inngest-cli's dependency (dev tool only).
+overrides:
+  adm-zip: ">=0.6.1"
