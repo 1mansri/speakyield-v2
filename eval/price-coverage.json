@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15T10:26:15.616Z",
+  "generatedAt": "2026-11-15T11:15:13.397Z",
   "window": {
     "from": "2026-11-09",
     "to": "2026-11-15"
@@ -146,18 +146,18 @@
       "market": "Triveniganj APMC",
       "daysInFeed": 6,
       "crops": {
-        "parwal": {
-          "days": 5,
-          "newest": "2026-11-15",
-          "commodities": [
-            "Pointed gourd(Parval)"
-          ]
-        },
         "phool-gobhi": {
           "days": 6,
           "newest": "2026-11-15",
           "commodities": [
             "Cauliflower"
+          ]
+        },
+        "mirch": {
+          "days": 5,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Green Chilli"
           ]
         },
         "aloo": {
@@ -167,11 +167,11 @@
             "Potato"
           ]
         },
-        "mirch": {
+        "parwal": {
           "days": 5,
           "newest": "2026-11-15",
           "commodities": [
-            "Green Chilli"
+            "Pointed gourd(Parval)"
           ]
         }
       }
@@ -279,6 +279,13 @@
       "market": "Maharjganj APMC",
       "daysInFeed": 5,
       "crops": {
+        "mirch": {
+          "days": 5,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Green Chilli"
+          ]
+        },
         "aloo": {
           "days": 5,
           "newest": "2026-11-15",
@@ -291,13 +298,6 @@
           "newest": "2026-11-15",
           "commodities": [
             "Cauliflower"
-          ]
-        },
-        "mirch": {
-          "days": 5,
-          "newest": "2026-11-15",
-          "commodities": [
-            "Green Chilli"
           ]
         }
       }
@@ -307,18 +307,18 @@
       "market": "Bhagwanpur Mandi APMC",
       "daysInFeed": 5,
       "crops": {
-        "phool-gobhi": {
-          "days": 5,
-          "newest": "2026-11-15",
-          "commodities": [
-            "Cauliflower"
-          ]
-        },
         "aloo": {
           "days": 4,
           "newest": "2026-11-15",
           "commodities": [
             "Potato"
+          ]
+        },
+        "phool-gobhi": {
+          "days": 5,
+          "newest": "2026-11-15",
+          "commodities": [
+            "Cauliflower"
           ]
         },
         "bhindi": {
@@ -482,18 +482,18 @@
             "Potato"
           ]
         },
-        "mirch": {
-          "days": 1,
-          "newest": "2026-11-13",
-          "commodities": [
-            "Green Chilli"
-          ]
-        },
         "kheera": {
           "days": 3,
           "newest": "2026-11-13",
           "commodities": [
             "Cucumbar(Kheera)"
+          ]
+        },
+        "mirch": {
+          "days": 1,
+          "newest": "2026-11-13",
+          "commodities": [
+            "Green Chilli"
           ]
         }
       }

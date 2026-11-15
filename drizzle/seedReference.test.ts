@@ -59,4 +59,19 @@ describe("seedReference", () => {
     expect(result.newDistances).toBe(2);
     expect(routed).toBe(2);
   });
+
+  it("routes a market again when its coordinates change, and only that market", async () => {
+    const pinned = data();
+    pinned.markets.push({ slug: "test-market-2", nameHi: "घ", nameEn: "H", agmarknetMarket: "H", district: "D", lat: 25.71, lng: 85.7, kind: "mandi", coordinateSource: "test pin" });
+    routed = 0;
+    const result = await seedReference(db, pinned, async () => {
+      routed += 1;
+      return 9.9;
+    }, { label: "test router", pauseMs: 0 });
+    expect(result.newDistances).toBe(2);
+    expect(routed).toBe(2);
+    const rows = await db.select().from(marketDistances);
+    expect(rows).toHaveLength(4);
+    expect(rows.filter((r) => r.roadKm === 9.9)).toHaveLength(2);
+  });
 });

@@ -1,6 +1,6 @@
 # Price coverage probe: Bihar, data.gov.in Agmarknet
 
-Generated 2026-11-15T10:26:15.594Z by `pnpm prices:coverage` (scripts/price-coverage.ts).
+Generated 2026-11-15T11:15:13.394Z by `pnpm prices:coverage` (scripts/price-coverage.ts).
 Window: 2026-11-09 to 2026-11-15 (7 days, India time). State filter: Bihar.
 Sources: data.gov.in resources `35985678-0d79-46b4-9ed6-6f13308a1d24` (history, filtered by arrival date) and `9ef84268-d588-465a-a308-a864a43d0070` (today only).
 Prices in the feed are rupees per quintal (Agmarknet convention; the data.gov.in pages do not state the unit).
@@ -91,26 +91,32 @@ Every one of our crops was reported by at least one Bihar market this week (but 
 
 ## Samastipur and neighbouring districts over 60 days
 
-Window: 2026-09-17 to 2026-11-15. Districts: Samastipur, Begusarai, Muzaffarpur, Darbhanga, Vaishali, Khagaria. 7 day(s) could not be read.
+Window: 2026-09-17 to 2026-11-15. Districts: Samastipur, Begusarai, Muzaffarpur, Darbhanga, Vaishali, Khagaria. 4 day(s) could not be read.
 Each cell: days reported · newest date.
 
 | District | Market (feed spelling) | Days in feed | parwal | bhindi | phool-gobhi | kheera | mirch | aloo | makka |
 |---|---|---|---|---|---|---|---|---|---|
-| Begusarai | Balliah APMC | 49 | – | – | – | – | – | 48 · 2026-11-13 | – |
-| Begusarai | Teghra APMC | 25 | 5 · 2026-10-30 | 14 · 2026-11-12 | 21 · 2026-11-12 | – | 9 · 2026-11-10 | – | – |
-| Begusarai | Begusarai APMC | 13 | 3 · 2026-10-27 | 3 · 2026-10-14 | 6 · 2026-10-24 | – | – | 13 · 2026-11-05 | – |
-| Darbhanga | Darbhanga APMC | 27 | – | – | – | – | – | 26 · 2026-11-13 | – |
-| Darbhanga | Benipir APMC | 6 | – | 6 · 2026-11-05 | – | – | – | – | – |
+| Begusarai | Balliah APMC | 51 | – | – | – | – | – | 50 · 2026-11-13 | – |
+| Begusarai | Teghra APMC | 25 | 4 · 2026-10-30 | 13 · 2026-11-12 | 23 · 2026-11-12 | – | 9 · 2026-11-10 | – | – |
+| Begusarai | Begusarai APMC | 12 | 3 · 2026-10-27 | 3 · 2026-10-14 | 6 · 2026-10-24 | – | – | 12 · 2026-11-04 | – |
+| Darbhanga | Darbhanga APMC | 28 | – | – | – | – | – | 27 · 2026-11-13 | – |
+| Darbhanga | Benipir APMC | 5 | – | 5 · 2026-11-04 | – | – | – | – | – |
 | Darbhanga | Bahadurpur (Ekmi Ghat) APMC | 1 | – | – | – | – | – | 1 · 2026-10-10 | – |
-| Khagaria | Mansi Mandi APMC | 16 | 1 · 2026-10-08 | 1 · 2026-10-05 | 2 · 2026-10-30 | – | – | 3 · 2026-10-29 | – |
-| Khagaria | Khagaria APMC | 13 | 11 · 2026-11-02 | 11 · 2026-11-02 | 8 · 2026-10-30 | 12 · 2026-11-02 | 12 · 2026-11-02 | 10 · 2026-11-02 | – |
-| Muzaffarpur | Bhagwanpur Mandi APMC | 40 | – | 37 · 2026-11-15 | 35 · 2026-11-15 | – | – | 34 · 2026-11-15 | – |
-| Samastipur | Samastipur APMC | 24 | 6 · 2026-10-22 | 8 · 2026-10-28 | 23 · 2026-11-06 | – | 2 · 2026-10-21 | – | – |
-| Samastipur | Tajpur APMC | 7 | 1 · 2026-11-14 | – | 2 · 2026-11-09 | – | 3 · 2026-11-14 | – | – |
+| Khagaria | Khagaria APMC | 18 | 15 · 2026-11-02 | 16 · 2026-11-02 | 12 · 2026-10-30 | 16 · 2026-11-02 | 16 · 2026-11-02 | 13 · 2026-11-02 | – |
+| Khagaria | Mansi Mandi APMC | 15 | 1 · 2026-10-08 | 1 · 2026-10-05 | 2 · 2026-10-30 | – | – | 3 · 2026-10-29 | – |
+| Muzaffarpur | Bhagwanpur Mandi APMC | 39 | – | 36 · 2026-11-15 | 34 · 2026-11-15 | – | – | 34 · 2026-11-15 | – |
+| Samastipur | Samastipur APMC | 24 | 6 · 2026-10-22 | 10 · 2026-10-28 | 23 · 2026-11-06 | – | 2 · 2026-10-21 | – | – |
+| Samastipur | Tajpur APMC | 8 | 1 · 2026-11-14 | – | 2 · 2026-11-09 | – | 3 · 2026-11-14 | – | – |
 | Samastipur | Saidpurhat APMC | 7 | – | – | – | – | – | 5 · 2026-11-10 | 7 · 2026-11-14 |
-| Vaishali | Hajipur APMC | 11 | – | – | – | – | – | 11 · 2026-11-14 | – |
+| Vaishali | Hajipur APMC | 10 | – | – | – | – | – | 10 · 2026-11-14 | – |
 | Vaishali | Parsoniya Mandi, Mahua block APMC | 4 | – | – | – | – | – | 1 · 2026-10-31 | – |
 
 ## Markets chosen for the seed (drizzle/reference-data.ts)
 
-Not chosen yet.
+| Market | Feed spelling | Days in feed (60) | Our crops reported in 60 days |
+|---|---|---|---|
+| Bazar Samiti, Samastipur | Samastipur APMC | 24 | parwal, bhindi, phool-gobhi, mirch |
+| Tajpur | Tajpur APMC | 8 | parwal, phool-gobhi, mirch |
+| Teghra | Teghra APMC | 25 | parwal, bhindi, phool-gobhi, mirch |
+| Bhagwanpur Mandi, Muzaffarpur | Bhagwanpur Mandi APMC | 39 | bhindi, phool-gobhi, aloo |
+| Khagaria | Khagaria APMC | 18 | parwal, bhindi, phool-gobhi, kheera, mirch, aloo |

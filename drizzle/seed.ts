@@ -9,7 +9,7 @@ import { seedReference } from "./seedReference";
  */
 
 const OSRM = "https://router.project-osrm.org/route/v1/driving";
-const USER_AGENT = "SpeakYield-reference-data/0.1 (one-off seed)";
+const USER_AGENT = "reference-data-seed/0.1 (one-off seed)";
 
 /** Public OSRM demo server: at most one request a second, identified client (its usage policy). */
 async function osrmRoadKm(from: { lat: number; lng: number }, to: { lat: number; lng: number }): Promise<number> {

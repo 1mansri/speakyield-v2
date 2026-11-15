@@ -111,23 +111,132 @@ export const CROPS: (typeof crops.$inferInsert & { aliases: Alias[] })[] = [
   },
 ];
 
-/** Villages: Malti (Ujiarpur) first, then nearby census villages. Coordinates must name their source. */
-export const VILLAGES: (typeof villages.$inferInsert & { coordinateSource: string })[] = [];
-
-/** Markets chosen from eval/price-coverage.md. `agmarknetMarket` is the feed's exact spelling. */
-export const MARKETS: (typeof markets.$inferInsert & { coordinateSource: string })[] = [];
+/**
+ * Villages: Malti (Ujiarpur) first, then places on the road from Malti to Bazar Samiti named by the
+ * team (15 Nov 2026). Coordinates come from public sources, not team pins; replacing one with a
+ * team pin re-routes its distances on the next `pnpm db:seed`.
+ * Still missing: "Bisanpur" — several census villages carry the name near Malti (Bisunpur
+ * Hakimabad 236589, Bishunpur Hakimabad 236586, Bishunpur Sahthu 237065); the team must say which.
+ */
+export const VILLAGES: (typeof villages.$inferInsert & { coordinateSource: string })[] = [
+  {
+    slug: "malti",
+    nameHi: "मालती",
+    block: "Ujiarpur",
+    district: "Samastipur",
+    lat: 25.831099,
+    lng: 85.810681,
+    coordinateSource:
+      "villageinfo.in village point for Malti, Census 2011 code 237069 (approximate, about 1 km); consistent with the census directory's 8 km to Samastipur and 7 km to Ujiarpur",
+  },
+  {
+    slug: "jitwarpur-chauth",
+    nameHi: "जितवारपुर चौथ",
+    block: "Samastipur",
+    district: "Samastipur",
+    lat: 25.84182,
+    lng: 85.8122,
+    coordinateSource: "OpenStreetMap way 1567683043 (place=town, Jitwarpur Chauth), centre of the mapped outline; Census 2011 code 236585",
+  },
+  {
+    slug: "bahadurpur",
+    nameHi: "बहादुरपुर",
+    block: "Samastipur",
+    district: "Samastipur",
+    lat: 25.85596,
+    lng: 85.79719,
+    coordinateSource: "OpenStreetMap way 1360676008 (landuse=residential, Bahadurpur, Samastipur 848101), centre of the mapped area; part of Samastipur town",
+  },
+];
 
 /**
- * One interview data point (RESEARCH.md §10.2, Q10–11): ₹100–200 a round trip from Malti to
- * Bazar Samiti, Samastipur, 12 km. The midpoint ₹150, spread over an assumed 5-quintal load
- * (the quantity in the demo script), is ₹2.50 per quintal per km. Shown as "अनुमानित भाड़ा".
+ * Markets chosen from eval/price-coverage.md (60-day table): Bazar Samiti plus the nearest feed
+ * markets that report our crops. `agmarknetMarket` and `district` are the feed's exact spelling.
+ * No public source maps the yards themselves, so each point is the town centre from OpenStreetMap
+ * and the road distance is approximate until the team pins the yard.
+ * Left out: Saidpurhat APMC (the only Bihar market reporting maize), because no public source
+ * places it; add it when the team pins it.
+ * fee_bps is 0 for every market: Bihar repealed its APMC Act in 2006, but reports describe fees of
+ * about 2% and commission agents' cuts in practice, and no source gives a rate for these markets.
+ * The net is therefore before any commission; to be replaced by a rate from a Malti sale receipt.
+ */
+export const MARKETS: (typeof markets.$inferInsert & { coordinateSource: string })[] = [
+  {
+    slug: "samastipur-bazar-samiti",
+    nameHi: "समस्तीपुर बाज़ार समिति",
+    nameEn: "Bazar Samiti, Samastipur",
+    agmarknetMarket: "Samastipur APMC",
+    district: "Samastipur",
+    lat: 25.85968,
+    lng: 85.7839,
+    kind: "mandi",
+    feeBps: 0,
+    coordinateSource: "OpenStreetMap node 245739285 (Samastipur town centre), not the yard: approximate",
+  },
+  {
+    slug: "tajpur",
+    nameHi: "ताजपुर",
+    nameEn: "Tajpur",
+    agmarknetMarket: "Tajpur APMC",
+    district: "Samastipur",
+    lat: 25.85536,
+    lng: 85.67285,
+    kind: "mandi",
+    feeBps: 0,
+    coordinateSource: "OpenStreetMap node 245739256 (Tajpur), not the yard: approximate",
+  },
+  {
+    slug: "teghra",
+    nameHi: "तेघड़ा",
+    nameEn: "Teghra",
+    agmarknetMarket: "Teghra APMC",
+    district: "Begusarai",
+    lat: 25.49201,
+    lng: 85.9426,
+    kind: "mandi",
+    feeBps: 0,
+    coordinateSource: "OpenStreetMap node 894091385 (Teghra town), not the yard: approximate",
+  },
+  {
+    slug: "muzaffarpur-bhagwanpur",
+    nameHi: "भगवानपुर मंडी, मुज़फ़्फ़रपुर",
+    nameEn: "Bhagwanpur Mandi, Muzaffarpur",
+    agmarknetMarket: "Bhagwanpur Mandi APMC",
+    district: "Muzaffarpur",
+    lat: 26.11829,
+    lng: 85.38579,
+    kind: "mandi",
+    feeBps: 0,
+    coordinateSource: "OpenStreetMap node 566622644 (Muzaffarpur city centre), not the yard: approximate",
+  },
+  {
+    slug: "khagaria",
+    nameHi: "खगड़िया",
+    nameEn: "Khagaria",
+    agmarknetMarket: "Khagaria APMC",
+    district: "Khagaria",
+    lat: 25.51125,
+    lng: 86.47566,
+    kind: "mandi",
+    feeBps: 0,
+    coordinateSource: "OpenStreetMap node 568480417 (Khagaria town centre), not the yard: approximate",
+  },
+];
+
+/**
+ * Team account (15 Nov 2026), matching the farmer interview (RESEARCH.md §10.2, Q10–11): an
+ * e-rickshaw (toto) charges ₹100–200 to carry vegetables from a Malti farmer's house to a known
+ * commission agent at Bazar Samiti, about 10 km. Listed e-rickshaw loader payloads are 350–500 kg,
+ * so a full load is about 5 quintals (also the demo quantity). Midpoint ₹150 / (5 qtl × 10 km) =
+ * ₹3.00 per quintal per km. Extending a toto fare to far markets is an approximation: those trips
+ * would go by pickup. Shown as "अनुमानित भाड़ा".
  */
 export const TRANSPORT_RATE: typeof transportRates.$inferInsert = {
-  label: "अनुमानित भाड़ा (interview, Malti)",
+  label: "अनुमानित भाड़ा (टोटो, मालती)",
   basePaise: 0,
-  paisePerQtlKm: 250,
+  paisePerQtlKm: 300,
   freeKm: 0,
   basis:
-    "Farmer interview, Malti (RESEARCH.md §10.2 Q10-11): Rs 100-200 per round trip to Bazar Samiti Samastipur, 12 km. Midpoint Rs 150 over an assumed 5-quintal load = Rs 2.50 per quintal per km. One data point; to be replaced by field-measured costs.",
+    "Team account and farmer interview, Malti (RESEARCH.md §10.2 Q10-11): e-rickshaw Rs 100-200 per trip, house to Bazar Samiti Samastipur, about 10 km. Midpoint Rs 150 over a full e-rickshaw load of about 5 quintals (listed loader payloads 350-500 kg) = Rs 3.00 per quintal per km. Toto fare extended linearly to farther markets; to be replaced by field-measured costs.",
   active: true,
 };

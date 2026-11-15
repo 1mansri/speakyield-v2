@@ -16,7 +16,8 @@ export type RoadKm = (from: Point, to: Point) => Promise<number>;
 
 /**
  * Loads reference data (docs/04). Rows are upserted by slug, so it is safe to run again;
- * road distances are computed only for village–market pairs not stored yet, all routing
+ * road distances are computed only for village–market pairs not stored yet (or whose village or
+ * market has moved since), all routing
  * calls happen before the single distance insert, and one statement writes each table.
  */
 export async function seedReference(
@@ -42,6 +43,23 @@ export async function seedReference(
 
   const aliasRows = data.crops.flatMap((c) => c.aliases.map((a) => ({ cropId: cropIdBySlug.get(c.slug)!, alias: a.alias, script: a.script })));
   if (aliasRows.length > 0) await db.insert(cropAliases).values(aliasRows).onConflictDoNothing();
+
+  // A village or market whose coordinates changed (an approximate point replaced by a team pin)
+  // loses its stored distances, so they are routed again below. One statement.
+  const moved = (rows: { slug: string; lat: number; lng: number }[]) =>
+    sql.join(
+      rows.map((r) => sql`(${r.slug}, ${r.lat}::float8, ${r.lng}::float8)`),
+      sql`, `,
+    );
+  const noRows = sql`(null::text, null::float8, null::float8)`;
+  await db.execute(sql`
+    delete from ${marketDistances}
+    where ${marketDistances.villageId} in (
+        select v.id from ${villages} v join (values ${data.villages.length ? moved(data.villages) : noRows}) n(slug, lat, lng)
+          on v.slug = n.slug where v.lat <> n.lat or v.lng <> n.lng)
+       or ${marketDistances.marketId} in (
+        select m.id from ${markets} m join (values ${data.markets.length ? moved(data.markets) : noRows}) n(slug, lat, lng)
+          on m.slug = n.slug where m.lat <> n.lat or m.lng <> n.lng)`);
 
   const villageRows = await db
     .insert(villages)
