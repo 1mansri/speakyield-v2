@@ -49,6 +49,39 @@ export const config = {
       /** docs/02: STT 6 s budget, then the tap path. */
       timeoutMs: 6_000,
     },
+    tts: {
+      /** bulbul:v3 is the stable API default; "ishita" is a female voice in the docs' own examples. */
+      model: "bulbul:v3",
+      speaker: "ishita",
+      /** A little slower than normal for first-time listeners; to be tuned with Samastipur farmers. */
+      pace: 0.9,
+      /** AAC at 16 kHz: about 9 KB per spoken second, inside the 80 KB reply budget (docs/12 §5). */
+      sampleRateHz: 16_000,
+      codec: "aac",
+      /** docs/02: TTS 4 s budget; past it the card shows without audio and a replay button. */
+      timeoutMs: 4_000,
+    },
+  },
+  audio: {
+    /** Blob store folders: reply speech by hash, and the first-visit story. */
+    ttsPrefix: "tts",
+    storyPrefix: "story",
+    putTimeoutMs: 4_000,
+    /**
+     * The story is read a little faster than replies so the docs/03 draft fits its 25-second ceiling
+     * (at 0.9 it ran 30.5 s); its MP3 is 32 kbps so audio and drawings stay within 150 KB.
+     */
+    storyPace: 1.1,
+    storyBitrateKbps: 32,
+    /** The crop lexicon is re-read from the database this often (aliases change only on seed). */
+    lexiconTtlMs: 10 * 60 * 1000,
+  },
+  /** Upload limits for one spoken turn (docs/04, docs/06): checked before any vendor call. */
+  voiceTurn: {
+    maxBytes: 1_000_000,
+    maxDurationMs: 15_000,
+    /** Clips are timed on the phone; allow for the recorder stopping a little after the cap. */
+    durationGraceMs: 1_000,
   },
   db: {
     /** Small pool: one function instance serves few concurrent turns. */

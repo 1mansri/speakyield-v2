@@ -19,7 +19,8 @@
     "db:seed": "node --env-file-if-exists=.env.local --import tsx drizzle/seed.ts",
     "prices:coverage": "node --env-file-if-exists=.env.local --import tsx scripts/price-coverage.ts",
     "prices:refresh": "node --env-file-if-exists=.env.local --import tsx scripts/prices-refresh.ts",
-    "prices:report": "node --env-file-if-exists=.env.local --import tsx scripts/prices-report.ts"
+    "prices:report": "node --env-file-if-exists=.env.local --import tsx scripts/prices-report.ts",
+    "tts:pregenerate": "node --env-file-if-exists=.env.local --import tsx scripts/tts-pregenerate.ts"
   },
   "dependencies": {
     "@vercel/blob": "2.8.2",

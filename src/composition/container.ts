@@ -1,17 +1,22 @@
+import { VercelBlobAudioStore } from "@/adapters/audio/vercelBlobAudioStore";
 import { DrizzleCropCatalog, DrizzleHealthProbe } from "@/adapters/db/catalogRepo";
 import { createDb } from "@/adapters/db/client";
 import { DrizzleFeedReferenceRepo } from "@/adapters/db/feedReferenceRepo";
 import { DrizzlePriceQuoteRepo } from "@/adapters/db/priceQuoteRepo";
 import { DrizzlePriceWriter } from "@/adapters/db/priceWriter";
 import { DrizzleSessionRepo } from "@/adapters/db/sessionRepo";
+import { DrizzleTtsCacheRepo } from "@/adapters/db/ttsCacheRepo";
 import { DrizzleTurnRepo } from "@/adapters/db/turnRepo";
 import type { Db } from "@/adapters/db/types";
 import { pricesRefreshDaily } from "@/adapters/jobs/functions/pricesRefreshDaily";
 import { createInngest } from "@/adapters/jobs/inngestClient";
 import { AgmarknetSource } from "@/adapters/prices/agmarknetSource";
+import { SarvamStt } from "@/adapters/stt/sarvamStt";
 import { systemClock } from "@/adapters/system/clock";
 import { cryptoIds } from "@/adapters/system/ids";
 import { consoleLogger } from "@/adapters/system/logger";
+import { CachedTts } from "@/adapters/tts/cachedTts";
+import { SarvamTts } from "@/adapters/tts/sarvamTts";
 import type { Channel } from "@/core/ports/sessionRepo";
 import { checkHealth } from "@/core/usecases/checkHealth";
 import { handleTapTurn, type TapTurnInput } from "@/core/usecases/handleTapTurn";
@@ -19,7 +24,7 @@ import { listCrops } from "@/core/usecases/listCrops";
 import { refreshPrices } from "@/core/usecases/refreshPrices";
 import { startSession } from "@/core/usecases/startSession";
 import { config } from "./config";
-import { readEnv, requireEnv } from "./env";
+import { EnvError, readEnv, requireEnv } from "./env";
 
 /**
  * The composition root: the only place adapters are constructed and wired to use cases
@@ -29,6 +34,18 @@ import { readEnv, requireEnv } from "./env";
 function lazy<T>(make: () => T): () => T {
   let value: T | undefined;
   return () => (value ??= make());
+}
+
+/** Like `lazy`, but a missing key gives null: the feature is off and the app degrades (rule 5). */
+function optionalLazy<T>(make: () => T): () => T | null {
+  return lazy(() => {
+    try {
+      return make();
+    } catch (error) {
+      if (error instanceof EnvError) return null;
+      throw error;
+    }
+  });
 }
 
 const clock = systemClock;
@@ -55,6 +72,36 @@ const priceSource = lazy(
       clock,
     }),
 );
+
+/** The active speech-to-text vendor: one line, chosen by measurement in Phase 4 (docs/05 §2). */
+const speechToText = optionalLazy(
+  () => new SarvamStt({ apiKey: requireEnv("SARVAM_API_KEY"), baseUrl: config.sarvam.baseUrl, ...config.sarvam.stt }),
+);
+
+const ttsVoice = optionalLazy(() => new SarvamTts({ apiKey: requireEnv("SARVAM_API_KEY"), baseUrl: config.sarvam.baseUrl, ...config.sarvam.tts }));
+
+const audioStore = (prefix: string) =>
+  new VercelBlobAudioStore({ token: requireEnv("BLOB_READ_WRITE_TOKEN"), prefix, timeoutMs: config.audio.putTimeoutMs });
+
+/** Spoken replies, cached by hash in blob storage; null (no audio, card only) without the keys. */
+const replySpeech = optionalLazy(() => {
+  const voice = ttsVoice();
+  if (!voice) throw new EnvError("SARVAM_API_KEY is not set");
+  return new CachedTts(voice, audioStore(config.audio.ttsPrefix), new DrizzleTtsCacheRepo(db()));
+});
+
+/** For `pnpm tts:pregenerate`: fixed phrases through the same cache, and the story as WAV to join. */
+const fixedAudio = () => {
+  const speech = replySpeech();
+  const voice = ttsVoice();
+  if (!speech || !voice) throw new EnvError("SARVAM_API_KEY and BLOB_READ_WRITE_TOKEN are needed to pre-generate speech");
+  return {
+    speech,
+    voiceId: voice.voiceId,
+    storyTts: new SarvamTts({ apiKey: requireEnv("SARVAM_API_KEY"), baseUrl: config.sarvam.baseUrl, ...config.sarvam.tts, pace: config.audio.storyPace, codec: "wav", sampleRateHz: 22_050, timeoutMs: 30_000 }),
+    storyStore: audioStore(config.audio.storyPrefix),
+  };
+};
 
 const refreshPricesNow = (days: number = config.agmarknet.refreshDays) =>
   refreshPrices({
@@ -117,4 +164,7 @@ export const container = {
   tapTurn,
   health,
   crops: () => listCrops(new DrizzleCropCatalog(db())),
+  speechToText,
+  replySpeech,
+  fixedAudio,
 };
