@@ -13,7 +13,10 @@ export class DrizzleTurnRepo implements TurnRepo {
       .from(turns)
       .where(and(eq(turns.sessionId, sessionId), eq(turns.clientTurnId, clientTurnId)))
       .limit(1);
-    return row?.response ?? null;
+    if (!row) return null;
+    // Turns stored before the trace moved out of the response (D37) still carry it: drop it.
+    const { trace: _trace, ...response } = row.response as TurnResponse & { trace?: unknown };
+    return response;
   }
 
   /**

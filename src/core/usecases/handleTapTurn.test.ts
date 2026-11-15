@@ -16,11 +16,14 @@ function setup(opts: { quote?: PriceQuote | null; sessions?: SessionRecord[] } =
       return true;
     },
   };
+  const lookups: string[] = [];
   const quotes: PriceQuoteRepo = {
-    latestForVillage: async (slug) =>
-      slug === "parwal"
+    latestForVillage: async (slug, _village, freshSince) => {
+      lookups.push(freshSince);
+      return slug === "parwal"
         ? { crop: { id: 1, slug: "parwal", nameHi: "परवल", unitDisplay: "kg" }, quote: opts.quote === undefined ? null : opts.quote }
-        : null,
+        : null;
+    },
   };
   let n = 0;
   const deps: TapTurnDeps = {
@@ -31,11 +34,11 @@ function setup(opts: { quote?: PriceQuote | null; sessions?: SessionRecord[] } =
     ids: { secureId: () => "secure", uuid: () => `turn-${++n}` },
     staleAfterDays: 3,
   };
-  return { deps, recorded };
+  return { deps, recorded, lookups };
 }
 
 const price: PriceQuote = {
-  market: { slug: "samastipur", nameHi: "समस्तीपुर" },
+  market: { slug: "samastipur", nameHi: "समस्तीपुर", spokenNameHi: "समस्तीपुर" },
   roadKm: 12,
   priceDate: "2026-11-14",
   minPaisePerQtl: 150_000,
@@ -56,6 +59,20 @@ describe("handleTapTurn: ask_price", () => {
     expect(result.response.speech.text).toContain("समस्तीपुर मंडी में कल परवल का भाव 20 रुपये किलो");
     expect(recorded).toHaveLength(1);
     expect(recorded[0]).toMatchObject({ input: "tap", outcome: "price", understoodBy: "none" });
+  });
+
+  it("keeps the timing trace in the stored turn and out of the farmer's response", async () => {
+    const { deps, recorded } = setup({ quote: price });
+    const result = await handleTapTurn(deps, ask);
+    expect(result.status === "ok" && "trace" in result.response).toBe(false);
+    expect(recorded[0]?.trace.map((s) => s.step)).toEqual(["price lookup", "total"]);
+    expect(JSON.stringify(recorded[0]?.response)).not.toContain("price lookup");
+  });
+
+  it("asks for prices from the last three days as fresh (today 15 Nov → from 12 Nov)", async () => {
+    const { deps, lookups } = setup({ quote: price });
+    await handleTapTurn(deps, ask);
+    expect(lookups).toEqual(["2026-11-12"]);
   });
 
   it("returns the stored response for a repeated clientTurnId and records nothing new", async () => {

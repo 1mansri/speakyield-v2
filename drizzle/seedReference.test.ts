@@ -13,7 +13,7 @@ const data = (): ReferenceData => ({
     { slug: "test-village-2", nameHi: "ख", block: "B", district: "D", lat: 25.9, lng: 85.9, coordinateSource: "test" },
   ],
   markets: [
-    { slug: "test-market-1", nameHi: "ग", nameEn: "G", agmarknetMarket: "G", district: "D", lat: 25.85, lng: 85.85, kind: "mandi", coordinateSource: "test" },
+    { slug: "test-market-1", nameHi: "ग", spokenNameHi: "ग", nameEn: "G", agmarknetMarket: "G", district: "D", lat: 25.85, lng: 85.85, kind: "mandi", coordinateSource: "test" },
   ],
   transportRate: TRANSPORT_RATE,
 });
@@ -54,7 +54,7 @@ describe("seedReference", () => {
   it("routes only the new pair when a market is added", async () => {
     routed = 0;
     const more = data();
-    more.markets.push({ slug: "test-market-2", nameHi: "घ", nameEn: "H", agmarknetMarket: "H", district: "D", lat: 25.7, lng: 85.7, kind: "mandi", coordinateSource: "test" });
+    more.markets.push({ slug: "test-market-2", nameHi: "घ", spokenNameHi: "घ", nameEn: "H", agmarknetMarket: "H", district: "D", lat: 25.7, lng: 85.7, kind: "mandi", coordinateSource: "test" });
     const result = await seedReference(db, more, roadKm, { label: "test router", pauseMs: 0 });
     expect(result.newDistances).toBe(2);
     expect(routed).toBe(2);
@@ -62,7 +62,7 @@ describe("seedReference", () => {
 
   it("routes a market again when its coordinates change, and only that market", async () => {
     const pinned = data();
-    pinned.markets.push({ slug: "test-market-2", nameHi: "घ", nameEn: "H", agmarknetMarket: "H", district: "D", lat: 25.71, lng: 85.7, kind: "mandi", coordinateSource: "test pin" });
+    pinned.markets.push({ slug: "test-market-2", nameHi: "घ", spokenNameHi: "घ", nameEn: "H", agmarknetMarket: "H", district: "D", lat: 25.71, lng: 85.7, kind: "mandi", coordinateSource: "test pin" });
     routed = 0;
     const result = await seedReference(db, pinned, async () => {
       routed += 1;
@@ -78,7 +78,7 @@ describe("seedReference", () => {
   it("writes nothing when routing fails part-way, so the next run routes the moved market again", async () => {
     const before = await db.select().from(marketDistances);
     const moved = data();
-    moved.markets.push({ slug: "test-market-2", nameHi: "घ", nameEn: "H", agmarknetMarket: "H", district: "D", lat: 25.72, lng: 85.7, kind: "mandi", coordinateSource: "second pin" });
+    moved.markets.push({ slug: "test-market-2", nameHi: "घ", spokenNameHi: "घ", nameEn: "H", agmarknetMarket: "H", district: "D", lat: 25.72, lng: 85.7, kind: "mandi", coordinateSource: "second pin" });
     let calls = 0;
     const failing = async () => {
       calls += 1;

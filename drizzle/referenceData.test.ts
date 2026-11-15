@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { CROPS } from "./reference-data";
+import { CROPS, MARKETS } from "./reference-data";
 
 // eval/price-coverage.json is written by `pnpm prices:coverage` from the live feed. Matching on the
 // commodity name is exact, so a seeded name the feed does not use silently drops every price row.
@@ -16,6 +16,15 @@ describe("seeded crop names match the price feed", () => {
     (slug, agmarknetName) => {
       expect(coverage.commodities).toContain(agmarknetName);
       expect(coverage.cropNames[slug] ?? []).toContain(agmarknetName);
+    },
+  );
+});
+
+describe("market names that are spoken", () => {
+  it.each(MARKETS.map((m) => [m.slug, m.spokenNameHi] as const))(
+    "%s: spoken name %j has only Devanagari words and spaces (no brackets a voice would read out)",
+    (_slug, spoken) => {
+      expect(spoken).toMatch(/^[ऀ-ॿ]+(?: [ऀ-ॿ]+)*$/);
     },
   );
 });

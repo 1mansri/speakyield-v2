@@ -1,3 +1,4 @@
+import type { IsoDate } from "@/core/domain/dates";
 import type { CropInfo, PriceQuote, PriceQuoteRepo } from "@/core/ports/priceQuoteRepo";
 import type { NewSession, SessionRecord, SessionRepo } from "@/core/ports/sessionRepo";
 import type { TurnRecord, TurnRepo } from "@/core/ports/turnRepo";
@@ -51,13 +52,16 @@ export class InMemoryPriceQuoteRepo implements PriceQuoteRepo {
     private readonly candidates: QuoteCandidate[],
   ) {}
 
-  async latestForVillage(cropSlug: string, villageId: number | null) {
+  async latestForVillage(cropSlug: string, villageId: number | null, freshSince: IsoDate) {
     const crop = this.crops.find((c) => c.slug === cropSlug);
     if (!crop) return null;
+    const fresh = (c: QuoteCandidate) => c.priceDate >= freshSince;
     const best = this.candidates
       .filter((c) => c.cropSlug === cropSlug && c.villageId === villageId)
       .sort(
         (a, b) =>
+          Number(fresh(b)) - Number(fresh(a)) ||
+          (fresh(a) && fresh(b) ? a.roadKm - b.roadKm : 0) ||
           b.priceDate.localeCompare(a.priceDate) ||
           a.roadKm - b.roadKm ||
           Number(b.source === "agmarknet") - Number(a.source === "agmarknet"),

@@ -5,7 +5,7 @@ import { dateLabelHi, renderPrice, rupeesText } from "./priceReply";
 const parwal: CropInfo = { id: 1, slug: "parwal", nameHi: "परवल", unitDisplay: "kg" };
 const makka: CropInfo = { id: 7, slug: "makka", nameHi: "मक्का", unitDisplay: "quintal" };
 const quote = (overrides: Partial<PriceQuote> = {}): PriceQuote => ({
-  market: { slug: "samastipur", nameHi: "समस्तीपुर" },
+  market: { slug: "samastipur", nameHi: "समस्तीपुर", spokenNameHi: "समस्तीपुर" },
   roadKm: 12,
   priceDate: "2026-11-15",
   minPaisePerQtl: 180_000,
@@ -52,8 +52,19 @@ describe("renderPrice", () => {
     expect(speech).not.toMatch(/\d/);
   });
 
-  it("keeps paise when a vegetable price is not a whole rupee", () => {
-    expect(render(parwal, quote({ modalPaisePerQtl: 225_000 })).speech).toContain("22.5 रुपये किलो");
+  it("rounds a per-kg price to whole rupees in speech and on the card, and keeps the exact paise in data", () => {
+    const { speech, card } = render(parwal, quote({ modalPaisePerQtl: 208_300 }));
+    expect(speech).toContain("21 रुपये किलो");
+    expect(speech).not.toContain(".83");
+    expect(card).toMatchObject({ priceText: "21", pricePaise: 2_083, modalPaisePerQtl: 208_300 });
+  });
+
+  it("speaks the market's spoken name, never the bracketed written one", () => {
+    const q = quote({ market: { slug: "bhagwanpur", nameHi: "भगवानपुर (मुज़फ़्फ़रपुर)", spokenNameHi: "मुज़फ़्फ़रपुर भगवानपुर" } });
+    const { speech, card } = render(parwal, q);
+    expect(speech).toContain("मुज़फ़्फ़रपुर भगवानपुर मंडी में");
+    expect(speech).not.toMatch(/[()]/);
+    expect(card).toMatchObject({ market: { nameHi: "भगवानपुर (मुज़फ़्फ़रपुर)" } });
   });
 });
 
@@ -61,7 +72,7 @@ describe("helpers", () => {
   it("labels days", () => {
     expect([0, 1, 2, -1].map(dateLabelHi)).toEqual(["आज", "कल", "2 दिन पहले", "आज"]);
   });
-  it("writes rupees without trailing zeros", () => {
-    expect([2_000, 2_250, 2_205, 1].map(rupeesText)).toEqual(["20", "22.5", "22.05", "0.01"]);
+  it("writes whole rupees, keeping paise only below one rupee", () => {
+    expect([2_000, 2_250, 2_249, 2_083, 50, 1].map(rupeesText)).toEqual(["20", "23", "22", "21", "0.5", "0.01"]);
   });
 });

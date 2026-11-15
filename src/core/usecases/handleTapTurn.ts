@@ -1,4 +1,4 @@
-import { istDate } from "../domain/dates";
+import { addDays, istDate } from "../domain/dates";
 import type { Clock } from "../ports/clock";
 import type { IdGenerator } from "../ports/idGenerator";
 import type { PriceQuoteRepo } from "../ports/priceQuoteRepo";
@@ -37,13 +37,14 @@ const elapsed = (clock: Clock, startedAt: number) => clock.now().getTime() - sta
 const tapHandlers: { [A in TapRequest["action"]]: TapHandler<Extract<TapRequest, { action: A }>> } = {
   ask_price: async (req, session, deps) => {
     const started = deps.clock.now().getTime();
-    const found = await deps.quotes.latestForVillage(req.payload.crop, session.villageId);
+    const today = istDate(deps.clock.now());
+    const found = await deps.quotes.latestForVillage(req.payload.crop, session.villageId, addDays(today, -deps.staleAfterDays));
     const dbMs = elapsed(deps.clock, started);
     if (!found) return { status: "unknown_crop" };
     const { speech, card } = renderPrice({
       crop: found.crop,
       quote: found.quote,
-      today: istDate(deps.clock.now()),
+      today,
       staleAfterDays: deps.staleAfterDays,
     });
     return {
@@ -83,8 +84,8 @@ export async function handleTapTurn(deps: TapTurnDeps, input: TapTurnInput): Pro
     card: out.card,
     speech: { text: out.speech, audioUrl: null },
     nextActions: [],
-    trace: [...out.trace, { step: "total", ms: elapsed(deps.clock, started) }],
   };
+  const totalMs = elapsed(deps.clock, started);
 
   const inserted = await deps.turns.record({
     id: response.turnId,
@@ -94,10 +95,11 @@ export async function handleTapTurn(deps: TapTurnDeps, input: TapTurnInput): Pro
     transcript: null,
     intent: out.intent,
     understoodBy: "none",
-    timings: { db: out.trace[0]?.ms ?? 0, total: elapsed(deps.clock, started) },
+    timings: { db: out.trace[0]?.ms ?? 0, total: totalMs },
     sttVendor: null,
     outcome: out.outcome,
     response,
+    trace: [...out.trace, { step: "total", ms: totalMs }],
   });
   if (inserted) return { status: "ok", response, replayed: false };
 

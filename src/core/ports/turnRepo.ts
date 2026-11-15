@@ -1,4 +1,4 @@
-import type { TurnResponse } from "../replies/turnResponse";
+import type { TraceStep, TurnResponse } from "../replies/turnResponse";
 
 export interface TurnRecord {
   id: string;
@@ -12,6 +12,8 @@ export interface TurnRecord {
   sttVendor: string | null;
   outcome: string;
   response: TurnResponse;
+  /** Step timings for the /admin trace; not part of `response`. */
+  trace: TraceStep[];
 }
 
 export interface TurnRepo {

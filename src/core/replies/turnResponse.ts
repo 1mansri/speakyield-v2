@@ -10,12 +10,12 @@ export interface PriceCard {
   unit: "kg" | "quintal";
   /** Modal price in paise per `unit`. */
   pricePaise: number;
-  /** The same price as shown and spoken: rupees, at most two decimals ("20", "20.83"). */
+  /** The same price as shown and spoken: whole rupees ("21" for 2083 paise); `pricePaise` stays exact. */
   priceText: string;
   /** "किलो" or "क्विंटल". */
   unitHi: string;
   modalPaisePerQtl: number;
-  market: { slug: string; nameHi: string };
+  market: { slug: string; nameHi: string; spokenNameHi: string };
   priceDate: IsoDate;
   /** "आज", "कल" or "3 दिन पहले". */
   dateLabelHi: string;
@@ -35,6 +35,7 @@ export interface NoPriceCard {
 
 export type Card = PriceCard | NoPriceCard;
 
+/** One timed step of a turn, for the /admin trace. Stored with the turn, never sent to the farmer. */
 export interface TraceStep {
   step: string;
   ms: number;
@@ -49,5 +50,4 @@ export interface TurnResponse {
   /** Speech must make sense with no screen (rule 14). Audio arrives in Phase 1. */
   speech: { text: string; audioUrl: string | null };
   nextActions: { label: string; action: string }[];
-  trace: TraceStep[];
 }

@@ -16,7 +16,7 @@ beforeAll(async () => {
     .returning({ id: crops.id });
   const [market] = await db
     .insert(markets)
-    .values({ slug: "test-market", nameHi: "जाँच", nameEn: "Test", district: "Test", lat: 0, lng: 0, kind: "mandi" })
+    .values({ slug: "test-market", nameHi: "जाँच", spokenNameHi: "जाँच", nameEn: "Test", district: "Test", lat: 0, lng: 0, kind: "mandi" })
     .returning({ id: markets.id });
   cropId = crop!.id;
   marketId = market!.id;
@@ -73,7 +73,7 @@ describe("migrations and constraints", () => {
 
   it("keep a market's fee between 0 and 100 percent", async () => {
     await expect(
-      db.insert(markets).values({ slug: "bad", nameHi: "x", nameEn: "x", district: "x", lat: 0, lng: 0, kind: "mandi", feeBps: 10_001 }),
+      db.insert(markets).values({ slug: "bad", nameHi: "x", spokenNameHi: "x", nameEn: "x", district: "x", lat: 0, lng: 0, kind: "mandi", feeBps: 10_001 }),
     ).rejects.toThrow();
   });
 });

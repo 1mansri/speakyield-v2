@@ -7,7 +7,7 @@
 | `crops` | `id`, `slug`, `name_hi`, `name_en`, `agmarknet_name`, `unit_display` (`kg`\|`quintal`), `photo` | 7 rows |
 | `crop_aliases` | `crop_id`, `alias`, `script` | परवल, पटल, parwal…; grows from evaluation errors |
 | `villages` | `id`, `slug`, `name_hi`, `block`, `district`, `lat`, `lng` | Malti first |
-| `markets` | `id`, `slug`, `name_hi`, `name_en`, `agmarknet_market`, `district`, `lat`, `lng`, `kind` (`mandi`\|`haat`\|`fpo`\|`village_trader`), `fee_bps` | fee in basis points |
+| `markets` | `id`, `slug`, `name_hi`, `spoken_name_hi` (as a voice says it: no brackets), `name_en`, `agmarknet_market`, `district`, `lat`, `lng`, `kind` (`mandi`\|`haat`\|`fpo`\|`village_trader`), `fee_bps` | fee in basis points |
 | `market_distances` | `village_id`, `market_id`, `road_km`, `computed_with`, `computed_at` | filled once by the seed script from OSRM |
 | `prices` | `crop_id`, `market_id`, `price_date`, `min_paise_per_qtl`, `max_…`, `modal_…`, `source` (`agmarknet`\|`field_report`), `source_ref`, `fetched_at` | unique (crop, market, date, source). The feed gives rupees per quintal (the Agmarknet convention; no data.gov.in page states the unit) and we store paise per quintal |
 | `transport_rates` | `id`, `label`, `base_paise`, `paise_per_qtl_km`, `free_km`, `basis` | one active row; `basis` records where the numbers came from |
@@ -16,7 +16,7 @@
 | `sessions` | `id` (random, 128-bit), `channel` (`web`\|`whatsapp`\|`call`), `is_first_visit` (bool, from the phone), `village_id`, `state` (jsonb dialogue state), `created_at`, `last_seen_at` | no personal data |
 | `listings` | `id`, `farmer_id`, `session_id`, `crop_id`, `quantity_kg`, `village_id`, `asking_paise_per_qtl?`, `status` (`open`\|`interest`\|`closed`), `created_at` | |
 | `listing_interests` | `listing_id`, `buyer_id`, `created_at` | unique (listing, buyer) |
-| `turns` | `id`, `session_id`, `client_turn_id` (unique per session; makes retries safe), `input` (`voice`\|`tap`\|`keypad`), `transcript`, `intent` (jsonb), `understood_by` (`rule`\|`llm`\|`none`), `timings` (jsonb: stt, parse, llm, db, tts, total ms), `stt_vendor`, `outcome`, `response` (jsonb: the exact response sent, replayed for a repeated `client_turn_id`), `created_at` | powers the `/admin` trace and the measurements; no audio |
+| `turns` | `id`, `session_id`, `client_turn_id` (unique per session; makes retries safe), `input` (`voice`\|`tap`\|`keypad`), `transcript`, `intent` (jsonb), `understood_by` (`rule`\|`llm`\|`none`), `timings` (jsonb: stt, parse, llm, db, tts, total ms), `stt_vendor`, `outcome`, `response` (jsonb: the exact response sent, replayed for a repeated `client_turn_id`), `trace` (jsonb: step timings for `/admin`; never in the response), `created_at` | powers the `/admin` trace and the measurements; no audio |
 | `tts_cache` | `hash` (pk), `mime`, `blob_url`, `text`, `voice`, `created_at` | index only; the audio bytes are in blob storage (D20) |
 | `rate_limits` | `key`, `window_start`, `count` | fixed-window counters |
 
@@ -73,7 +73,6 @@ type TurnResponse = {
   card: PriceCard | CompareCard | ConfirmCard | PostedCard | ChooseCropCard;
   speech: { text: string; audioUrl: string | null };
   nextActions: { label: string; action: string }[];   // 2–3 tappable follow-ups
-  trace: { step: string; ms: number; detail?: string }[];
 };
 ```
 

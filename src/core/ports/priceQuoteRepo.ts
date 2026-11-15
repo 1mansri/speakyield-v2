@@ -9,7 +9,8 @@ export interface CropInfo {
 }
 
 export interface PriceQuote {
-  market: { slug: string; nameHi: string };
+  /** `nameHi` is written on the card; `spokenNameHi` is what the voice says (no brackets). */
+  market: { slug: string; nameHi: string; spokenNameHi: string };
   roadKm: number;
   priceDate: IsoDate;
   minPaisePerQtl: number;
@@ -20,9 +21,16 @@ export interface PriceQuote {
 
 export interface PriceQuoteRepo {
   /**
-   * One statement. The crop, and the freshest real price among the markets linked to the
-   * village (nearest market on ties; the feed before a field report on the same day).
+   * One statement. The crop, and the price to tell a farmer in this village:
+   * the nearest market that has a price dated `freshSince` or later (its newest one);
+   * if no market has, the newest price from any market linked to the village.
+   * Ties: nearer market first, then the feed before a field report on the same day.
    * `quote` is null when no real price exists; the result is null when the crop is unknown.
+   * Phase 2 ranks markets by money in hand; this is the single-answer lookup for "what's the price".
    */
-  latestForVillage(cropSlug: string, villageId: number | null): Promise<{ crop: CropInfo; quote: PriceQuote | null } | null>;
+  latestForVillage(
+    cropSlug: string,
+    villageId: number | null,
+    freshSince: IsoDate,
+  ): Promise<{ crop: CropInfo; quote: PriceQuote | null } | null>;
 }

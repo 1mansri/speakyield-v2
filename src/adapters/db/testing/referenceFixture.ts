@@ -16,9 +16,9 @@ export async function insertTestReference(db: Db) {
   const [near, far, offFeed] = await db
     .insert(markets)
     .values([
-      { slug: "market-near", nameHi: "पास", nameEn: "Near", agmarknetMarket: "Feed Near", district: "D1", lat: 0, lng: 0, kind: "mandi" },
-      { slug: "market-far", nameHi: "दूर", nameEn: "Far", agmarknetMarket: "Feed Far", district: "D2", lat: 0, lng: 0, kind: "mandi" },
-      { slug: "market-haat", nameHi: "हाट", nameEn: "Haat", district: "D1", lat: 0, lng: 0, kind: "haat" },
+      { slug: "market-near", nameHi: "पास", spokenNameHi: "पास वाली", nameEn: "Near", agmarknetMarket: "Feed Near", district: "D1", lat: 0, lng: 0, kind: "mandi" },
+      { slug: "market-far", nameHi: "दूर (ज़िला)", spokenNameHi: "दूर वाली", nameEn: "Far", agmarknetMarket: "Feed Far", district: "D2", lat: 0, lng: 0, kind: "mandi" },
+      { slug: "market-haat", nameHi: "हाट", spokenNameHi: "हाट", nameEn: "Haat", district: "D1", lat: 0, lng: 0, kind: "haat" },
     ])
     .returning({ id: markets.id });
   const [village, otherVillage] = await db

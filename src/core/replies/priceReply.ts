@@ -25,9 +25,13 @@ export function dateLabelHi(ageDays: number): string {
   return `${ageDays} दिन पहले`;
 }
 
-/** Rupees with at most two decimals, no trailing zeros: 2250 paise → "22.5". */
+/**
+ * Whole rupees, as a farmer says a price: 2083 paise → "21". Below one rupee the paise are kept
+ * ("0.5"), so a real price never reads as zero. The exact paise stay in the card's data.
+ */
 export function rupeesText(paise: number): string {
-  return String(Number((paise / 100).toFixed(2)));
+  if (paise < 100) return String(Number((paise / 100).toFixed(2)));
+  return String(Math.round(paise / 100));
 }
 
 export function renderPrice(input: {
@@ -55,7 +59,7 @@ export function renderPrice(input: {
   const unitHi = UNIT_HI[crop.unitDisplay];
 
   const sentences = [
-    `${quote.market.nameHi} मंडी में ${dateWord} ${crop.nameHi} का भाव ${priceText} रुपये ${unitHi} रहा.`,
+    `${quote.market.spokenNameHi} मंडी में ${dateWord} ${crop.nameHi} का भाव ${priceText} रुपये ${unitHi} रहा.`,
     `यह भाव ${SOURCE_SPEECH_HI[quote.source]} का है.`,
   ];
   if (stale) sentences.push(`यह भाव ${ageDays} दिन पुराना है.`);

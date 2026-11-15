@@ -104,6 +104,7 @@ export async function seedReference(
         target: markets.slug,
         set: {
           nameHi: sql.raw("excluded.name_hi"),
+          spokenNameHi: sql.raw("excluded.spoken_name_hi"),
           nameEn: sql.raw("excluded.name_en"),
           agmarknetMarket: sql.raw("excluded.agmarknet_market"),
           district: sql.raw("excluded.district"),

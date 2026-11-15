@@ -17,7 +17,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { TurnResponse } from "@/core/replies/turnResponse";
+import type { TraceStep, TurnResponse } from "@/core/replies/turnResponse";
 
 /**
  * Database schema (docs/04). Money is integer paise, weight integer kg, times UTC.
@@ -76,6 +76,11 @@ export const markets = pgTable(
     id: smallint().primaryKey().generatedAlwaysAsIdentity(),
     slug: text().notNull().unique(),
     nameHi: text().notNull(),
+    /**
+     * The name as spoken: no brackets or other marks a voice would read out or stumble on
+     * ("मुज़फ़्फ़रपुर भगवानपुर", not "भगवानपुर (मुज़फ़्फ़रपुर)"). Reply templates add "मंडी" after it.
+     */
+    spokenNameHi: text().notNull(),
     nameEn: text().notNull(),
     /** Market name exactly as the data.gov.in feed spells it; null for markets not in the feed. */
     agmarknetMarket: text(),
@@ -262,6 +267,8 @@ export const turns = pgTable(
     outcome: text().notNull(),
     /** The exact response sent, so a retried clientTurnId gets the same answer. */
     response: jsonb().$type<TurnResponse>().notNull(),
+    /** Step-by-step timings for the /admin trace. Kept here only, never sent to the farmer. */
+    trace: jsonb().$type<TraceStep[]>().notNull().default([]),
     createdAt: createdAt(),
   },
   (t) => [

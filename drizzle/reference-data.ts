@@ -152,7 +152,8 @@ export const VILLAGES: (typeof villages.$inferInsert & { coordinateSource: strin
 /**
  * Markets chosen from eval/price-coverage.md (60-day table): Bazar Samiti plus the nearest feed
  * markets that report our crops. `agmarknetMarket` and `district` are the feed's exact spelling.
- * `nameHi` is the place only: the reply templates add "मंडी" after it.
+ * `nameHi` is the place only: the reply templates add "मंडी" after it. `spokenNameHi` is the same
+ * place as a voice says it, with no brackets (to be read aloud by a Samastipur speaker before launch).
  * No public source maps the yards themselves, so each point is the town centre from OpenStreetMap
  * and the road distance is approximate until the team pins the yard.
  * Left out: Saidpurhat APMC (the only Bihar market reporting maize), because no public source
@@ -165,6 +166,7 @@ export const MARKETS: (typeof markets.$inferInsert & { coordinateSource: string 
   {
     slug: "samastipur-bazar-samiti",
     nameHi: "समस्तीपुर",
+    spokenNameHi: "समस्तीपुर",
     nameEn: "Bazar Samiti, Samastipur",
     agmarknetMarket: "Samastipur APMC",
     district: "Samastipur",
@@ -177,6 +179,7 @@ export const MARKETS: (typeof markets.$inferInsert & { coordinateSource: string 
   {
     slug: "tajpur",
     nameHi: "ताजपुर",
+    spokenNameHi: "ताजपुर",
     nameEn: "Tajpur",
     agmarknetMarket: "Tajpur APMC",
     district: "Samastipur",
@@ -189,6 +192,7 @@ export const MARKETS: (typeof markets.$inferInsert & { coordinateSource: string 
   {
     slug: "teghra",
     nameHi: "तेघड़ा",
+    spokenNameHi: "तेघड़ा",
     nameEn: "Teghra",
     agmarknetMarket: "Teghra APMC",
     district: "Begusarai",
@@ -201,6 +205,7 @@ export const MARKETS: (typeof markets.$inferInsert & { coordinateSource: string 
   {
     slug: "muzaffarpur-bhagwanpur",
     nameHi: "भगवानपुर (मुज़फ़्फ़रपुर)",
+    spokenNameHi: "मुज़फ़्फ़रपुर भगवानपुर",
     nameEn: "Bhagwanpur Mandi, Muzaffarpur",
     agmarknetMarket: "Bhagwanpur Mandi APMC",
     district: "Muzaffarpur",
@@ -213,6 +218,7 @@ export const MARKETS: (typeof markets.$inferInsert & { coordinateSource: string 
   {
     slug: "khagaria",
     nameHi: "खगड़िया",
+    spokenNameHi: "खगड़िया",
     nameEn: "Khagaria",
     agmarknetMarket: "Khagaria APMC",
     district: "Khagaria",

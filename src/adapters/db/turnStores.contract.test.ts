@@ -26,7 +26,10 @@ type Harness = {
   close?: () => Promise<void>;
 };
 
-const MARKETS = { near: { slug: "market-near", nameHi: "पास", km: 12 }, far: { slug: "market-far", nameHi: "दूर", km: 40 } };
+const MARKETS = {
+  near: { slug: "market-near", nameHi: "पास", spokenNameHi: "पास वाली", km: 12 },
+  far: { slug: "market-far", nameHi: "दूर (ज़िला)", spokenNameHi: "दूर वाली", km: 40 },
+};
 
 const harnesses: Record<string, () => Promise<Harness>> = {
   drizzle: async () => {
@@ -79,7 +82,7 @@ const harnesses: Record<string, () => Promise<Harness>> = {
         candidates.push({
           cropSlug: p.crop,
           villageId: 1,
-          market: { slug: m.slug, nameHi: m.nameHi },
+          market: { slug: m.slug, nameHi: m.nameHi, spokenNameHi: m.spokenNameHi },
           roadKm: m.km,
           priceDate: p.date,
           minPaisePerQtl: p.modal,
@@ -144,8 +147,8 @@ for (const [name, make] of Object.entries(harnesses)) {
           card: { kind: "no_price", crop: { slug: "crop-a", nameHi: "फ़सल अ" } },
           speech: { text: "x", audioUrl: null },
           nextActions: [],
-          trace: [],
         },
+        trace: [{ step: "total", ms: 5 }],
       });
 
       it("record once per session and clientTurnId, and find the stored response", async () => {
@@ -169,16 +172,19 @@ for (const [name, make] of Object.entries(harnesses)) {
     });
 
     describe("price quotes", () => {
+      // Today is 15 Nov; with 3 days before a price is old, prices from 12 Nov on are fresh.
+      const FRESH = "2026-11-12";
+
       it("return the crop with no quote when no real price exists, and null for an unknown crop", async () => {
-        expect(await h.quotes.latestForVillage("crop-a", h.village)).toMatchObject({ crop: { slug: "crop-a", unitDisplay: "kg" }, quote: null });
-        expect(await h.quotes.latestForVillage("mango", h.village)).toBeNull();
+        expect(await h.quotes.latestForVillage("crop-a", h.village, FRESH)).toMatchObject({ crop: { slug: "crop-a", unitDisplay: "kg" }, quote: null });
+        expect(await h.quotes.latestForVillage("mango", h.village, FRESH)).toBeNull();
       });
 
-      it("return the only price there is", async () => {
+      it("return the only price there is, with the market's written and spoken names", async () => {
         await h.addPrice({ crop: "crop-a", market: "near", date: "2026-11-13", source: "agmarknet", modal: 200_000 });
-        const r = await h.quotes.latestForVillage("crop-a", h.village);
+        const r = await h.quotes.latestForVillage("crop-a", h.village, FRESH);
         expect(r?.quote).toEqual({
-          market: { slug: "market-near", nameHi: "पास" },
+          market: { slug: "market-near", nameHi: "पास", spokenNameHi: "पास वाली" },
           roadKm: 12,
           priceDate: "2026-11-13",
           minPaisePerQtl: 200_000,
@@ -188,24 +194,32 @@ for (const [name, make] of Object.entries(harnesses)) {
         });
       });
 
-      it("prefer the fresher price even from a farther market", async () => {
+      it("prefer the nearest market with a fresh price over a newer price from a farther market", async () => {
         await h.addPrice({ crop: "crop-a", market: "far", date: "2026-11-14", source: "agmarknet", modal: 210_000 });
-        expect((await h.quotes.latestForVillage("crop-a", h.village))?.quote).toMatchObject({ market: { slug: "market-far" }, priceDate: "2026-11-14" });
+        expect((await h.quotes.latestForVillage("crop-a", h.village, FRESH))?.quote).toMatchObject({ market: { slug: "market-near" }, priceDate: "2026-11-13" });
       });
 
-      it("prefer the nearer market on the same day", async () => {
+      it("prefer a fresh price from a farther market over an old one from the nearest", async () => {
+        expect((await h.quotes.latestForVillage("crop-a", h.village, "2026-11-14"))?.quote).toMatchObject({ market: { slug: "market-far" }, priceDate: "2026-11-14" });
+      });
+
+      it("fall back to the newest price from any market when none is fresh", async () => {
+        expect((await h.quotes.latestForVillage("crop-a", h.village, "2026-11-20"))?.quote).toMatchObject({ market: { slug: "market-far" }, priceDate: "2026-11-14" });
+      });
+
+      it("among old prices of the same day, prefer the nearer market", async () => {
         await h.addPrice({ crop: "crop-a", market: "near", date: "2026-11-14", source: "field_report", modal: 205_000 });
-        expect((await h.quotes.latestForVillage("crop-a", h.village))?.quote).toMatchObject({ market: { slug: "market-near" }, source: "field_report" });
+        expect((await h.quotes.latestForVillage("crop-a", h.village, "2026-11-20"))?.quote).toMatchObject({ market: { slug: "market-near" }, source: "field_report" });
       });
 
-      it("prefer the feed over a field report for the same market and day", async () => {
+      it("use the market's newest fresh price, and the feed over a field report on the same day", async () => {
         await h.addPrice({ crop: "crop-a", market: "near", date: "2026-11-14", source: "agmarknet", modal: 207_000 });
-        expect((await h.quotes.latestForVillage("crop-a", h.village))?.quote).toMatchObject({ source: "agmarknet", modalPaisePerQtl: 207_000 });
+        expect((await h.quotes.latestForVillage("crop-a", h.village, FRESH))?.quote).toMatchObject({ market: { slug: "market-near" }, priceDate: "2026-11-14", source: "agmarknet", modalPaisePerQtl: 207_000 });
       });
 
       it("ignore markets not linked to the village", async () => {
-        expect((await h.quotes.latestForVillage("crop-a", h.otherVillage))?.quote).toBeNull();
-        expect((await h.quotes.latestForVillage("crop-a", null))?.quote).toBeNull();
+        expect((await h.quotes.latestForVillage("crop-a", h.otherVillage, FRESH))?.quote).toBeNull();
+        expect((await h.quotes.latestForVillage("crop-a", null, FRESH))?.quote).toBeNull();
       });
     });
   });
