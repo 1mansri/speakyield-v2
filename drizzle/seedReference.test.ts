@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { cropAliases, crops, marketDistances, transportRates } from "../src/adapters/db/schema";
+import { cropAliases, crops, marketDistances, markets, transportRates } from "../src/adapters/db/schema";
 import { createTestDb } from "../src/adapters/db/testing/pgliteDb";
 import type { Db } from "../src/adapters/db/types";
 import { CROPS, TRANSPORT_RATE } from "./reference-data";
@@ -73,5 +73,26 @@ describe("seedReference", () => {
     const rows = await db.select().from(marketDistances);
     expect(rows).toHaveLength(4);
     expect(rows.filter((r) => r.roadKm === 9.9)).toHaveLength(2);
+  });
+
+  it("writes nothing when routing fails part-way, so the next run routes the moved market again", async () => {
+    const before = await db.select().from(marketDistances);
+    const moved = data();
+    moved.markets.push({ slug: "test-market-2", nameHi: "घ", nameEn: "H", agmarknetMarket: "H", district: "D", lat: 25.72, lng: 85.7, kind: "mandi", coordinateSource: "second pin" });
+    let calls = 0;
+    const failing = async () => {
+      calls += 1;
+      if (calls === 2) throw new Error("routing server timed out");
+      return 7.7;
+    };
+    await expect(seedReference(db, moved, failing, { label: "test router", pauseMs: 0 })).rejects.toThrow("routing server timed out");
+    expect(await db.select().from(marketDistances)).toEqual(before);
+    expect((await db.select().from(markets)).find((m) => m.slug === "test-market-2")?.lat).toBe(25.71);
+
+    routed = 0;
+    const retry = await seedReference(db, moved, roadKm, { label: "test router", pauseMs: 0 });
+    expect(retry.newDistances).toBe(2);
+    expect(routed).toBe(2);
+    expect((await db.select().from(markets)).find((m) => m.slug === "test-market-2")?.lat).toBe(25.72);
   });
 });
