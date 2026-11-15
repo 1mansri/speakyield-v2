@@ -73,6 +73,16 @@ export function playAudio(url: string): Promise<Outcome> {
   });
 }
 
+/** Where the playing clip is, in ms (the story follows its scenes with this). */
+export function audioPositionMs(): number {
+  return element && settle ? element.currentTime * 1000 : 0;
+}
+
+/** Jumps within the playing clip ("आगे ▶" in the story). */
+export function seekAudio(ms: number): void {
+  if (element && settle) element.currentTime = ms / 1000;
+}
+
 /** Warms the browser cache for a clip that will be needed soon (story, fixed phrases). */
 export function prefetchAudio(url: string): void {
   try {

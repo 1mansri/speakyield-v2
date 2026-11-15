@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
-import type { CropTile } from "@/core/ports/cropCatalog";
 import { container } from "@/composition/container";
-import { CropPriceButtons } from "@/ui/phase0/CropPriceButtons";
+import type { CropTile } from "@/core/ports/cropCatalog";
+import { FarmerApp } from "@/ui/farmer/FarmerApp";
 
-// Phase 0 walking skeleton: crop buttons that show the returned card. The farmer UI from
-// docs/03 replaces this page in Phase 1.
+// Crops come from the database on every request; the page is not indexed (docs/12 §1–3).
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "SpeakYield — आज का भाव",
+  title: "बोलकर बेचें — आज का मंडी भाव",
   robots: { index: false, follow: false },
 };
 
-export default async function FarmerApp() {
+export default async function FarmerPage() {
   let crops: CropTile[] = [];
   try {
     crops = await container.crops();
@@ -20,14 +19,18 @@ export default async function FarmerApp() {
     container.logger.error("crop list unavailable", { error: error instanceof Error ? error.name : "unknown" });
   }
 
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 p-4">
-      <h1 className="text-2xl font-bold">आज का भाव</h1>
-      {crops.length === 0 ? (
-        <p role="status">अभी फ़सलें नहीं मिल पा रहीं. थोड़ी देर में फिर खोलिए.</p>
-      ) : (
-        <CropPriceButtons crops={crops} />
-      )}
-    </main>
-  );
+  if (crops.length === 0) {
+    return (
+      <div className="farmer" lang="hi">
+        <main className="fa-frame">
+          <p className="fa-band" role="status">
+            अभी फ़सलें नहीं मिल पा रहीं. थोड़ी देर में फिर खोलिए.
+          </p>
+        </main>
+      </div>
+    );
+  }
+
+  // No speech-to-text key → the phone gets tap-only mode, not an error (CLAUDE.md rule 5).
+  return <FarmerApp crops={crops} voiceAvailable={container.voiceAvailable()} />;
 }

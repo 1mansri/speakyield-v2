@@ -12,7 +12,7 @@ export default defineConfig({
           name: "unit",
           // Vitest needs distinct group orders for projects with different worker counts.
           sequence: { groupOrder: 0 },
-          include: ["src/core/**/*.test.ts", "src/composition/**/*.test.ts", "scripts/**/*.test.ts"],
+          include: ["src/core/**/*.test.ts", "src/composition/**/*.test.ts", "src/ui/**/*.test.ts", "scripts/**/*.test.ts"],
         },
       },
       {
