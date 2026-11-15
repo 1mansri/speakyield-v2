@@ -31,7 +31,7 @@
 
 | Variable | Needed for | Required |
 |---|---|---|
-| `DATABASE_URL` | Neon Postgres (app and migrations) | yes |
+| `DATABASE_URL` | Neon Postgres (app and migrations). Production's address lives only in Vercel (and Dokploy); `.env.local` points at the Neon `development` branch, so local runs and tests never write to the live database (D39) | yes |
 | `SARVAM_API_KEY` | speech-to-text and text-to-speech | yes |
 | `ANTHROPIC_API_KEY` | intent fallback when rules miss | yes |
 | `DATA_GOV_API_KEY` | daily mandi price feed | yes |
