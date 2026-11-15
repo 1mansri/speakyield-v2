@@ -1,0 +1,62 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { cropAliases, crops, marketDistances, transportRates } from "../src/adapters/db/schema";
+import { createTestDb } from "../src/adapters/db/testing/pgliteDb";
+import type { Db } from "../src/adapters/db/types";
+import { CROPS, TRANSPORT_RATE } from "./reference-data";
+import { seedReference, type ReferenceData } from "./seedReference";
+
+// Test-only villages and markets: placeholders that never reach the real database.
+const data = (): ReferenceData => ({
+  crops: CROPS,
+  villages: [
+    { slug: "test-village-1", nameHi: "क", block: "B", district: "D", lat: 25.8, lng: 85.8, coordinateSource: "test" },
+    { slug: "test-village-2", nameHi: "ख", block: "B", district: "D", lat: 25.9, lng: 85.9, coordinateSource: "test" },
+  ],
+  markets: [
+    { slug: "test-market-1", nameHi: "ग", nameEn: "G", agmarknetMarket: "G", district: "D", lat: 25.85, lng: 85.85, kind: "mandi", coordinateSource: "test" },
+  ],
+  transportRate: TRANSPORT_RATE,
+});
+
+let db: Db;
+let close: () => Promise<void>;
+let routed: number;
+const roadKm = async () => {
+  routed += 1;
+  return 12.3;
+};
+
+beforeAll(async () => {
+  ({ db, close } = await createTestDb());
+});
+afterAll(async () => close());
+
+describe("seedReference", () => {
+  it("loads the seven crops with aliases, the villages, markets, one transport rate and every distance", async () => {
+    routed = 0;
+    const result = await seedReference(db, data(), roadKm, { label: "test router", pauseMs: 0 });
+    expect(result).toEqual({ crops: 7, villages: 2, markets: 1, newDistances: 2 });
+    expect((await db.select().from(crops)).map((c) => c.slug)).toEqual(["parwal", "bhindi", "phool-gobhi", "kheera", "mirch", "aloo", "makka"]);
+    expect((await db.select().from(cropAliases)).length).toBeGreaterThan(20);
+    expect(await db.select().from(transportRates)).toHaveLength(1);
+    expect((await db.select().from(marketDistances)).map((d) => d.roadKm)).toEqual([12.3, 12.3]);
+  });
+
+  it("is safe to run again: no duplicates, and no routing call for pairs already stored", async () => {
+    routed = 0;
+    const result = await seedReference(db, data(), roadKm, { label: "test router", pauseMs: 0 });
+    expect(result.newDistances).toBe(0);
+    expect(routed).toBe(0);
+    expect(await db.select().from(crops)).toHaveLength(7);
+    expect(await db.select().from(transportRates)).toHaveLength(1);
+  });
+
+  it("routes only the new pair when a market is added", async () => {
+    routed = 0;
+    const more = data();
+    more.markets.push({ slug: "test-market-2", nameHi: "घ", nameEn: "H", agmarknetMarket: "H", district: "D", lat: 25.7, lng: 85.7, kind: "mandi", coordinateSource: "test" });
+    const result = await seedReference(db, more, roadKm, { label: "test router", pauseMs: 0 });
+    expect(result.newDistances).toBe(2);
+    expect(routed).toBe(2);
+  });
+});
