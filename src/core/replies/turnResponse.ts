@@ -33,7 +33,23 @@ export interface NoPriceCard {
   crop: { slug: string; nameHi: string };
 }
 
-export type Card = PriceCard | NoPriceCard;
+/** Why the farmer is being asked to choose a crop. */
+export type ChooseCropReason = "need_crop" | "not_understood" | "not_understood_again" | "not_yet" | "help";
+
+/**
+ * Crop choices, as data (rule 14): the web shows photo tiles, a phone call would read them out with
+ * a key for each. `titleHi` is the line above the tiles.
+ */
+export interface ChooseCropCard {
+  kind: "choose_crop";
+  reason: ChooseCropReason;
+  titleHi: string;
+  crops: { slug: string; nameHi: string }[];
+}
+
+export type Card = PriceCard | NoPriceCard | ChooseCropCard;
+
+export type Screen = "price" | "choose_crop";
 
 /** One timed step of a turn, for the /admin trace. Stored with the turn, never sent to the farmer. */
 export interface TraceStep {
@@ -45,9 +61,9 @@ export interface TraceStep {
 export interface TurnResponse {
   turnId: string;
   transcript?: string;
-  screen: "price";
+  screen: Screen;
   card: Card;
-  /** Speech must make sense with no screen (rule 14). Audio arrives in Phase 1. */
+  /** Speech must make sense with no screen (rule 14). `audioUrl` is null when synthesis failed. */
   speech: { text: string; audioUrl: string | null };
   nextActions: { label: string; action: string }[];
 }

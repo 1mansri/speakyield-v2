@@ -56,7 +56,7 @@ describe("handleTapTurn: ask_price", () => {
     expect(result.status).toBe("ok");
     if (result.status !== "ok") return;
     expect(result.response.card).toMatchObject({ kind: "price", market: { slug: "samastipur" }, priceDate: "2026-11-14", source: "agmarknet" });
-    expect(result.response.speech.text).toContain("समस्तीपुर मंडी में कल परवल का भाव 20 रुपये किलो");
+    expect(result.response.speech.text).toContain("समस्तीपुर मंडी में कल परवल का भाव बीस रुपये किलो");
     expect(recorded).toHaveLength(1);
     expect(recorded[0]).toMatchObject({ input: "tap", outcome: "price", understoodBy: "none" });
   });

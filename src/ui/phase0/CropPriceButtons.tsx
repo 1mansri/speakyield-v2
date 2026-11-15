@@ -113,6 +113,7 @@ function PriceCardView({ card }: { card: Card }) {
   if (card.kind === "no_price") {
     return <p className="text-xl">{card.crop.nameHi} का भाव अभी उपलब्ध नहीं.</p>;
   }
+  if (card.kind !== "price") return null;
   return (
     <div data-testid="price-card">
       <p className="text-lg">{card.crop.nameHi}</p>

@@ -1,10 +1,12 @@
 import { daysBetween, type IsoDate } from "../domain/dates";
 import type { CropInfo, PriceQuote } from "../ports/priceQuoteRepo";
+import { daysAgoSpoken, hindiNumberWords } from "./hindiNumber";
 import type { Card } from "./turnResponse";
 
 /**
  * Price reply (docs/05 §5). Text comes only from this template and database values (rule 3).
- * Phase 0 speaks numbers as digits; the Hindi number-word formatter arrives with speech in Phase 1.
+ * Speech says numbers in words ("इक्कीस रुपये"); the card shows digits ("₹21"). Both use whole
+ * rupees; the exact paise stay in the card's data (D37).
  */
 
 const SOURCE_LABEL_HI = {
@@ -19,6 +21,7 @@ const SOURCE_SPEECH_HI = {
 
 const UNIT_HI = { kg: "किलो", quintal: "क्विंटल" } as const;
 
+/** On the card: "आज", "कल", "3 दिन पहले". */
 export function dateLabelHi(ageDays: number): string {
   if (ageDays <= 0) return "आज";
   if (ageDays === 1) return "कल";
@@ -32,6 +35,12 @@ export function dateLabelHi(ageDays: number): string {
 export function rupeesText(paise: number): string {
   if (paise < 100) return String(Number((paise / 100).toFixed(2)));
   return String(Math.round(paise / 100));
+}
+
+/** The same amount for speech: "इक्कीस रुपये", or "पचास पैसे" below one rupee. */
+export function rupeesSpoken(paise: number): string {
+  if (paise < 100) return `${hindiNumberWords(Math.round(paise))} पैसे`;
+  return `${hindiNumberWords(Math.round(paise / 100))} रुपये`;
 }
 
 export function renderPrice(input: {
@@ -53,16 +62,13 @@ export function renderPrice(input: {
   const ageDays = Math.max(0, daysBetween(quote.priceDate, today));
   const stale = ageDays > staleAfterDays;
   const pricePaise = crop.unitDisplay === "kg" ? Math.round(quote.modalPaisePerQtl / 100) : quote.modalPaisePerQtl;
-  const dateWord = dateLabelHi(ageDays);
-
-  const priceText = rupeesText(pricePaise);
   const unitHi = UNIT_HI[crop.unitDisplay];
 
   const sentences = [
-    `${quote.market.spokenNameHi} मंडी में ${dateWord} ${crop.nameHi} का भाव ${priceText} रुपये ${unitHi} रहा.`,
+    `${quote.market.spokenNameHi} मंडी में ${daysAgoSpoken(ageDays)} ${crop.nameHi} का भाव ${rupeesSpoken(pricePaise)} ${unitHi} रहा.`,
     `यह भाव ${SOURCE_SPEECH_HI[quote.source]} का है.`,
   ];
-  if (stale) sentences.push(`यह भाव ${ageDays} दिन पुराना है.`);
+  if (stale) sentences.push(`यह भाव ${hindiNumberWords(ageDays)} दिन पुराना है.`);
 
   return {
     speech: sentences.join(" "),
@@ -71,12 +77,12 @@ export function renderPrice(input: {
       crop: cropRef,
       unit: crop.unitDisplay,
       pricePaise,
-      priceText,
+      priceText: rupeesText(pricePaise),
       unitHi,
       modalPaisePerQtl: quote.modalPaisePerQtl,
       market: quote.market,
       priceDate: quote.priceDate,
-      dateLabelHi: dateWord,
+      dateLabelHi: dateLabelHi(ageDays),
       ageDays,
       stale,
       staleLabelHi: stale ? `पुराना भाव: ${ageDays} दिन पहले का` : null,
