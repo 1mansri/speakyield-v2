@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, inArray, isNull, lt, sql } from "drizzle-orm";
 import type { EarlyAccessInterest, EarlyAccessRequest, EarlyAccessRole, PageLanguage } from "@/core/domain/earlyAccess";
 import type { EarlyAccessRepo } from "@/core/ports/earlyAccessRepo";
 import { earlyAccessRequests as t } from "./schema";
@@ -7,7 +7,7 @@ import type { Db } from "./types";
 export class DrizzleEarlyAccessRepo implements EarlyAccessRepo {
   constructor(private readonly db: Db) {}
 
-  async save(r: EarlyAccessRequest, senderKey: string): Promise<void> {
+  async save(r: EarlyAccessRequest): Promise<void> {
     await this.db
       .insert(t)
       .values({
@@ -19,18 +19,9 @@ export class DrizzleEarlyAccessRepo implements EarlyAccessRepo {
         interests: r.interests,
         message: r.message,
         language: r.language,
-        senderKey,
         createdAt: new Date(r.receivedAt),
       })
       .onConflictDoNothing({ target: t.requestId });
-  }
-
-  async countSince(senderKey: string, since: string): Promise<number> {
-    const [row] = await this.db
-      .select({ n: count() })
-      .from(t)
-      .where(and(eq(t.senderKey, senderKey), gte(t.createdAt, new Date(since))));
-    return row?.n ?? 0;
   }
 
   async pending(limit: number, maxAttempts: number): Promise<EarlyAccessRequest[]> {

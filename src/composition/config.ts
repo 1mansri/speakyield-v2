@@ -29,14 +29,15 @@ export const config = {
   },
   /**
    * The landing page's early-access form (D44): each request is saved, then a job emails it to the
-   * team. A sender may send `perSenderPerHour` requests an hour; a form sent faster than `minFillMs`
-   * after it appeared is taken for a script and dropped.
+   * team. In one clock hour a sender may send `perSenderPerHour` requests and everyone together
+   * `perHourAll`; a form sent faster than `minFillMs` after it appeared is taken for a script and dropped.
    */
   earlyAccess: {
     to: "support@speakyield.tech",
     from: "SpeakYield <support@speakyield.tech>",
     timeoutMs: 8_000,
     perSenderPerHour: 5,
+    perHourAll: 100,
     minFillMs: 2_500,
     /** Emails sent per job run, and attempts before a request is left for a person to look at. */
     batch: 20,

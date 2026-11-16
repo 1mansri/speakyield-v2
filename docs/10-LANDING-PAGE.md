@@ -50,7 +50,7 @@ Type: **Bakbak One** for display and for the words the grain draws; **Akshar** 5
 
 ## Early access (D44 d)
 
-`POST /api/v1/early-access` checks the fields, drops scripts (hidden field, a form sent faster than 2.5 s), allows five requests an hour per sender, and saves the request in `early_access_requests`. The Inngest cron `early-access-deliver` emails waiting requests to support@speakyield.tech through Resend every ten minutes, at most 20 a run and 8 attempts each; an email is sent once per request id. Without `RESEND_API_KEY` requests wait in the table.
+`POST /api/v1/early-access` checks the fields, drops scripts (hidden field, a form sent faster than 2.5 s), allows five requests per clock hour from one sender and 100 from everyone (counted atomically in `rate_limits`; the sender is a hash of the address our proxy saw), and saves the request in `early_access_requests`, which keeps no sender address. The Inngest cron `early-access-deliver` emails waiting requests to support@speakyield.tech through Resend every ten minutes, at most 20 a run and 8 attempts each; an email is sent once per request id. Without `RESEND_API_KEY` requests wait in the table.
 
 ## Acceptance
 

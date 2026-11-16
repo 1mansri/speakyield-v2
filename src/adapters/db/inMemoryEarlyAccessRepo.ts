@@ -1,18 +1,14 @@
 import type { EarlyAccessRequest } from "@/core/domain/earlyAccess";
 import type { EarlyAccessRepo } from "@/core/ports/earlyAccessRepo";
 
-type Row = { request: EarlyAccessRequest; senderKey: string; attempts: number; deliveredAt: string | null };
+type Row = { request: EarlyAccessRequest; attempts: number; deliveredAt: string | null };
 
 /** The early-access outbox in memory; passes the same contract test as the Drizzle repo. */
 export class InMemoryEarlyAccessRepo implements EarlyAccessRepo {
   readonly rows = new Map<string, Row>();
 
-  async save(request: EarlyAccessRequest, senderKey: string): Promise<void> {
-    if (!this.rows.has(request.requestId)) this.rows.set(request.requestId, { request: structuredClone(request), senderKey, attempts: 0, deliveredAt: null });
-  }
-
-  async countSince(senderKey: string, since: string): Promise<number> {
-    return [...this.rows.values()].filter((r) => r.senderKey === senderKey && r.request.receivedAt >= since).length;
+  async save(request: EarlyAccessRequest): Promise<void> {
+    if (!this.rows.has(request.requestId)) this.rows.set(request.requestId, { request: structuredClone(request), attempts: 0, deliveredAt: null });
   }
 
   async pending(limit: number, maxAttempts: number): Promise<EarlyAccessRequest[]> {

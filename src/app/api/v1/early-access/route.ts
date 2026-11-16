@@ -1,18 +1,14 @@
 import { createHash } from "node:crypto";
 import { container } from "@/composition/container";
 import { boundedJson } from "../_lib/boundedJson";
+import { senderAddress } from "../_lib/senderAddress";
 import { json } from "../_lib/http";
 import { earlyAccessBody } from "../_schemas/earlyAccess";
 
 /** The form is small; anything bigger than this is not a person filling it in. */
 const MAX_BYTES = 8 * 1024;
 
-/** A one-way key for the sender's address, for the hourly limit; the address itself is not kept. */
-function senderKey(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const address = forwarded || request.headers.get("x-real-ip") || "unknown";
-  return createHash("sha256").update(`early-access:${address}`).digest("hex");
-}
+const senderKey = (request: Request) => createHash("sha256").update(`early-access:${senderAddress(request.headers)}`).digest("hex");
 
 /**
  * POST /api/v1/early-access: parse → requestEarlyAccess → { status }. The request is saved, and a

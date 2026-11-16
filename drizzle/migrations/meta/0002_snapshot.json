@@ -1,5 +1,5 @@
 {
-  "id": "d753b1a9-14d8-427c-a725-e5b9045114f6",
+  "id": "871bf198-4160-4a1c-984c-ea5b151c9ae5",
   "prevId": "51b92fec-587f-4b3a-ad1e-dda1641cfcc6",
   "version": "7",
   "dialect": "postgresql",
@@ -277,12 +277,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "sender_key": {
-          "name": "sender_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
         "attempts": {
           "name": "attempts",
           "type": "smallint",
@@ -305,27 +299,6 @@
         }
       },
       "indexes": {
-        "early_access_sender_idx": {
-          "name": "early_access_sender_idx",
-          "columns": [
-            {
-              "expression": "sender_key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "early_access_pending_idx": {
           "name": "early_access_pending_idx",
           "columns": [

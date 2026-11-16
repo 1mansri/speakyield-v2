@@ -2,6 +2,7 @@ import { VercelBlobAudioStore } from "@/adapters/audio/vercelBlobAudioStore";
 import { ResendEarlyAccessInbox } from "@/adapters/email/resendEarlyAccessInbox";
 import { DrizzleCropCatalog, DrizzleHealthProbe } from "@/adapters/db/catalogRepo";
 import { DrizzleEarlyAccessRepo } from "@/adapters/db/earlyAccessRepo";
+import { DrizzleRateLimiter } from "@/adapters/db/rateLimiter";
 import { CachedCropLexicon, DrizzleCropLexicon } from "@/adapters/db/cropLexiconRepo";
 import { createDb } from "@/adapters/db/client";
 import { DrizzleFeedReferenceRepo } from "@/adapters/db/feedReferenceRepo";
@@ -211,8 +212,13 @@ const earlyAccessInbox = lazy(() => {
   return apiKey ? new ResendEarlyAccessInbox({ apiKey, to, from, timeoutMs }) : null;
 });
 
-const earlyAccessRules = { perSenderPerHour: config.earlyAccess.perSenderPerHour, minFillMs: config.earlyAccess.minFillMs };
-const earlyAccess = (input: EarlyAccessInput) => requestEarlyAccess({ repo: new DrizzleEarlyAccessRepo(db()), clock, ...earlyAccessRules }, input);
+const earlyAccessRules = {
+  perSenderPerHour: config.earlyAccess.perSenderPerHour,
+  perHourAll: config.earlyAccess.perHourAll,
+  minFillMs: config.earlyAccess.minFillMs,
+};
+const earlyAccess = (input: EarlyAccessInput) =>
+  requestEarlyAccess({ repo: new DrizzleEarlyAccessRepo(db()), limiter: new DrizzleRateLimiter(db()), clock, ...earlyAccessRules }, input);
 const deliverEarlyAccessNow = () =>
   deliverEarlyAccess({
     repo: new DrizzleEarlyAccessRepo(db()),
