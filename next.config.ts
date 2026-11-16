@@ -8,9 +8,15 @@ const nextConfig: NextConfig = {
   // instead of Cache Components (see Next docs: "Caching without Cache Components").
   cacheComponents: false,
   poweredByHeader: false,
-  experimental: {
-    // Two root layouts, (site) and (farmer), so unmatched addresses need app/global-not-found.tsx.
-    globalNotFound: true,
+  // docs/12 §2: the API is never indexed; the standby copy (any build not made by Vercel, such as
+  // the Docker image) is never indexed, so the second domain is never a duplicate. VERCEL is set by
+  // Vercel during its builds; the primary address itself is a constant in src/composition/config.ts.
+  async headers() {
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex" }];
+    return [
+      { source: "/api/:path*", headers: noindex },
+      ...(process.env.VERCEL ? [] : [{ source: "/:path*", headers: noindex }]),
+    ];
   },
   turbopack: {
     // Pinned to this folder: the parent holds design work and browser-test output, and watching it

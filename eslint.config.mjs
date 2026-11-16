@@ -19,6 +19,11 @@ const eslintConfig = defineConfig([
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-unused-vars": ["warn", { ignoreRestSiblings: true }],
+      // The 404 catch-all (src/app/[...missing]/route.ts) makes this rule read every address as a page
+      // of one app, so it flags every link to /app. / and /app have separate root layouts, between
+      // which Next always does a full page load, so a plain <a> is right there; links inside the
+      // (site) group use next/link.
+      "@next/next/no-html-link-for-pages": "off",
     },
   },
   {
