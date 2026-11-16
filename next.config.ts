@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   // instead of Cache Components (see Next docs: "Caching without Cache Components").
   cacheComponents: false,
   poweredByHeader: false,
+  experimental: {
+    // Two root layouts, (site) and (farmer), so unmatched addresses need app/global-not-found.tsx.
+    globalNotFound: true,
+  },
   turbopack: {
     // Pinned to this folder: the parent holds design work and browser-test output, and watching it
     // made the dev server rebuild and reload the page whenever a file there changed.
