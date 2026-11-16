@@ -18,6 +18,8 @@ import { readMemory, remember, type DeviceMemory } from "./memory";
 import { MicExplainer } from "./screens/MicExplainer";
 import { Welcome } from "./screens/Welcome";
 import { askPrice, ensureSession, sendVoice, type TurnOutcome } from "./turnClient";
+import { ArtDefs } from "./art/parts";
+import { WidePane } from "./layout/WidePane";
 
 const loadStory = () => import("./screens/Story");
 const Story = lazy(loadStory);
@@ -282,17 +284,16 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
   const header = (withBack: boolean) => (
     <header className="fa-header">
       {withBack ? (
-        <button type="button" className="fa-btn fa-btn-quiet" onClick={home} aria-label="वापस शुरू में">
-          ← वापस
+        <button type="button" className="fa-btn fa-btn-line fa-btn-back" onClick={home} aria-label="वापस शुरू में">
+          <BackGlyph />
+          वापस
         </button>
       ) : (
-        <span className="fa-wordmark">
-          बोलकर <i>बेचें</i>
-        </span>
+        <span className="fa-wordmark">बोलकर बेचें</span>
       )}
       <button
         type="button"
-        className="fa-btn"
+        className="fa-btn fa-btn-line"
         onClick={() => {
           buzz();
           stopAudio();
@@ -304,20 +305,23 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
     </header>
   );
 
-  const mic = voiceOn && (
-    <MicDock
-      state={micState}
-      level={rec.level}
-      pulse={pulseMic}
-      hint={rec.listening ? EXAMPLE : micState === "idle" ? micHint : null}
-      workingLabel={working === "tap" ? "भाव देख रहे हैं…" : "सुन लिया…"}
-      onTap={() => void tapMic()}
-      onCancel={rec.cancel}
-    />
-  );
+  const mic = (sides?: { before?: React.ReactNode; after?: React.ReactNode }) =>
+    voiceOn && (
+      <MicDock
+        state={micState}
+        level={rec.level}
+        pulse={pulseMic}
+        hint={rec.listening ? EXAMPLE : micState === "idle" ? micHint : null}
+        workingLabel={working === "tap" ? "भाव देख रहे हैं…" : "सुन लिया…"}
+        onTap={() => void tapMic()}
+        onCancel={rec.cancel}
+        before={sides?.before}
+        after={sides?.after}
+      />
+    );
 
   const tiles = (list: Crop[], pulse = false) => (
-    <div className={`fa-tiles fa-tiles-4`} data-pulse={pulse ? "true" : "false"}>
+    <div className="fa-tiles" data-count={list.length} data-pulse={pulse ? "true" : "false"}>
       {list.map((c) => (
         <CropTile key={c.slug} slug={c.slug} nameHi={c.nameHi} onPick={(s) => void pickCrop(s)} disabled={busy} />
       ))}
@@ -325,9 +329,28 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
   );
 
   const band = message && (
-    <p className="fa-band" role="status" data-testid="message">
+    <p className="fa-message" role="status" data-testid="message">
       {message}
     </p>
+  );
+
+  const replayButton = (
+    <button type="button" className="fa-btn fa-btn-line fa-btn-stack" onClick={replay}>
+      <ReplayGlyph />
+      दोबारा सुनिए
+    </button>
+  );
+
+  const bottomBar = (
+    <nav className="fa-bar" aria-label="और">
+      <button type="button" className="fa-btn fa-btn-line" onClick={replay}>
+        <ReplayGlyph />
+        दोबारा सुनिए
+      </button>
+      <button type="button" className="fa-btn fa-btn-line" onClick={help}>
+        मदद
+      </button>
+    </nav>
   );
 
   let body: React.ReactNode;
@@ -354,37 +377,40 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
         />
       );
       break;
-    case "answer":
+    case "answer": {
+      const actions = view.nextActions.map((a) => (
+        <button
+          key={a.action}
+          type="button"
+          className="fa-btn fa-btn-line fa-btn-stack"
+          onClick={() => {
+            buzz();
+            stopAudio();
+            if (a.action === "choose_crop") setView(voiceOn ? { name: "choose", titleHi: "फ़सल चुनिए:" } : { name: "home" });
+          }}
+        >
+          <MoreGlyph />
+          {a.label}
+        </button>
+      ));
       body = (
-        <div className="fa-screen">
+        <div className="fa-screen fa-answer-screen">
           {header(true)}
           <PriceAnswer card={view.card} />
-          <div className="fa-actions">
-            <button type="button" className="fa-btn" onClick={replay}>
-              <ReplayGlyph />
-              दोबारा सुनिए
-            </button>
-            {view.nextActions.map((a) => (
-              <button
-                key={a.action}
-                type="button"
-                className="fa-btn"
-                onClick={() => {
-                  buzz();
-                  stopAudio();
-                  if (a.action === "choose_crop") setView(voiceOn ? { name: "choose", titleHi: "फ़सल चुनिए:" } : { name: "home" });
-                }}
-              >
-                {a.label}
-              </button>
-            ))}
-          </div>
           {band}
           <div className="fa-spacer" />
-          {mic}
+          {voiceOn ? (
+            mic({ before: replayButton, after: <div className="fa-micside-col">{actions}</div> })
+          ) : (
+            <div className="fa-actions">
+              {replayButton}
+              {actions}
+            </div>
+          )}
         </div>
       );
       break;
+    }
     case "choose":
       body = (
         <div className="fa-screen">
@@ -393,56 +419,61 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
           {tiles(crops)}
           {band}
           <div className="fa-spacer" />
-          {mic}
+          {mic()}
         </div>
       );
       break;
     case "home":
       body = voiceOn ? (
-        <div className="fa-screen fa-grid">
+        <div className="fa-screen fa-home">
           {header(false)}
           {band}
           <div className="fa-spacer" />
           <p className="fa-prompt">फ़सल का भाव पूछिए</p>
-          {mic}
+          {mic()}
           {tiles(crops.slice(0, HOME_TILES), pulseTiles)}
           <div className="fa-spacer" />
-          <nav className="fa-bar">
-            <button type="button" className="fa-btn" onClick={replay}>
-              <ReplayGlyph />
-              दोबारा सुनिए
-            </button>
-            <button type="button" className="fa-btn" onClick={help}>
-              मदद
-            </button>
-          </nav>
+          {bottomBar}
         </div>
       ) : (
         // Screen 12: tap-only, the same cards with every crop.
-        <div className="fa-screen fa-grid" data-testid="tap-only">
+        <div className="fa-screen fa-home" data-testid="tap-only">
           {header(false)}
           {band}
           <h2 className="fa-title">फ़सल की फ़ोटो दबाइए:</h2>
           {tiles(crops, pulseTiles)}
           {working && <p className="fa-prompt fa-sample">भाव देख रहे हैं…</p>}
           <div className="fa-spacer" />
-          <nav className="fa-bar">
-            <button type="button" className="fa-btn" onClick={replay}>
-              <ReplayGlyph />
-              दोबारा सुनिए
-            </button>
-            <button type="button" className="fa-btn" onClick={help}>
-              मदद
-            </button>
-          </nav>
+          {bottomBar}
         </div>
       );
       break;
   }
 
   return (
-    <div className="farmer" lang="hi">
-      <main className="fa-frame">{body}</main>
+    <div className="farmer" lang="hi" data-view={view.name}>
+      <ArtDefs />
+      <WidePane view={view.name} />
+      <main className="fa-frame" key={view.name}>
+        {body}
+      </main>
     </div>
+  );
+}
+
+function BackGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="fa-glyph" aria-hidden="true">
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+  );
+}
+
+/** "दूसरी फ़सल": three crop leaves, drawn (no emoji). */
+function MoreGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="fa-glyph" aria-hidden="true">
+      <path d="M12 21V9M12 13C8 13 5 10 5 6c4 0 7 3 7 7zM12 11c4 0 7-3 7-7-4 0-7 3-7 7z" />
+    </svg>
   );
 }

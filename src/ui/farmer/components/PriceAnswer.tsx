@@ -35,17 +35,16 @@ const formatDate = (iso: string) => {
 };
 
 /**
- * Screen 5: photo, the price huge in Latin digits, then market, day and source as ruled rows of a
- * survey form (every price shows all three, CLAUDE.md rule 4). Old prices say so in red.
+ * Screen 5: the landing page's price slate (kajal ground, haldi digits in Yatra One) with the crop
+ * photograph in the stamp frame, then market, day and source as three ruled rows: every price shows
+ * all three (CLAUDE.md rule 4). An old price says so on its own row.
  */
 export function PriceAnswer({ card }: { card: PriceCard | NoPriceCard }) {
   const photo = cropPhoto(card.crop.slug);
   return (
     <section className="fa-answer" aria-live="polite" data-testid="answer">
-      <div className="fa-answer-top">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {photo && <img src={photo} alt="" width={88} height={88} />}
-        <div>
+      <div className="fa-slate">
+        <div className="fa-slate-text">
           <p className="fa-crop">{card.crop.nameHi}</p>
           {card.kind === "price" ? (
             <p className="fa-price" lang="en" data-testid="price" aria-label={`₹${card.priceText} ${card.unitHi}`}>
@@ -53,37 +52,39 @@ export function PriceAnswer({ card }: { card: PriceCard | NoPriceCard }) {
               <small lang="hi">{card.unitHi}</small>
             </p>
           ) : (
-            <p className="fa-crop" data-testid="no-price">
+            <p className="fa-noprice-title" data-testid="no-price">
               भाव अभी उपलब्ध नहीं
             </p>
           )}
         </div>
+        {photo && (
+          <figure className="fa-stamp">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo} alt="" width={192} height={192} />
+          </figure>
+        )}
       </div>
       {card.kind === "price" ? (
-        <>
-          <dl className="fa-facts" data-testid="price-meta">
-            <div>
-              <dt>मंडी</dt>
-              <dd>{card.market.nameHi}</dd>
-            </div>
-            <div>
-              <dt>कब</dt>
-              <dd>
-                {card.dateLabelHi} <span lang="en">({formatDate(card.priceDate)})</span>
-              </dd>
-            </div>
-            <div>
-              <dt>स्रोत</dt>
-              <dd>{card.sourceLabelHi}</dd>
-            </div>
-          </dl>
-          {card.staleLabelHi && <p className="fa-stale" style={{ margin: 0 }}>{card.staleLabelHi}</p>}
-        </>
+        <dl className="fa-facts" data-testid="price-meta">
+          <div>
+            <dt>मंडी</dt>
+            <dd>{card.market.nameHi}</dd>
+          </div>
+          <div>
+            <dt>कब</dt>
+            <dd>
+              {card.dateLabelHi} <span lang="en">({formatDate(card.priceDate)})</span>
+            </dd>
+          </div>
+          <div>
+            <dt>स्रोत</dt>
+            <dd>{card.sourceLabelHi}</dd>
+          </div>
+        </dl>
       ) : (
-        <p className="fa-noprice" style={{ margin: 0 }}>
-          किसी मंडी से इसका सही भाव हमारे पास नहीं आया है.
-        </p>
+        <p className="fa-noprice">किसी मंडी से इसका सही भाव हमारे पास नहीं आया है.</p>
       )}
+      {card.kind === "price" && card.staleLabelHi && <p className="fa-stale">{card.staleLabelHi}</p>}
     </section>
   );
 }

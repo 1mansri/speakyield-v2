@@ -1,93 +1,211 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { StoryCue } from "@/ui/content/fixedAudio";
 import { FIXED_AUDIO } from "@/ui/content/fixedAudio.generated";
-import { STORY_SCENES } from "@/ui/content/story";
+import { STORY, STORY_LINES, type StorySpeaker } from "@/ui/content/story";
 import { audioPositionMs, playAudio, seekAudio, stopAudio } from "../audio/useAudioQueue";
-import { SCENES } from "./StoryScenes";
+import { PHONE_SIDE, SCENES } from "../story/scenes";
 
-/** Without audio (failed or switched off), each scene stays this long. */
-const SILENT_SCENE_MS = 5_500;
+/** Without a story recording, each line stays this long. */
+const SILENT_LINE_MS = 2_600;
+/** A hand scroll counts as settled after this long without a scroll event (browsers without `scrollend`). */
+const SETTLE_MS = 140;
+
+function silentCues(): StoryCue[] {
+  return STORY_LINES.map((l, i) => ({ scene: l.scene, startMs: i * SILENT_LINE_MS, endMs: (i + 1) * SILENT_LINE_MS - 400 }));
+}
+
+const SPEAKERS: readonly StorySpeaker[] = ["phone", "farmer"];
+/** Index of each scene's first line in STORY_LINES. */
+const SCENE_BASE = STORY.map((_, s) => STORY.slice(0, s).reduce((n, lines) => n + lines.length, 0));
 
 /**
- * Screen 13: four drawn scenes following one spoken story of about 20 seconds (D29, D30). The scene
- * follows the audio's position; "आगे ▶" is always there, so nobody is trapped. This component is
- * loaded on its own while the welcome screen shows, so it costs the first paint nothing.
+ * Screen 13 (docs/03 "Story rules", D40): one tall road of four scenes. It plays by itself: the
+ * narration's clock picks the line, each line appears in its speaker's bubble, and a new scene's
+ * first line scrolls the road up to that scene. It can be scrolled by hand (CSS scroll snap, one
+ * scene per screen): where a hand scroll settles, the narration jumps to that scene's first line.
+ * "आगे ▶" is always there. The end of the narration, or "आगे" on the last scene, goes to the crops.
+ * Loaded as its own chunk while the welcome screen shows.
  */
 export default function Story({ onDone }: { onDone: () => void }) {
-  const [scene, setScene] = useState(0);
-  const done = useRef(false);
   const story = FIXED_AUDIO.story;
+  const cues = story && story.lines.length === STORY_LINES.length ? story.lines : silentCues();
+  const totalMs = story ? story.totalMs : cues.at(-1)!.endMs + 400;
+  const firstCueOf = (scene: number) => Math.max(0, cues.findIndex((c) => c.scene === scene));
+
+  const [cue, setCue] = useState(0);
+  const [scene, setScene] = useState(0);
+  const road = useRef<HTMLDivElement>(null);
+  const live = useRef({ cue: 0, scene: 0, silent: !story, t0: 0, aimed: null as number | null, done: false });
 
   const finish = () => {
-    if (done.current) return;
-    done.current = true;
+    if (live.current.done) return;
+    live.current.done = true;
     stopAudio();
     onDone();
   };
 
+  const position = () => (live.current.silent ? performance.now() - live.current.t0 : audioPositionMs());
+
+  const jumpTo = (ms: number) => {
+    if (live.current.silent) live.current.t0 = performance.now() - ms;
+    else seekAudio(ms);
+  };
+
+  /** Moves the road to a scene; `aimed` marks the scroll as ours until it settles there. */
+  const scrollToScene = (s: number) => {
+    const el = road.current;
+    live.current.scene = s;
+    setScene(s);
+    if (!el) return;
+    live.current.aimed = s;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ top: s * el.clientHeight, behavior: reduce ? "auto" : "smooth" });
+  };
+
+  /** The narration's line `i` is now playing. */
+  const showCue = (i: number) => {
+    live.current.cue = i;
+    setCue(i);
+  };
+
+  // The clock: audio position (or a silent timer) → current line → scene.
   useEffect(() => {
+    const state = live.current;
     let frame = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const startSilent = () => {
-      const started = performance.now();
-      const tick = () => {
-        const i = Math.floor((performance.now() - started) / SILENT_SCENE_MS);
-        if (i >= SCENES.length) return finish();
-        setScene((s) => Math.max(s, i));
-        timer = setTimeout(tick, 250);
-      };
-      tick();
+    const startSilent = (fromMs: number) => {
+      live.current.silent = true;
+      live.current.t0 = performance.now() - fromMs;
     };
-    if (!story) {
-      startSilent();
-    } else {
+    if (story) {
       void playAudio(story.url).then((outcome) => {
-        cancelAnimationFrame(frame);
         if (outcome === "ended") finish();
-        else if (outcome === "error") startSilent();
+        else if (outcome === "error" && !live.current.done) startSilent(cues[live.current.cue]!.startMs);
       });
-      const follow = () => {
-        const at = audioPositionMs();
-        let i = 0;
-        story.sceneStartsMs.forEach((start, k) => {
-          if (at >= start) i = k;
-        });
-        setScene((s) => (i > s ? i : s));
-        frame = requestAnimationFrame(follow);
-      };
-      frame = requestAnimationFrame(follow);
-    }
+    } else startSilent(0);
+
+    const tick = () => {
+      const at = position();
+      let i = 0;
+      for (let k = 0; k < cues.length; k += 1) if (at >= cues[k]!.startMs) i = k;
+      if (i !== live.current.cue) showCue(i);
+      const s = cues[i]!.scene;
+      if (s !== live.current.scene) scrollToScene(s);
+      if (live.current.silent && at >= totalMs) return finish();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(timer);
+      if (!state.done) stopAudio();
     };
     // Runs once per showing of the story.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // A hand scroll: where it settles, the narration follows.
+  useEffect(() => {
+    const el = road.current;
+    if (!el) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const settle = () => {
+      const s = Math.max(0, Math.min(SCENES.length - 1, Math.round(el.scrollTop / Math.max(1, el.clientHeight))));
+      if (live.current.aimed !== null) {
+        if (s === live.current.aimed) live.current.aimed = null;
+        return;
+      }
+      if (s === live.current.scene) return;
+      live.current.scene = s;
+      setScene(s);
+      const first = firstCueOf(s);
+      jumpTo(cues[first]!.startMs);
+      showCue(first);
+    };
+    const onScroll = () => {
+      clearTimeout(timer);
+      timer = setTimeout(settle, SETTLE_MS);
+    };
+    // A finger or wheel during our own scroll hands the road back to the farmer.
+    const takeOver = () => {
+      live.current.aimed = null;
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    el.addEventListener("scrollend", settle);
+    el.addEventListener("pointerdown", takeOver, { passive: true });
+    el.addEventListener("wheel", takeOver, { passive: true });
+    el.addEventListener("touchstart", takeOver, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      el.removeEventListener("scroll", onScroll);
+      el.removeEventListener("scrollend", settle);
+      el.removeEventListener("pointerdown", takeOver);
+      el.removeEventListener("wheel", takeOver);
+      el.removeEventListener("touchstart", takeOver);
+    };
+    // Bound once; reads live state through the ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const next = () => {
-    if (scene >= SCENES.length - 1) return finish();
-    const to = scene + 1;
-    setScene(to);
-    if (story) seekAudio(story.sceneStartsMs[to] ?? 0);
+    const to = live.current.scene + 1;
+    if (to >= SCENES.length) return finish();
+    const first = firstCueOf(to);
+    jumpTo(cues[first]!.startMs);
+    showCue(first);
+    scrollToScene(to);
   };
 
-  const Scene = SCENES[scene]!;
+  const cueScene = cues[cue]!.scene;
   return (
     <div className="fa-screen fa-story" data-testid="story">
-      <div className="fa-progress" aria-hidden="true">
+      <div className="fa-pips" aria-hidden="true">
         {SCENES.map((_, i) => (
-          <span key={i} data-done={i <= scene ? "true" : "false"} />
+          <i key={i} data-done={i <= scene ? "true" : "false"} />
         ))}
       </div>
-      <div className="fa-scene" key={scene}>
-        <Scene />
-        <p>{STORY_SCENES[scene]}</p>
+      <div className="fa-story-road" ref={road} tabIndex={0} aria-label="कहानी: बोलकर बेचें कैसे चलता है">
+        {STORY.map((lines, s) => {
+          const base = SCENE_BASE[s]!;
+          // Lines of this scene already spoken: all of them for a scene behind, up to the cue for this one.
+          const spoken = s < cueScene ? lines.length : s === cueScene ? cue - base + 1 : 0;
+          const Art = SCENES[s]!;
+          const step = s === cueScene ? cue - base : s < cueScene ? lines.length : -1;
+          const cls = ["fa-scene", step >= 0 ? "c0" : "", step >= 1 ? "c1" : "", step >= 2 ? "c2" : ""].join(" ").trim();
+          return (
+            <section key={s} className={cls} data-current={s === scene ? "true" : "false"} aria-hidden={s !== scene}>
+              <div className="fa-bubbles">
+                {SPEAKERS.map((who) => {
+                  const mine = lines.map((l, k) => ({ ...l, k })).filter((l) => l.who === who);
+                  if (mine.length === 0) return null;
+                  const said = mine.filter((l) => l.k < spoken);
+                  const active = said.at(-1)?.k ?? -1;
+                  return (
+                    <p key={who} className="fa-bubble" data-who={who} data-side={who === "phone" ? PHONE_SIDE[s] : "left"} data-shown={said.length > 0 ? "true" : "false"}>
+                      {mine.map((l) => (
+                        <span key={l.k} data-on={l.k === active ? "true" : "false"}>
+                          {l.text}
+                        </span>
+                      ))}
+                    </p>
+                  );
+                })}
+              </div>
+              <div className="fa-scene-art">
+                <Art />
+              </div>
+            </section>
+          );
+        })}
       </div>
-      <button type="button" className="fa-btn fa-btn-primary" onClick={next} data-testid="story-next">
-        आगे ▶
-      </button>
+      <p className="fa-visually-hidden" aria-live="polite">
+        {STORY_LINES[cue]?.text}
+      </p>
+      <div className="fa-story-foot">
+        <button type="button" className="fa-btn fa-btn-neel fa-btn-tall" onClick={next} data-testid="story-next">
+          आगे ▶
+        </button>
+      </div>
     </div>
   );
 }

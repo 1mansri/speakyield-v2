@@ -23,9 +23,11 @@ export default async function FarmerPage() {
     return (
       <div className="farmer" lang="hi">
         <main className="fa-frame">
-          <p className="fa-band" role="status">
+          <div className="fa-screen">
+          <p className="fa-message" role="status">
             अभी फ़सलें नहीं मिल पा रहीं. थोड़ी देर में फिर खोलिए.
           </p>
+          </div>
         </main>
       </div>
     );

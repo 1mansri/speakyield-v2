@@ -1,5 +1,6 @@
 "use client";
 
+import { WelcomeArt } from "../art/WelcomeArt";
 import { MicGlyph } from "../components/MicDock";
 
 /**
@@ -9,28 +10,28 @@ import { MicGlyph } from "../components/MicDock";
  */
 export function Welcome(props: { onStart: () => void; chromeUrl: string | null }) {
   return (
-    <div className="fa-screen fa-welcome fa-grid">
-      <div>
-        <h1 className="fa-welcome-name">
-          बोलकर <i>बेचें</i>
-        </h1>
+    <div className="fa-screen fa-welcome">
+      <header className="fa-welcome-head">
+        <h1 className="fa-welcome-name">बोलकर बेचें</h1>
         <p className="fa-welcome-line">सब्ज़ी का आज का मंडी भाव, बोलकर पूछिए.</p>
+      </header>
+      <div className="fa-band">
+        <WelcomeArt className="fa-band-art" />
       </div>
-      <div className="fa-micwrap fa-welcome-mark">
+      <div className="fa-welcome-mic">
         <button type="button" className="fa-mic" onClick={props.onStart} aria-label="शुरू करें" data-testid="start-mic">
           <MicGlyph />
         </button>
       </div>
       <div className="fa-welcome-actions">
         {props.chromeUrl && (
-          <a className="fa-btn fa-btn-primary" href={props.chromeUrl} data-testid="open-in-chrome">
+          <a className="fa-btn fa-btn-neel fa-btn-tall" href={props.chromeUrl} data-testid="open-in-chrome">
             Chrome में खोलिए
           </a>
         )}
         <button
           type="button"
-          className={props.chromeUrl ? "fa-btn" : "fa-btn fa-btn-primary"}
-          style={props.chromeUrl ? { minHeight: 72, width: "100%", fontSize: 24 } : undefined}
+          className={props.chromeUrl ? "fa-btn fa-btn-tall" : "fa-btn fa-btn-neel fa-btn-tall"}
           onClick={props.onStart}
           data-testid="start"
         >

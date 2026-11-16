@@ -43,15 +43,58 @@ export const FIXED_AUDIO: FixedAudio = {
     }
   },
   "story": {
-    "hash": "90eede2ac972aaf6f854aa4f68adb466923d23e3c2a8bbe0b405a20fd57f81df",
-    "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/story/90eede2ac972aaf6f854aa4f68adb466923d23e3c2a8bbe0b405a20fd57f81df.mp3",
-    "bytes": 94327,
+    "hash": "3592ac3dd64cd5652adfd0014ff48b67a8c2b149bae473defcf3a585c477bc72",
+    "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/story/3592ac3dd64cd5652adfd0014ff48b67a8c2b149bae473defcf3a585c477bc72.mp3",
+    "bytes": 95999,
     "sceneStartsMs": [
       0,
-      6281,
-      9677,
-      14085
+      6643,
+      10026,
+      14167
     ],
-    "totalMs": 23465
+    "lines": [
+      {
+        "scene": 0,
+        "startMs": 0,
+        "endMs": 1946
+      },
+      {
+        "scene": 0,
+        "startMs": 2146,
+        "endMs": 6223
+      },
+      {
+        "scene": 1,
+        "startMs": 6643,
+        "endMs": 7931
+      },
+      {
+        "scene": 1,
+        "startMs": 8131,
+        "endMs": 9606
+      },
+      {
+        "scene": 2,
+        "startMs": 10026,
+        "endMs": 13747
+      },
+      {
+        "scene": 3,
+        "startMs": 14167,
+        "endMs": 16814
+      },
+      {
+        "scene": 3,
+        "startMs": 17014,
+        "endMs": 19914
+      },
+      {
+        "scene": 3,
+        "startMs": 20114,
+        "endMs": 23896
+      }
+    ],
+    "totalMs": 23896,
+    "bedBelowLu": 20
   }
 };

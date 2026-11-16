@@ -4,6 +4,7 @@ import { sarvamVoiceId } from "@/adapters/tts/sarvamTts";
 import { config } from "@/composition/config";
 import { FIXED_AUDIO } from "@/ui/content/fixedAudio.generated";
 import { PHRASES, type PhraseId } from "@/ui/content/phrases";
+import { STORY, STORY_LINES, STORY_MAX_MS } from "@/ui/content/story";
 import { storyHash } from "./tts-pregenerate";
 
 /**
@@ -22,10 +23,13 @@ describe("pre-generated speech matches the current text and voice", () => {
     expect(FIXED_AUDIO.phrases[id]?.url).toMatch(/^https:\/\//);
   });
 
-  it("story: same text, four scene start times, within the 150 KB budget with room for the drawings", () => {
+  it("story: same lines, one cue per line, within 25 s, bed at least 15 dB under the voice, room left for the drawings", () => {
     const story = FIXED_AUDIO.story;
     expect(story?.hash).toBe(storyHash(voiceId));
-    expect(story?.sceneStartsMs).toHaveLength(4);
+    expect(story?.sceneStartsMs).toHaveLength(STORY.length);
+    expect(story?.lines.map((l) => l.scene)).toEqual(STORY_LINES.map((l) => l.scene));
+    expect(story!.totalMs).toBeLessThanOrEqual(STORY_MAX_MS);
+    expect(story!.bedBelowLu).toBeGreaterThanOrEqual(15);
     expect(story!.bytes).toBeLessThanOrEqual(120 * 1024);
   });
 });
