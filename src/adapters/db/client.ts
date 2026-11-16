@@ -14,7 +14,7 @@ export type DbOptions = { poolMax: number; statementTimeoutMs: number; logger?: 
  */
 export function createDb(connectionString: string, options: DbOptions): { db: Db; pool: Pool } {
   const pool = new Pool({
-    connectionString,
+    connectionString: explicitSslMode(connectionString),
     max: options.poolMax,
     connectionTimeoutMillis: 5_000,
     idleTimeoutMillis: 10_000,
@@ -30,7 +30,23 @@ export function createDb(connectionString: string, options: DbOptions): { db: Db
  * pooled host without `-pooler`, so one DATABASE_URL serves both (docs/06 rule 2).
  */
 export function directConnectionString(url: string): string {
-  const parsed = new URL(url);
+  const parsed = new URL(explicitSslMode(url));
   parsed.hostname = parsed.hostname.replace("-pooler.", ".");
+  return parsed.toString();
+}
+
+/** sslmodes that pg v8 already treats as `verify-full`, and that pg v9 will weaken to libpq semantics. */
+const VERIFY_FULL_ALIASES = new Set(["prefer", "require", "verify-ca"]);
+
+/**
+ * Neon hands out `sslmode=require`. pg v8 treats it as `verify-full` but warns that v9 will
+ * weaken it. Stating `verify-full` keeps today's certificate check and silences the warning.
+ * Any other mode, or none (a local database), is left as it is.
+ */
+export function explicitSslMode(url: string): string {
+  const parsed = new URL(url);
+  const mode = parsed.searchParams.get("sslmode");
+  if (mode === null || !VERIFY_FULL_ALIASES.has(mode)) return url;
+  parsed.searchParams.set("sslmode", "verify-full");
   return parsed.toString();
 }
