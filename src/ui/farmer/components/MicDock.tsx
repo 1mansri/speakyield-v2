@@ -51,7 +51,7 @@ export function MicDock(props: {
     if (state !== "listening" || !el) return;
     let frame = 0;
     const draw = () => {
-      el.style.transform = `scale(${1 + (level.current ?? 0) * 0.6})`;
+      el.style.transform = `scale(${1 + Math.min(1, level.current ?? 0) * 0.35})`;
       frame = requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);

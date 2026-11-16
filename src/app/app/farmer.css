@@ -270,9 +270,15 @@
 .fa-mic[aria-disabled="true"]:active {
   transform: none;
 }
+/* working: the mic keeps its sindoor face so the three chuna dots show */
+.fa-mic[data-state="working"] {
+  color: var(--chuna);
+  background: var(--sindoor);
+}
 .fa-mic[data-state="listening"] {
   color: var(--chuna);
   background: var(--kajal);
+  transform: scale(1.06);
 }
 .fa-ring {
   position: absolute;
@@ -316,6 +322,12 @@
 .fa-miclabel[data-long="true"] {
   max-width: 30ch;
   font: 500 19px/1.35 var(--font-body);
+  animation: fa-fade 320ms var(--ease-out) both;
+}
+@keyframes fa-fade {
+  from {
+    opacity: 0;
+  }
 }
 .fa-cancel {
   position: absolute;
@@ -368,6 +380,49 @@
   }
 }
 
+/* ---------- error and empty states: the farmer with a thought ---------- */
+.fa-message[data-mood="puzzled"],
+.fa-message[data-mood="nomic"],
+.fa-message[data-mood="nosignal"] {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.fa-message-art,
+.fa-title-art {
+  display: block;
+  width: 56px;
+  height: 48px;
+}
+.fa-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fa-noprice {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.fa-noprice-art {
+  width: 64px;
+  height: 54px;
+}
+.fa-empty {
+  justify-content: center;
+  gap: 20px;
+}
+.fa-empty-art {
+  display: block;
+  width: 100%;
+  max-height: 44dvh;
+}
+
 /* ---------- home ---------- */
 .fa-home {
   gap: 10px;
@@ -383,7 +438,7 @@
   background: var(--chuna);
   border: 2px solid var(--kajal);
   box-shadow: 0 0 0 3px var(--haldi), 0 0 0 5px var(--kajal);
-  margin: 5px;
+  margin: 4px 5px;
 }
 .fa-title {
   font: 400 26px/1.3 var(--font-display);
@@ -489,14 +544,25 @@
 .fa-crop {
   font: 400 26px/1.25 var(--font-display);
 }
+.fa-slate-text {
+  container-type: inline-size;
+  min-width: 0;
+}
+/* the price fits its column whatever its length (₹20 or ₹2400): --n is its character count */
 .fa-price {
-  font: 400 clamp(60px, 19vw, 80px) / 1.08 var(--font-display);
+  --price-max: clamp(60px, 19vw, 80px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  font: 400 min(var(--price-max), 100cqi / (var(--n, 3) * 0.64)) / 1.08 var(--font-display);
   color: var(--haldi);
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.fa-price-num {
+  white-space: nowrap;
+}
 .fa-price small {
-  margin-left: 8px;
   font: 500 22px/1 var(--font-body);
   color: var(--chuna);
 }
@@ -858,7 +924,7 @@
     font-size: 22px;
   }
   .fa-price {
-    font-size: 52px;
+    --price-max: 52px;
   }
   .fa-slate .fa-stamp {
     width: 72px;
@@ -913,7 +979,7 @@
     font-size: 20px;
   }
   .fa-price {
-    font-size: 96px;
+    --price-max: 96px;
   }
   .fa-slate .fa-stamp {
     width: 120px;
@@ -950,11 +1016,119 @@
   }
 }
 
+/* ---------- tall tablets and desktops: larger type, the price card and photos fill the height ---------- */
+.fa-answer-band {
+  display: none;
+}
+@media (min-width: 600px) and (min-height: 860px) {
+  .farmer {
+    --rays: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-115 -115 230 230' fill='%23C8321B' stroke='%231B1712' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(0.0)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(22.5)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(45.0)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(67.5)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(90.0)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(112.5)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(135.0)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(157.5)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(180.0)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(202.5)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(225.0)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(247.5)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(270.0)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(292.5)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(315.0)'/%3E%3Cpath d='M-11 -92L0 -112L11 -92Z' transform='rotate(337.5)'/%3E%3C/svg%3E");
+  }
+  .fa-screen {
+    gap: 16px;
+  }
+  .fa-wordmark {
+    font-size: 30px;
+  }
+  .fa-header .fa-btn {
+    font-size: 20px;
+  }
+  .fa-message {
+    font-size: 22px;
+  }
+  .fa-prompt {
+    font-size: 38px;
+  }
+  .fa-miclabel {
+    font-size: 28px;
+  }
+  .fa-tile-name {
+    font-size: 22px;
+  }
+  .fa-slate {
+    padding: 20px 22px;
+    gap: 20px;
+  }
+  .fa-crop {
+    font-size: 36px;
+  }
+  .fa-price {
+    --price-max: 124px;
+  }
+  .fa-price small {
+    font-size: 28px;
+  }
+  .fa-slate .fa-stamp {
+    width: 150px;
+    padding: 6px;
+  }
+  .fa-facts div {
+    grid-template-columns: 96px minmax(0, 1fr);
+    padding: 12px 18px;
+  }
+  .fa-facts dt {
+    font-size: 22px;
+  }
+  .fa-facts dd {
+    font-size: 26px;
+  }
+  .fa-stale,
+  .fa-noprice {
+    font-size: 22px;
+  }
+  .fa-btn-stack {
+    min-height: 120px;
+    font-size: 20px;
+  }
+}
+/* tall enough for a full road: the spare height on the price card becomes km 0, as on the welcome screen */
+@media (min-width: 600px) and (min-height: 1000px) {
+  .fa-answer-band {
+    display: block;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 300px;
+  }
+  .fa-answer-screen > .fa-spacer {
+    display: none;
+  }
+}
+/* tiles in one row: the mic gets the landing page's sun rays */
+@media (min-width: 600px) and (min-height: 860px) and (max-height: 959px) {
+  .fa-home .fa-micwrap {
+    margin: 36px;
+  }
+  .fa-home .fa-micwrap::before {
+    content: "";
+    position: absolute;
+    inset: -42px;
+    background: var(--rays) center / contain no-repeat;
+    pointer-events: none;
+  }
+}
+/* tall enough for the photos two by two, large */
+@media (min-width: 600px) and (min-height: 960px) {
+  /* every crop (the crop choice, photos only): three large photos a row */
+  .fa-tiles:not([data-count="4"]) {
+    grid-template-columns: repeat(3, minmax(0, 150px));
+    justify-content: center;
+    gap: 16px 24px;
+  }
+  .fa-home .fa-tiles[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 168px));
+    justify-content: center;
+    gap: 16px 28px;
+  }
+}
+
 /* ---------- desktop: two panes ---------- */
 @media (min-width: 1024px) {
   .farmer {
     grid-template-columns: minmax(0, 1fr) 480px;
     background: var(--haldi);
+  }
+  .fa-pane-art {
+    margin: 0 calc(-1 * clamp(32px, 5vw, 80px));
   }
   .fa-pane {
     position: relative;
@@ -977,14 +1151,14 @@
     grid-template-rows: auto minmax(0, 1fr);
     gap: 24px;
     height: 100%;
-    padding: 48px clamp(32px, 5vw, 80px) 40px;
+    padding: clamp(40px, 6vh, 72px) clamp(32px, 5vw, 80px) 0;
     animation: fa-enter 220ms var(--ease-out) both;
   }
   .fa-pane-name {
-    font: 400 clamp(52px, 5vw, 76px) / 1.2 var(--font-display);
+    font: 400 clamp(64px, 7.4vw, 128px) / 1.15 var(--font-display);
   }
   .fa-pane-line {
-    font: 500 24px/1.4 var(--font-body);
+    font: 500 clamp(24px, 2vw, 32px) / 1.4 var(--font-body);
     max-width: 30ch;
   }
   .fa-pane-art {
@@ -1008,40 +1182,258 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .fa-band {
+  .fa-welcome .fa-band {
     flex: 0 0 300px;
   }
   .fa-welcome {
     justify-content: center;
   }
 }
+/* wide desktops: a larger app column */
+@media (min-width: 1280px) {
+  .farmer {
+    grid-template-columns: minmax(0, 1fr) 580px;
+  }
+  .fa-frame {
+    --gut: 32px;
+    font-size: 22px;
+  }
+  .fa-btn {
+    font-size: 22px;
+  }
+  .fa-btn-tall {
+    font-size: 26px;
+    min-height: 80px;
+  }
+}
 
-/* ---------- reduced motion: still scenes, no movement; the mic's level ring stays ---------- */
+/* ---------- a phone on its side (docs/03): full width, two columns, nothing below the fold ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .farmer {
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--haldi);
+  }
+  .fa-pane {
+    display: none;
+  }
+  .fa-frame {
+    grid-column: 1;
+    box-shadow: none;
+    font-size: 18px;
+  }
+  .fa-screen {
+    display: grid;
+    gap: 8px 20px;
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    padding-inline: max(var(--gut), env(safe-area-inset-left, 0px)) max(var(--gut), env(safe-area-inset-right, 0px));
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .fa-spacer,
+  .fa-prompt,
+  .fa-answer-band {
+    display: none;
+  }
+  .fa-header {
+    grid-area: header;
+  }
+  .fa-message {
+    grid-area: msg;
+    align-self: start;
+  }
+  .fa-micdock {
+    grid-area: mic;
+    align-self: center;
+  }
+  .fa-tiles {
+    grid-area: tiles;
+    align-self: start;
+  }
+  .fa-bar {
+    grid-area: bar;
+    padding-top: 0;
+    margin: 0;
+  }
+  .fa-bar::before {
+    display: none;
+  }
+  .fa-title-row,
+  .fa-taponly > .fa-title {
+    grid-area: title;
+  }
+  .fa-title {
+    font-size: 22px;
+  }
+  /* welcome: the name and the road on the left, the mic and the start button on the right */
+  .fa-welcome {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "head mic" "band start";
+    padding-inline: var(--gut);
+  }
+  .fa-welcome-head {
+    grid-area: head;
+    padding: 0;
+  }
+  .fa-welcome-name {
+    font-size: 40px;
+  }
+  .fa-welcome-line {
+    font-size: 18px;
+  }
+  .fa-band {
+    grid-area: band;
+    min-height: 0;
+    max-height: none;
+  }
+  .fa-welcome-mic {
+    grid-area: mic;
+  }
+  .fa-welcome-actions {
+    grid-area: start;
+    align-self: center;
+    padding: 0;
+  }
+  /* home: the mic on the left, the message and the photos on the right */
+  .fa-home {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "header header" "mic msg" "mic tiles" "bar bar";
+  }
+  .fa-home .fa-micdock {
+    justify-self: start;
+  }
+  .fa-miclabel[data-long="true"] {
+    max-width: 210px;
+    font-size: 15px;
+  }
+  .fa-taponly {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "header" "msg" "tiles" "bar";
+  }
+  .fa-taponly .fa-tiles {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  /* the message above already says "फ़सल की फ़ोटो दबाइए" */
+  .fa-taponly > .fa-title {
+    display: none;
+  }
+  .fa-choose {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "header header" "title mic" "tiles mic" "msg mic";
+  }
+  .fa-choose .fa-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  }
+  .fa-tile-name {
+    font-size: 15px;
+  }
+  /* the price card beside the mic */
+  .fa-answer-screen {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "header header" "answer dock" "msg dock";
+  }
+  .fa-answer {
+    grid-area: answer;
+    align-self: start;
+    gap: 8px;
+  }
+  .fa-answer-screen > .fa-micdock,
+  .fa-answer-screen > .fa-actions {
+    grid-area: dock;
+    align-self: center;
+  }
+  .fa-slate {
+    padding: 8px 12px;
+  }
+  .fa-price {
+    --price-max: 52px;
+  }
+  .fa-slate .fa-stamp {
+    width: 72px;
+  }
+  .fa-facts div {
+    padding: 3px 10px;
+  }
+  /* the dock stands: the mic on top, its two buttons side by side under it */
+  .fa-micdock[data-sides="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "stack stack" "before after";
+    gap: 2px 6px;
+    width: 240px;
+  }
+  .fa-micdock[data-sides="true"] > .fa-micside:first-child {
+    grid-area: before;
+  }
+  .fa-micdock[data-sides="true"] > .fa-micstack {
+    grid-area: stack;
+  }
+  .fa-micdock[data-sides="true"] > .fa-micside:last-child {
+    grid-area: after;
+  }
+  .fa-micside .fa-btn-stack {
+    min-height: 56px;
+    padding: 4px;
+    font-size: 15px;
+  }
+  .fa-micside .fa-btn-stack .fa-glyph {
+    width: 20px;
+    height: 20px;
+  }
+  .fa-micstack .fa-miclabel {
+    font-size: 18px;
+  }
+  .fa-facts dd {
+    font-size: 18px;
+  }
+}
+
+/* ---------- reduced motion (docs/03): nothing moves; the story's scenes are still and cross-fade;
+   opacity fades stay because they aid comprehension; the mic's level ring stays ---------- */
 @media (prefers-reduced-motion: reduce) {
   .farmer *,
   .farmer *::before,
   .farmer *::after {
     animation: none !important;
-    transition: none !important;
+    transition-property: opacity !important;
+  }
+  .farmer .fa-screen {
+    animation: fa-fade 180ms ease both !important;
   }
   .fa-act-lift,
   .fa-act-press,
   .fa-act-rise,
   .fa-act-rows,
-  .fa-act-think {
-    opacity: 1;
+  .fa-act-think,
+  .fa-bubble,
+  .fa-mic[data-state="listening"] {
     transform: none;
   }
+  .fa-act-rise,
+  .fa-act-rows,
+  .fa-act-think,
   .fa-act-ring,
   .fa-act-waves path,
   .fa-act-ringwaves path,
   .fa-act-call circle {
     opacity: 1;
   }
-  .fa-bubble {
-    transform: none;
-  }
   .fa-ring {
-    transition: none;
+    transition: none !important;
+  }
+  .fa-story[data-still="true"] .fa-story-road {
+    display: grid;
+    overflow: hidden;
+    scroll-snap-type: none;
+  }
+  .fa-story[data-still="true"] .fa-scene {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+  .fa-story[data-still="true"] .fa-scene[data-current="true"] {
+    opacity: 1;
   }
 }

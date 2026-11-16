@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { container } from "@/composition/container";
 import type { CropTile } from "@/core/ports/cropCatalog";
+import { ArtDefs } from "@/ui/farmer/art/parts";
+import { EmptyArt } from "@/ui/farmer/art/EmptyArt";
 import { FarmerApp } from "@/ui/farmer/FarmerApp";
 
 // Crops come from the database on every request; the page is not indexed (docs/12 §1–3).
@@ -20,13 +22,19 @@ export default async function FarmerPage() {
   }
 
   if (crops.length === 0) {
+    // The empty state (docs/03): the farmer, what is wrong in plain words, and one action.
     return (
       <div className="farmer" lang="hi">
+        <ArtDefs />
         <main className="fa-frame">
-          <div className="fa-screen">
-          <p className="fa-message" role="status">
-            अभी फ़सलें नहीं मिल पा रहीं. थोड़ी देर में फिर खोलिए.
-          </p>
+          <div className="fa-screen fa-empty">
+            <EmptyArt className="fa-empty-art" />
+            <p className="fa-message" role="status">
+              अभी फ़सलें नहीं मिल पा रहीं. थोड़ी देर में फिर खोलिए.
+            </p>
+            <a className="fa-btn fa-btn-neel fa-btn-tall" href="/app">
+              फिर से खोलिए
+            </a>
           </div>
         </main>
       </div>

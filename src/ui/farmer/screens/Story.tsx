@@ -26,6 +26,7 @@ const SCENE_BASE = STORY.map((_, s) => STORY.slice(0, s).reduce((n, lines) => n 
  * first line scrolls the road up to that scene. It can be scrolled by hand (CSS scroll snap, one
  * scene per screen): where a hand scroll settles, the narration jumps to that scene's first line.
  * "आगे ▶" is always there. The end of the narration, or "आगे" on the last scene, goes to the crops.
+ * Under reduced motion the scenes are stacked and still, and change by cross-fade.
  * Loaded as its own chunk while the welcome screen shows.
  */
 export default function Story({ onDone }: { onDone: () => void }) {
@@ -34,6 +35,8 @@ export default function Story({ onDone }: { onDone: () => void }) {
   const totalMs = story ? story.totalMs : cues.at(-1)!.endMs + 400;
   const firstCueOf = (scene: number) => Math.max(0, cues.findIndex((c) => c.scene === scene));
 
+  // Reduced motion (docs/03): the scenes stay still and change by cross-fade instead of scrolling.
+  const [still] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [cue, setCue] = useState(0);
   const [scene, setScene] = useState(0);
   const road = useRef<HTMLDivElement>(null);
@@ -58,10 +61,9 @@ export default function Story({ onDone }: { onDone: () => void }) {
     const el = road.current;
     live.current.scene = s;
     setScene(s);
-    if (!el) return;
+    if (!el || still) return;
     live.current.aimed = s;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollTo({ top: s * el.clientHeight, behavior: reduce ? "auto" : "smooth" });
+    el.scrollTo({ top: s * el.clientHeight, behavior: "smooth" });
   };
 
   /** The narration's line `i` is now playing. */
@@ -158,7 +160,7 @@ export default function Story({ onDone }: { onDone: () => void }) {
 
   const cueScene = cues[cue]!.scene;
   return (
-    <div className="fa-screen fa-story" data-testid="story">
+    <div className="fa-screen fa-story" data-testid="story" data-still={still ? "true" : "false"}>
       <div className="fa-pips" aria-hidden="true">
         {SCENES.map((_, i) => (
           <i key={i} data-done={i <= scene ? "true" : "false"} />

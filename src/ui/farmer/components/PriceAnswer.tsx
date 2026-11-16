@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { NoPriceCard, PriceCard } from "@/core/replies/turnResponse";
 import { cropPhoto } from "@/ui/content/credits";
+import { StateArt } from "../art/StateArt";
 
 /** The price counts up once over 400 ms (docs/03 "Motion"); still under reduced motion. */
 function CountUp({ text }: { text: string }) {
@@ -47,8 +48,16 @@ export function PriceAnswer({ card }: { card: PriceCard | NoPriceCard }) {
         <div className="fa-slate-text">
           <p className="fa-crop">{card.crop.nameHi}</p>
           {card.kind === "price" ? (
-            <p className="fa-price" lang="en" data-testid="price" aria-label={`₹${card.priceText} ${card.unitHi}`}>
-              ₹<CountUp text={card.priceText} />
+            <p
+              className="fa-price"
+              lang="en"
+              data-testid="price"
+              aria-label={`₹${card.priceText} ${card.unitHi}`}
+              style={{ ["--n" as string]: card.priceText.length + 1 }}
+            >
+              <span className="fa-price-num">
+                ₹<CountUp text={card.priceText} />
+              </span>
               <small lang="hi">{card.unitHi}</small>
             </p>
           ) : (
@@ -82,7 +91,10 @@ export function PriceAnswer({ card }: { card: PriceCard | NoPriceCard }) {
           </div>
         </dl>
       ) : (
-        <p className="fa-noprice">किसी मंडी से इसका सही भाव हमारे पास नहीं आया है.</p>
+        <p className="fa-noprice">
+          <StateArt mood="puzzled" className="fa-noprice-art" />
+          <span>किसी मंडी से इसका सही भाव हमारे पास नहीं आया है.</span>
+        </p>
       )}
       {card.kind === "price" && card.staleLabelHi && <p className="fa-stale">{card.staleLabelHi}</p>}
     </section>

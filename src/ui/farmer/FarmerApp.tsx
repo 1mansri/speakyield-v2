@@ -19,6 +19,8 @@ import { MicExplainer } from "./screens/MicExplainer";
 import { Welcome } from "./screens/Welcome";
 import { askPrice, ensureSession, sendVoice, type TurnOutcome } from "./turnClient";
 import { ArtDefs } from "./art/parts";
+import { StateArt, type StateMood } from "./art/StateArt";
+import { WelcomeArt } from "./art/WelcomeArt";
 import { WidePane } from "./layout/WidePane";
 
 const loadStory = () => import("./screens/Story");
@@ -40,7 +42,7 @@ type View =
   | { name: "story" }
   | { name: "home" }
   | { name: "answer"; card: PriceCard | NoPriceCard; nextActions: TurnResponse["nextActions"] }
-  | { name: "choose"; titleHi: string }
+  | { name: "choose"; titleHi: string; missed?: boolean }
   | { name: "explainer" };
 
 type TapOnly = null | "denied" | "unavailable" | "voice_down" | "off";
@@ -119,7 +121,10 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
       setMessage(null);
       setMicHint(null);
       const card = response.card;
-      if (card.kind === "choose_crop") setView({ name: "choose", titleHi: card.titleHi });
+      if (card.kind === "choose_crop") {
+        const missed = card.reason === "not_understood" || card.reason === "not_understood_again";
+        setView({ name: "choose", titleHi: card.titleHi, missed });
+      }
       else setView({ name: "answer", card, nextActions: response.nextActions });
 
       const firstPrice = card.kind !== "choose_crop" && !mem().firstPriceHeard;
@@ -328,9 +333,11 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
     </div>
   );
 
+  const mood = message ? moodOf(message) : null;
   const band = message && (
-    <p className="fa-message" role="status" data-testid="message">
-      {message}
+    <p className="fa-message" role="status" data-testid="message" data-mood={mood ?? "none"}>
+      {mood && <StateArt mood={mood} className="fa-message-art" />}
+      <span>{message}</span>
     </p>
   );
 
@@ -398,6 +405,9 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
           {header(true)}
           <PriceAnswer card={view.card} />
           {band}
+          <div className="fa-band fa-answer-band" aria-hidden="true">
+            <WelcomeArt className="fa-band-art" />
+          </div>
           <div className="fa-spacer" />
           {voiceOn ? (
             mic({ before: replayButton, after: <div className="fa-micside-col">{actions}</div> })
@@ -413,9 +423,12 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
     }
     case "choose":
       body = (
-        <div className="fa-screen">
+        <div className="fa-screen fa-choose">
           {header(true)}
-          <h2 className="fa-title">{view.titleHi}</h2>
+          <div className="fa-title-row">
+            {view.missed && <StateArt mood="puzzled" className="fa-title-art" />}
+            <h2 className="fa-title">{view.titleHi}</h2>
+          </div>
           {tiles(crops)}
           {band}
           <div className="fa-spacer" />
@@ -437,7 +450,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
         </div>
       ) : (
         // Screen 12: tap-only, the same cards with every crop.
-        <div className="fa-screen fa-home" data-testid="tap-only">
+        <div className="fa-screen fa-home fa-taponly" data-testid="tap-only">
           {header(false)}
           {band}
           <h2 className="fa-title">फ़सल की फ़ोटो दबाइए:</h2>
@@ -459,6 +472,15 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
       </main>
     </div>
   );
+}
+
+/** Which drawing goes with a message: a miss, photos only, or no network (docs/03 error states). */
+function moodOf(text: string): StateMood | null {
+  if (text === PHRASES.noSpeech) return "puzzled";
+  if (text === PHRASES.micBlocked || text === PHRASES.voiceDown) return "nomic";
+  if (text === PHRASES.tapAPhoto || text === PHRASES.help || text === PHRASES.greeting) return null;
+  // Everything else is a failed turn: the server could not be reached or could not answer.
+  return "nosignal";
 }
 
 function BackGlyph() {

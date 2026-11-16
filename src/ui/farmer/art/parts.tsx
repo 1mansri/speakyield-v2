@@ -193,12 +193,12 @@ export function Trellis({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   );
 }
 
-/** A basket of parwal. */
-export function Basket({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+/** A basket of parwal; `empty` when there is nothing to show. */
+export function Basket({ x, y, s = 1, empty = false }: { x: number; y: number; s?: number; empty?: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M-30 -30C-22 -50 22 -50 30 -30Z" fill={PATTA} />
-      <path d="M-30 -30C-22 -50 22 -50 30 -30Z" fill="url(#fa-scales)" />
+      {!empty && <path d="M-30 -30C-22 -50 22 -50 30 -30Z" fill={PATTA} />}
+      {!empty && <path d="M-30 -30C-22 -50 22 -50 30 -30Z" fill="url(#fa-scales)" />}
       <path d="M-38 -30H38L28 0H-28Z" fill={SINDOOR} />
       <path d="M-34 -18H34" strokeWidth="2" />
     </g>
@@ -280,6 +280,34 @@ export function Milestone({ x, y }: { x: number; y: number }) {
     <g transform={`translate(${x} ${y})`}>
       <path d="M-26 0V-48a26 26 0 0 1 52 0V0Z" fill={CHUNA} />
       <path d="M-26 -42v-6a26 26 0 0 1 52 0v6Z" fill={HALDI} />
+    </g>
+  );
+}
+
+/** The landing frieze's tree: a round green crown with chuna leaves and a haldi centre. */
+export function Tree({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  const leaves = [0, 60, 120, 180, 240, 300].map((r) => (
+    <path key={r} d="M0 -196C-12 -184 -12 -170 0 -160C12 -170 12 -184 0 -196Z" fill={CHUNA} transform={`rotate(${r} 0 -160)`} />
+  ));
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-11 0C-8 -44 -8 -70 -12 -104M11 0C8 -44 8 -70 12 -104" />
+      <path d="M-4 -8V-96M4 -8V-96" strokeWidth="1.6" />
+      <circle cx="0" cy="-160" r="64" fill={PATTA} />
+      <circle cx="0" cy="-160" r="54" />
+      {leaves}
+      <circle cx="0" cy="-160" r="10" fill={HALDI} />
+    </g>
+  );
+}
+
+/** The landing frieze's indigo bird. */
+export function Bird({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-22 0C-20 -19 10 -21 22 -7L36 -11L27 0C19 15 -9 15 -22 0Z" fill={NEEL} />
+      <circle cx="16" cy="-6" r="2.4" fill={CHUNA} />
+      <path d="M-22 0L-44 -9M-22 2L-46 4M-22 4L-42 15" />
     </g>
   );
 }
