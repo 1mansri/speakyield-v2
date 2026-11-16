@@ -1388,6 +1388,31 @@
   .fa-facts dd {
     font-size: 18px;
   }
+  /* listening: the label stands clear of the level ring */
+  .fa-micstack:has(.fa-mic[data-state="listening"]) {
+    gap: 24px;
+  }
+  /* the mic explainer: the drawn prompt on the left, the spoken line and the buttons on the right */
+  .fa-explainer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "pic bubble" "pic actions";
+  }
+  .fa-explainer .fa-bubble-static {
+    grid-area: bubble;
+    font-size: 18px;
+    margin-bottom: 14px;
+  }
+  .fa-explainer-pic {
+    grid-area: pic;
+  }
+  .fa-explainer-actions {
+    grid-area: actions;
+    align-self: end;
+  }
+  .fa-explainer .fa-btn-tall {
+    min-height: 60px;
+  }
 }
 
 /* ---------- reduced motion (docs/03): nothing moves; the story's scenes are still and cross-fade;
