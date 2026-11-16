@@ -49,7 +49,7 @@ A reviewer gives the page about a minute and must leave knowing what the product
 | 5a | What works today | Ask, Compare, Sell in the web app, each shown with the real app screen (the actual components, not a mock-up), and marked live or coming next, truthfully |
 | 6 | Live proof | Today's real price for one crop from the app's own price endpoint, with market, date and source; says so plainly when no price is available |
 | 7 | Why a phone call | For many Bihar farmers a call is the only interface that works: no reading, no typing, no app, any phone. Supported by sourced figures only. Then what already holds today: voice in Hindi, a weak signal and a cheap phone are enough, every price carries its source |
-| 8 | For buyers and FPOs | What a buyer gets, how approval works, "Join as a buyer" |
+| 8 | For buyers and FPOs | What a buyer gets, how approval works, "Join as a buyer". Until `/buyer` exists (Phase 3), the button opens an email to the contact address with the subject "Buyer interest" (team choice, 16 Nov 2026) |
 | 9 | Where we are and what comes next | A short roadmap in three steps: live now (web app, real prices, voice) → next (selling and verified buyers) → the phone-call agent with the conference call. Each step says built, in progress or planned. No dates the team has not committed to, no invented user counts, awards or partner logos |
 | 10 | Team and contact | "Team SpeakYield", Samastipur, Bihar, and the contact email `kumardurgesh.web@gmail.com` as a `mailto:` link. No individual names and no photographs of team members (team choice, 16 Nov 2026) |
 | 11 | Footer | FAQ, privacy notice, image credits |
@@ -77,7 +77,7 @@ Then two plain sections: the doorstep demo (a sun-shaped बोलिए button 
 Honesty rules that apply here as everywhere:
 - km 3 and km 9 are storytelling stops, not surveyed locations of those farmers. Do not caption them as places where the farmers live.
 - Every rupee figure in the demo sections carries the नमूना / illustrative stamp, or is replaced by a live value fetched from the app's own price endpoint with its market, date and source. Never show an unlabelled invented number.
-- Only "IIT Kharagpur" as the team's institution.
+- No institution is named on the page; the team is "Team SpeakYield", Samastipur, Bihar (team choice, 16 Nov 2026).
 
 ## Visual identity (shared with the farmer app since D40)
 
