@@ -42,7 +42,25 @@ export function RoadMotion(props: {
     let cancelled = false;
     const cleanups: (() => void)[] = [];
 
-    void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
+    // GSAP is fetched once the page has loaded and the main thread is idle, so it never competes
+    // with the first paint; the road is built only when it comes within a quarter screen of the
+    // viewport, so a phone does not pay for it before anyone scrolls, and the switch from the list
+    // to the stage happens off-screen (web-perf, Lighthouse 16 Nov 2026). Until then the road is
+    // the stacked list, which is a complete page on its own.
+    const whenIdle = (run: () => void) => {
+      const go = () => {
+        if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 2500 });
+        else setTimeout(run, 200);
+      };
+      if (document.readyState === "complete") go();
+      else window.addEventListener("load", go, { once: true });
+    };
+
+    const load = () => Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
+    let loading: ReturnType<typeof load> | null = null;
+    const fetchGsap = () => (loading ??= load());
+
+    const start = () => fetchGsap().then(([{ gsap }, { ScrollTrigger }]) => {
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
       const $ = <T extends Element>(s: string) => road.querySelector<T>(s)!;
@@ -59,8 +77,10 @@ export function RoadMotion(props: {
       const prev = $<HTMLButtonElement>("[data-prev]");
       const next = $<HTMLButtonElement>("[data-next]");
       const nextLab = $<HTMLElement>("[data-next-label]");
+      // The travelled road is not a scroll region: it loses its keyboard stop, role and label.
       art.removeAttribute("tabindex");
       art.removeAttribute("role");
+      art.removeAttribute("aria-label");
       $$("svg.lp-frieze path, svg.lp-frieze circle, svg.lp-frieze ellipse, svg.lp-frieze line").forEach((e) => e.setAttribute("pathLength", "1"));
 
       let s = 1;
@@ -196,6 +216,30 @@ export function RoadMotion(props: {
 
       cleanups.push(() => ctx.revert());
     });
+
+    whenIdle(() => {
+      if (!cancelled) void fetchGsap();
+    });
+    let started = false;
+    const begin = () => {
+      if (started || cancelled) return;
+      started = true;
+      void start();
+    };
+    if (q.has("step") || !("IntersectionObserver" in window)) {
+      whenIdle(begin);
+    } else {
+      const near = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          near.disconnect();
+          whenIdle(begin);
+        },
+        { rootMargin: "0px 0px 25% 0px" },
+      );
+      near.observe(road);
+      cleanups.push(() => near.disconnect());
+    }
 
     return () => {
       cancelled = true;
