@@ -9,7 +9,8 @@ import { RoadMotion } from "./RoadMotion";
  * slate and frieze, rendered on the server so every word is in the HTML (docs/12 §2). RoadMotion
  * adds the scrubbed journey when JavaScript, motion and a tall enough screen allow; otherwise this
  * is the stacked list of stops with the whole frieze in a side-scrolling strip (docs/10 "Fallback").
- * The km 3 and km 9 stops are storytelling stops, not where those farmers live (docs/10).
+ * The km 3 and km 9 stops are storytelling stops, not where those farmers live (docs/10). The farmers
+ * are not named until their consent to it is recorded (docs/10 "People").
  */
 function Stop(props: { km: string; kmHi?: boolean; place: string; art?: ReactNode; children: ReactNode; on?: boolean }) {
   return (
@@ -43,12 +44,12 @@ export function Road() {
               बारह किलोमीटर
             </h2>
             <p className="lp-stop__lede">Twelve kilometres to learn one number.</p>
-            <p>Jay Kishor Singh farms 2 bigha in Malti. He loads his parwal for the Bazar Samiti in Samastipur, 12 km away. He does not know today&rsquo;s price.</p>
+            <p>A farmer in Malti with 2 bigha of land loads his parwal for the Bazar Samiti in Samastipur, 12 km away. He does not know today&rsquo;s price.</p>
           </Stop>
           <Stop km="km 3" place="On the road" art={<StopCart />}>
             <h2>The fare is already running.</h2>
             <p>A round trip to the mandi costs ₹100–200, spent before anyone knows what the crop will fetch.</p>
-            <p>Kundan Kumar of Malti takes this road with cauliflower from 2.5 bigha. He sold it at ₹15 a kg.</p>
+            <p>Another farmer from Malti takes this road with cauliflower from 2.5 bigha. He sold it at ₹15 a kg.</p>
           </Stop>
           <Stop km="km 6" place="Halfway">
             <h2>Still no rate.</h2>
@@ -56,7 +57,7 @@ export function Road() {
           </Stop>
           <Stop km="km 9" place="Nearly there" art={<StopGate />}>
             <h2>Everyone is headed for the same gate.</h2>
-            <p>Deepmala Kumari farms 4 bigha in Karua. She sold her okra at ₹20 a kg, at this one market.</p>
+            <p>A farmer from Karua with 4 bigha sold her okra at ₹20 a kg, at this one market.</p>
             <p>All three farmers we interviewed in Samastipur sell at this mandi.</p>
           </Stop>
           <Stop km="km 12" place="Bazar Samiti, Samastipur" art={<StopSold />}>
@@ -64,7 +65,7 @@ export function Road() {
             <p>The price reaches him only here, with the parwal already at the gate. He sells at ₹20 a kg.</p>
             <blockquote lang="hi">
               &ldquo;उचित दाम नहीं मिल पाता है।&rdquo;
-              <span lang="en">&ldquo;We don&rsquo;t get a fair price.&rdquo; Jay Kishor Singh</span>
+              <span lang="en">&ldquo;We don&rsquo;t get a fair price.&rdquo; A farmer in Malti</span>
             </blockquote>
           </Stop>
           <Stop km="बिक्री के बाद" kmHi place="After the sale">

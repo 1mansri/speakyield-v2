@@ -10,7 +10,7 @@ export const config = {
   landing: {
     /**
      * The crop whose real price the landing page shows (docs/10 section 6), for the default village.
-     * Cauliflower: Kundan Kumar's crop, and the one the markets linked to Malti report most often
+     * Cauliflower: a Malti interviewee's crop, and the one the markets linked to Malti report most often
      * (eval/price-coverage.md, 9-15 Nov 2026); parwal is rarely in the feed.
      */
     liveCropSlug: "phool-gobhi",

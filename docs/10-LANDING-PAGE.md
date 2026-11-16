@@ -56,7 +56,7 @@ A reviewer gives the page about a minute and must leave knowing what the product
 
 Writing: plain English for reviewers, with the Hindi words the product uses (बोलिए, भाव) kept as they are. Short sentences, no slogans, no claims the team cannot show.
 
-People: **no photographs of farmers anywhere on the page.** The farmers at the stops are the drawn Mithila-manner characters. Quotes from the interviews stay as text. `farmer1.jpg`, `farmer2.jpg`, `farmer3.jpg` and `jay.jpg` are not copied into `public/`.
+People: **no names of the interviewed farmers on the page until their consent is recorded** (team choice, 16 Nov 2026; consent is still open, `RESEARCH.md` §10.4). The page says "a farmer in Malti", "another farmer from Malti" and "a farmer from Karua"; the facts and the quote stay. The names in the stop table below return to the page once consent is recorded. **No photographs of farmers anywhere on the page.** The farmers at the stops are the drawn Mithila-manner characters. Quotes from the interviews stay as text. `farmer1.jpg`, `farmer2.jpg`, `farmer3.jpg` and `jay.jpg` are not copied into `public/`.
 
 ## The story, stop by stop
 

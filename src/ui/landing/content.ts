@@ -109,7 +109,7 @@ export const CALL = {
     { title: "Greeted by name", text: "The agent will know the number and greet the farmer by name, in Hindi." },
     { title: "Live mandi prices", text: "It will check today's mandi prices for the crop the farmer wants to sell." },
     { title: "The best verified buyer", text: "It will work out which verified buyer leaves the farmer the most money after transport and fees." },
-    { title: "A call to the buyer", text: "It will call that buyer." },
+    { title: "A call to the buyer", text: "It will call that buyer and say which crop is for sale, how much, and from which village." },
     { title: "One call, one order", text: "It will join the farmer and the buyer on one call and place the order." },
   ],
   needs: "Before the call can work, farmers need to register once with their phone number, buyers need to be verified, and the phone line needs a conference bridge. Each comes after the web app.",
