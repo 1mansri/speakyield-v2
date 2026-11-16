@@ -22,22 +22,36 @@ Approved by the team on 14 Nov 2026 after two rounds of design drafts. The appro
 
 The web app manifest's `start_url` is `/app`. Every QR code and link given to a farmer points to `/app`.
 
-## Page structure (D41)
+## The vision the page speaks (D42)
+
+The page is led by the team's vision, in the team's words (16 Nov 2026):
+
+> SpeakYield is a voice agent that farmers reach with an ordinary phone call. A farmer registers once with their phone number. After that, whenever they call, the agent recognises the number, greets them by name and talks with them in Hindi. When they want to sell (or buy), the agent checks live mandi prices, works out which buyer would leave them the most money after transport and fees, and calls that verified buyer. It then joins the farmer and the buyer on one conference call and places the order. The farmer doesn't need to read, type or install an app. For many Bihar farmers, a phone call is the only "interface" that works.
+
+The phone call is not built yet. The page therefore says two things and never blurs them:
+
+- **Where we are going:** the phone-call agent above, written in the future or as "we are building". Never "farmers call", "the agent calls the buyer" or any other present-tense claim for something that does not exist, and no phone number to dial until one works.
+- **What works today:** the same brain, live now in a browser: real mandi prices, voice in Hindi, the net-in-hand comparison and listings as each is finished. Everything in this group can be tried from the page.
+
+A short line joins them: the web app is the first channel, and the phone call is the next one on the same core (D26). A reviewer who tries the app and then reads the vision should find no claim they cannot check.
+
+## Page structure (D41, D42)
 
 A reviewer gives the page about a minute and must leave knowing what the product is, that it works, who made it and how to reach them. Order, top to bottom:
 
 | # | Section | What it holds |
 |---|---|---|
 | 1 | Header | Name, "How it works", "For buyers", "FAQ", and the button "Open the app" |
-| 2 | Hero | One sentence saying what SpeakYield is and for whom, one supporting line, the two actions ("Open the app", "Join as a buyer"), and the road frieze at km 0 beside or below it |
+| 2 | Hero | The vision in one sentence: a voice agent that a farmer reaches with an ordinary phone call, in Hindi, with nothing to read, type or install. A supporting line that it is live today as a web app and the phone line is being built. The two actions ("Try what works today" → `/app`, "Join as a buyer"), and the road frieze at km 0 beside or below it |
 | 3 | The road | The 12 km story below, shortened so it never blocks the page: it scrubs on scroll and "Skip the road" jumps to section 4 |
 | 4 | The problem in numbers | Three or four figures, each with its source beside it (the team's interviews or a cited study in `RESEARCH.md`). No figure without a source |
-| 5 | How it works | Ask, Compare, Sell: three steps, each shown with the real app screen (the actual components, not a mock-up) |
+| 5 | The call, step by step (the vision) | The future phone call drawn as a sequence with the Mithila characters: the farmer calls → the agent knows the number and greets by name → checks live prices → works out which verified buyer leaves the most money after transport and fees → calls that buyer → joins both on one call and places the order. Headed "What we are building" |
+| 5a | What works today | Ask, Compare, Sell in the web app, each shown with the real app screen (the actual components, not a mock-up), and marked live or coming next, truthfully |
 | 6 | Live proof | Today's real price for one crop from the app's own price endpoint, with market, date and source; says so plainly when no price is available |
-| 7 | Built for the village | Voice in Hindi, no sign-in for farmers, works on a weak signal and a cheap phone, every price carries its source; the phone call as the next channel |
+| 7 | Why a phone call | For many Bihar farmers a call is the only interface that works: no reading, no typing, no app, any phone. Supported by sourced figures only. Then what already holds today: voice in Hindi, a weak signal and a cheap phone are enough, every price carries its source |
 | 8 | For buyers and FPOs | What a buyer gets, how approval works, "Join as a buyer" |
-| 9 | Where we are | An honest status line: what is built and live, the pilot village, what comes next. No invented user counts, awards or partner logos |
-| 10 | Team and contact | Who the team is, "IIT Kharagpur" as the institution, a contact address, the challenge name |
+| 9 | Where we are and what comes next | A short roadmap in three steps: live now (web app, real prices, voice) → next (selling and verified buyers) → the phone-call agent with the conference call. Each step says built, in progress or planned. No dates the team has not committed to, no invented user counts, awards or partner logos |
+| 10 | Team and contact | "Team SpeakYield", Samastipur, Bihar, and the contact email `kumardurgesh.web@gmail.com` as a `mailto:` link. No individual names and no photographs of team members (team choice, 16 Nov 2026) |
 | 11 | Footer | FAQ, privacy notice, image credits |
 
 Writing: plain English for reviewers, with the Hindi words the product uses (बोलिए, भाव) kept as they are. Short sentences, no slogans, no claims the team cannot show.
