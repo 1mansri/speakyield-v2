@@ -87,8 +87,13 @@ export async function requestEarlyAccess(deps: RequestEarlyAccessDeps, input: Ea
     receivedAt: now.toISOString(),
   };
   try {
-    const [mine = 0, everyone = 0] = await deps.limiter.hit([`early-access:${input.senderKey}`, "early-access:all"], hourStart(now));
-    if (mine > deps.perSenderPerHour || everyone > deps.perHourAll) return { kind: "too_many" };
+    // The sender's own limit first: a request it refuses never counts toward everyone's, so one
+    // sender cannot use up the shared limit and lock everyone else out.
+    const window = hourStart(now);
+    const [mine = 0] = await deps.limiter.hit([`early-access:${input.senderKey}`], window);
+    if (mine > deps.perSenderPerHour) return { kind: "too_many" };
+    const [everyone = 0] = await deps.limiter.hit(["early-access:all"], window);
+    if (everyone > deps.perHourAll) return { kind: "too_many" };
     await deps.repo.save(request);
     return { kind: "received" };
   } catch {

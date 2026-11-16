@@ -88,6 +88,12 @@ describe("requestEarlyAccess", () => {
     expect(deps.repo.rows.size).toBe(4);
   });
 
+  it("does not let one sender's refused requests use up everyone's limit", async () => {
+    const deps = fresh();
+    for (let i = 0; i < 20; i++) await requestEarlyAccess(deps, { ...valid, requestId: `req-spam-${i}`, senderKey: "spammer" });
+    expect(await requestEarlyAccess(deps, { ...valid, requestId: "req-honest", senderKey: "honest" })).toEqual({ kind: "received" });
+  });
+
   it("counts requests that arrive at the same moment exactly: never more than the limit get through", async () => {
     const deps = { ...fresh(), perHourAll: 100 };
     const results = await Promise.all(Array.from({ length: 8 }, (_, i) => requestEarlyAccess(deps, { ...valid, requestId: `req-race-${i}` })));
