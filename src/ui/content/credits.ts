@@ -48,10 +48,10 @@ export const CROP_PHOTO_CREDITS: Record<string, { file: string; source: string; 
   },
   makka: {
     file: "/crops/makka.webp",
-    source: "https://commons.wikimedia.org/wiki/File:%22Maize_of_Salem%22.jpg",
-    author: "Thamizhpparithi Maari",
-    licence: "CC BY-SA 3.0",
-    licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+    source: "https://commons.wikimedia.org/wiki/File:CORN_HARVEST_ear_cu_(48981111526).jpg",
+    author: "Alabama Extension (Katie Nichols)",
+    licence: "CC0 1.0",
+    licenceUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
   },
 };
 
