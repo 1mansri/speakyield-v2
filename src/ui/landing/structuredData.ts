@@ -17,7 +17,6 @@ export function homeGraph() {
         name: SITE.team,
         url,
         email: SITE.email,
-        address: { "@type": "PostalAddress", addressLocality: "Samastipur", addressRegion: "Bihar", addressCountry: "IN" },
       },
       {
         "@type": "WebSite",

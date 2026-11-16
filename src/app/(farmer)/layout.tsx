@@ -3,7 +3,7 @@ import "../globals.css";
 
 export const metadata: Metadata = {
   title: "SpeakYield",
-  description: "SpeakYield: a Hindi voice-first app that tells Samastipur farmers today's mandi price and where they keep the most money.",
+  description: "SpeakYield: a Hindi voice-first app that tells farmers today's mandi price and where they keep the most money.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

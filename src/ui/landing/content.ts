@@ -17,9 +17,8 @@ export const SITE = {
   nameHi: "बोलकर बेचें",
   /** The one fixed description (docs/12 §3.5). */
   description:
-    "SpeakYield is a Hindi voice agent for smallholder farmers in Bihar. It works today as a web app with real mandi prices; a phone line that farmers can call is being built.",
+    "SpeakYield is a Hindi voice agent for smallholder farmers. It works today as a web app with real mandi prices; a phone line that farmers can call is being built.",
   team: "Team SpeakYield",
-  place: "Samastipur, Bihar",
   email: "support@speakyield.tech",
 } as const;
 
@@ -50,7 +49,7 @@ export const PAGE = {
   problem: {
     title: { hi: "12 किमी", en: "12 km" },
     line: { hi: "आज भाव मंडी के गेट पर ही पता चलता है।", en: "Today the price is known only at the mandi gate." },
-    note: { hi: "मालती गाँव से समस्तीपुर मंडी, किसानों से बातचीत", en: "Malti village to Samastipur mandi, from our interviews" },
+    note: { hi: "किसानों से हमारी बातचीत", en: "From our interviews with farmers" },
   },
   live: {
     tag: { hi: "आज चालू", en: "Live today" },
@@ -105,7 +104,7 @@ export const PAGE = {
     },
   },
   footer: {
-    place: { hi: "SpeakYield, समस्तीपुर, बिहार", en: "SpeakYield, Samastipur, Bihar" },
+    place: { hi: "SpeakYield", en: "SpeakYield" },
   },
 } as const;
 
@@ -145,20 +144,20 @@ export const PRIVACY =
  */
 export const FAQ = {
   title: "Questions about SpeakYield",
-  titleHi: "बोलकर बेचें: आम सवाल",
+  titleHi: "SpeakYield: आम सवाल",
   lead: "Plain answers about what works today, what we are building and where the prices come from.",
   items: [
     {
       q: "What is SpeakYield?",
-      a: "SpeakYield is a Hindi voice agent for smallholder farmers in Bihar. Today it is a web app: a farmer asks for a crop's price aloud or taps its photo, and hears today's mandi price with its market, date and source. We are building a version that farmers will reach with an ordinary phone call.",
-      qHi: "बोलकर बेचें क्या है?",
-      aHi: "बोलकर बेचें बिहार के छोटे किसानों के लिए हिंदी में बोलने वाला सहायक है। आज यह एक वेब ऐप है: किसान फ़सल का भाव बोलकर पूछता है या फ़सल की फ़ोटो दबाता है, और मंडी का नाम, तारीख़ और स्रोत के साथ आज का भाव सुनता है। हम इसे ऐसा बना रहे हैं कि किसान इसे साधारण फ़ोन कॉल से इस्तेमाल कर सकें।",
+      a: "SpeakYield is a Hindi voice agent for smallholder farmers. Today it is a web app: a farmer asks for a crop's price aloud or taps its photo, and hears today's mandi price with its market, date and source. We are building a version that farmers will reach with an ordinary phone call.",
+      qHi: "SpeakYield क्या है?",
+      aHi: "SpeakYield छोटे किसानों के लिए हिंदी में बोलने वाला सहायक है। आज यह एक वेब ऐप है: किसान फ़सल का भाव बोलकर पूछता है या फ़सल की फ़ोटो दबाता है, और मंडी का नाम, तारीख़ और स्रोत के साथ आज का भाव सुनता है। हम इसे ऐसा बना रहे हैं कि किसान इसे साधारण फ़ोन कॉल से इस्तेमाल कर सकें।",
     },
     {
       q: "Who is it for?",
-      a: "Smallholder farmers in Samastipur, Bihar, starting with villages around Malti. Buyers and farmer producer organisations will use it to find crops once selling goes live.",
+      a: "Smallholder farmers. Buyers and farmer producer organisations will use it to find crops once selling goes live.",
       qHi: "यह किसके लिए है?",
-      aHi: "समस्तीपुर, बिहार के छोटे किसानों के लिए, शुरुआत मालती के आसपास के गाँवों से। बिक्री शुरू होने पर ख़रीदार और किसान उत्पादक संगठन भी इससे फ़सल ढूँढ सकेंगे।",
+      aHi: "समस्तीपुर, छोटे किसानों के लिए, शुरुआत मालती के आसपास के गाँवों से। बिक्री शुरू होने पर ख़रीदार और किसान उत्पादक संगठन भी इससे फ़सल ढूँढ सकेंगे।",
     },
     {
       q: "Is it free for farmers?",
@@ -204,9 +203,9 @@ export const FAQ = {
     },
     {
       q: "Who built it, and how can I reach you?",
-      a: "Team SpeakYield, in Samastipur, Bihar. Write to support@speakyield.tech, or fill in the early-access form on the home page.",
+      a: "Team SpeakYield. Write to support@speakyield.tech, or fill in the early-access form on the home page.",
       qHi: "इसे किसने बनाया, और संपर्क कैसे करें?",
-      aHi: "टीम बोलकर बेचें (SpeakYield), समस्तीपुर, बिहार। ईमेल: support@speakyield.tech, या होम पेज पर फ़ॉर्म भरिए।",
+      aHi: "टीम SpeakYield। ईमेल: support@speakyield.tech, या होम पेज पर फ़ॉर्म भरिए।",
     },
   ],
 } as const;

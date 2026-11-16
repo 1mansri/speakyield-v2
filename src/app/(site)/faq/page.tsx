@@ -22,10 +22,10 @@ export default function FaqPage() {
       <JsonLd data={faqGraph()} />
       <header className="site-head">
         <Link className="mark" href="/">
-          SpeakYield <small lang="hi">{SITE.nameHi}</small>
+          SpeakYield
         </Link>
         <a className="btn" href="/#early-access">
-          Get early access
+          Join
         </a>
       </header>
       <main id="main">
@@ -70,7 +70,7 @@ export default function FaqPage() {
         </div>
       </main>
       <footer className="site-foot">
-        <span>SpeakYield, Samastipur, Bihar</span>
+        <span>SpeakYield</span>
         <span>{SITE.email}</span>
       </footer>
     </div>
