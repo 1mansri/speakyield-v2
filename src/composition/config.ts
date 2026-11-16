@@ -77,9 +77,14 @@ export const config = {
       timeoutMs: 6_000,
     },
     tts: {
-      /** bulbul:v3 is the stable API default; "ishita" is a female voice in the docs' own examples. */
-      model: "bulbul:v3",
-      speaker: "ishita",
+      /**
+       * bulbul:v4-flash, Sarvam's newest model (D43): "aparna_hi_customer" is the docs' first choice
+       * for Hindi customer care (female, warm), replacing bulbul:v3 "ishita", which the team found
+       * stiff (docs.sarvam.ai text-to-speech best practices, read 16 Nov 2026). v4-flash takes the
+       * same request fields used here (pace 0.5-2.0, aac, 16 kHz) and costs a third of v3.
+       */
+      model: "bulbul:v4-flash",
+      speaker: "aparna_hi_customer",
       /** A little slower than normal for first-time listeners; to be tuned with Samastipur farmers. */
       pace: 0.9,
       /** AAC at 16 kHz: about 9 KB per spoken second, inside the 80 KB reply budget (docs/12 §5). */
@@ -102,6 +107,12 @@ export const config = {
      */
     storyPace: 1.1,
     storyBitrateKbps: 32,
+    /**
+     * The farmer's lines in the story are spoken by a man's conversational voice, so the farmer and
+     * the phone are two characters (D43). Same model as the replies; Sarvam's v3 Hindi male pick
+     * "ashutosh" in its v4-flash conversational form.
+     */
+    storyFarmerSpeaker: "ashutosh_hi_conversational",
     /** The crop lexicon is re-read from the database this often (aliases change only on seed). */
     lexiconTtlMs: 10 * 60 * 1000,
   },

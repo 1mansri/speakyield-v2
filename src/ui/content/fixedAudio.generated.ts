@@ -3,98 +3,98 @@
 import type { FixedAudio } from "./fixedAudio";
 
 export const FIXED_AUDIO: FixedAudio = {
-  "voiceId": "sarvam:bulbul:v3:ishita:pace0.9:aac16000",
+  "voiceId": "sarvam:bulbul:v4-flash:aparna_hi_customer:pace0.9:aac16000",
   "phrases": {
     "greeting": {
-      "hash": "0f34a417254780983dd3e48872fd4ad394507d6cad1964d7e7f61d2420946602",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/0f34a417254780983dd3e48872fd4ad394507d6cad1964d7e7f61d2420946602.aac"
+      "hash": "5264e98b38014810123301fa49777fffd1ae4067ae02ac36d9336a5df5a09429",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/5264e98b38014810123301fa49777fffd1ae4067ae02ac36d9336a5df5a09429.aac"
     },
     "tapAPhoto": {
-      "hash": "7f9c2b6a348dab30b48de105171e1fc85fdaee93ad61314a0ff019e0cc3b4656",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/7f9c2b6a348dab30b48de105171e1fc85fdaee93ad61314a0ff019e0cc3b4656.aac"
+      "hash": "8276ca881b007c723b4426e3e342fd098eda06a91f13ad0d9f177b6719297e69",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/8276ca881b007c723b4426e3e342fd098eda06a91f13ad0d9f177b6719297e69.aac"
     },
     "tryVoice": {
-      "hash": "a7621dd4407943f8bda44df983932010af6437c59236bd80a909722816d2d69b",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/a7621dd4407943f8bda44df983932010af6437c59236bd80a909722816d2d69b.aac"
+      "hash": "dc8ab936a4550400176ea2dbbf6e649562396362cac5f20a14cc93e66e5897a7",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/dc8ab936a4550400176ea2dbbf6e649562396362cac5f20a14cc93e66e5897a7.aac"
     },
     "micExplainer": {
-      "hash": "3b93720190502ccbf50e5462f594a22cc71a27d43f04ec18767035fe7defc0a0",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/3b93720190502ccbf50e5462f594a22cc71a27d43f04ec18767035fe7defc0a0.aac"
+      "hash": "8aff62c7c271420a3d71ae06f04f28b311eb951581e49a6896bad0ac74cd4d83",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/8aff62c7c271420a3d71ae06f04f28b311eb951581e49a6896bad0ac74cd4d83.aac"
     },
     "noSpeech": {
-      "hash": "922ca5a01d25cd263a741b30beac584d91f90ac354e38a0568f0d171e9a2b652",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/922ca5a01d25cd263a741b30beac584d91f90ac354e38a0568f0d171e9a2b652.aac"
+      "hash": "a2d985c670afe3691a8883d4e78315577929b68f156d9604cbd47c1b35bf46bb",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/a2d985c670afe3691a8883d4e78315577929b68f156d9604cbd47c1b35bf46bb.aac"
     },
     "micBlocked": {
-      "hash": "0161b94826eea698679a4f2e9722a91a09083030509c753bfa7b8159e908ec20",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/0161b94826eea698679a4f2e9722a91a09083030509c753bfa7b8159e908ec20.aac"
+      "hash": "7e829d78600dbe5d70a3c65b1b9f6df224c5f1702fcde6c211775800fadd4f20",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/7e829d78600dbe5d70a3c65b1b9f6df224c5f1702fcde6c211775800fadd4f20.aac"
     },
     "voiceDown": {
-      "hash": "3a286c0cca8dc307619592a556fda697646e122872759a1fc838194dcf690dfb",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/3a286c0cca8dc307619592a556fda697646e122872759a1fc838194dcf690dfb.aac"
+      "hash": "235fe2aeccef446040727976eee6d3c5be4714799b2113b3e314f8a9c011db80",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/235fe2aeccef446040727976eee6d3c5be4714799b2113b3e314f8a9c011db80.aac"
     },
     "networkError": {
-      "hash": "fca532234b67533d4f1f3a369205cedc880ab8909e08e63f2c8a0d61127e60dd",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/fca532234b67533d4f1f3a369205cedc880ab8909e08e63f2c8a0d61127e60dd.aac"
+      "hash": "92900644dc00a1d20d481ad7a84e49406b12a0ec2fd5dbe273d30accdc521105",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/92900644dc00a1d20d481ad7a84e49406b12a0ec2fd5dbe273d30accdc521105.aac"
     },
     "help": {
-      "hash": "75a5efd3ea6d4019e7424598ce0291fe0dbd3cbd9ad6ddeae33a0c7b233f5afe",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/75a5efd3ea6d4019e7424598ce0291fe0dbd3cbd9ad6ddeae33a0c7b233f5afe.aac"
+      "hash": "332902115a546ad4d6325b1ebbac1685df9b64b640478e8a2106599700a44391",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/332902115a546ad4d6325b1ebbac1685df9b64b640478e8a2106599700a44391.aac"
     }
   },
   "story": {
-    "hash": "3592ac3dd64cd5652adfd0014ff48b67a8c2b149bae473defcf3a585c477bc72",
-    "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/story/3592ac3dd64cd5652adfd0014ff48b67a8c2b149bae473defcf3a585c477bc72.mp3",
-    "bytes": 95999,
+    "hash": "8df5de52de7a65ce505da465af354720f6fcaee3a87f69ee2d5a68774a24f4a5",
+    "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/story/8df5de52de7a65ce505da465af354720f6fcaee3a87f69ee2d5a68774a24f4a5.mp3",
+    "bytes": 91820,
     "sceneStartsMs": [
       0,
-      6643,
-      10026,
-      14167
+      5737,
+      9823,
+      13040
     ],
     "lines": [
       {
         "scene": 0,
         "startMs": 0,
-        "endMs": 1946
+        "endMs": 3481
       },
       {
         "scene": 0,
-        "startMs": 2146,
-        "endMs": 6223
+        "startMs": 3681,
+        "endMs": 5317
       },
       {
         "scene": 1,
-        "startMs": 6643,
-        "endMs": 7931
+        "startMs": 5737,
+        "endMs": 7743
       },
       {
         "scene": 1,
-        "startMs": 8131,
-        "endMs": 9606
+        "startMs": 7943,
+        "endMs": 9403
       },
       {
         "scene": 2,
-        "startMs": 10026,
-        "endMs": 13747
+        "startMs": 9823,
+        "endMs": 12620
       },
       {
         "scene": 3,
-        "startMs": 14167,
-        "endMs": 16814
+        "startMs": 13040,
+        "endMs": 16420
       },
       {
         "scene": 3,
-        "startMs": 17014,
-        "endMs": 19914
+        "startMs": 16620,
+        "endMs": 19225
       },
       {
         "scene": 3,
-        "startMs": 20114,
-        "endMs": 23896
+        "startMs": 19425,
+        "endMs": 22840
       }
     ],
-    "totalMs": 23896,
+    "totalMs": 22840,
     "bedBelowLu": 20
   }
 };

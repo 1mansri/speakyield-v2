@@ -38,11 +38,11 @@ Evidence and sources: `RESEARCH.md` §11. The rule behind every step: **the farm
 | 5. One guided voice turn | On that first price screen the voice says "अब आप बोलकर पूछिए: आज आलू का भाव क्या है?" and the mic pulses. The first mic tap opens screen 14 (the microphone explainer), then the browser's own prompt, then listening | Teaches tap-and-speak with the exact sentence, after trust is earned |
 | 6. Misses | First miss: the app takes the blame ("मुझसे सुनने में ग़लती हुई"), shows the example sentence again and offers the crop photos. Silence: it offers help. It never repeats the same prompt twice | New users need two or three tries and blame themselves |
 
-**Story script (draft; a Samastipur speaker must read it aloud and women must be among the testers before it ships):**
-1. Scene, a farmer holding a phone: "नमस्ते. यह बोलकर बेचें है. यह सब्ज़ी का मंडी भाव बताता है और माल बेचने में मदद करता है."
-2. Scene, a thumb pressing the red button, the ring pulsing: "बटन दबाइए और पूछिए: आज परवल का भाव क्या है?"
-3. Scene, the price appearing on the screen: "फ़ोन आपको मंडी का भाव बताएगा, मंडी के नाम और तारीख़ के साथ."
-4. Scene, a buyer on a phone call, the farmer's phone ringing: "बेचना हो तो बोलिए, ख़रीदार आपको फ़ोन करेंगे. यह मुफ़्त है. इससे फ़ोन में कुछ ख़राब नहीं होगा. हम कभी OTP, बैंक या आधार की जानकारी नहीं माँगते."
+**Story script (rewritten in everyday Hindi, D43; a Samastipur speaker must read it aloud and women must be among the testers before the field trial). The phone speaks in the app's voice; the farmer's line is in his own, male voice:**
+1. Scene, a farmer holding a phone: "नमस्ते जी! अब भाव जानने के लिए मंडी तक नहीं जाना पड़ेगा. मैं आपको रोज़ का मंडी भाव बताऊँगी."
+2. Scene, a thumb pressing the red button, the ring pulsing: "बस लाल बटन दबाइए और पूछिए," and the farmer: "आज परवल का भाव क्या है?"
+3. Scene, the price appearing on the screen: "मैं भाव बताऊँगी, साथ में मंडी का नाम और तारीख़ भी."
+4. Scene, a buyer on a phone call, the farmer's phone ringing: "जल्द ही आप बोलकर माल भी बेच पाएँगे, ख़रीदार ख़ुद फ़ोन करेंगे. यह मुफ़्त है, और फ़ोन को कोई नुक़सान नहीं होगा. हम कभी OTP, बैंक या आधार की जानकारी नहीं माँगते."
 
 Story rules (D40, replacing the four still scenes of D30): the story is one tall illustrated road that moves upward through four scenes, in the landing page's art.
 

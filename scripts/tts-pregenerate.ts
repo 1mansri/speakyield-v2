@@ -4,10 +4,11 @@
  * 1. The web app's prompts (src/ui/content/phrases.ts), through the same hash cache as live replies.
  * 2. The crop-choice replies (every reason) and the no-price reply for every crop, with the crop list
  *    from the database, so a live turn that says them finds them cached.
- * 3. The first-visit story (D40): every line spoken on its own and trimmed of edge silence, joined
- *    with short pauses (longer between scenes), laid over a quiet background bed at least 15 dB below
- *    the voice (measured as integrated loudness), one MP3 at a speech bitrate, uploaded to blob
- *    storage. Each line's start and end become the bubbles' cue times.
+ * 3. The first-visit story (D40): every line spoken on its own (the farmer's lines in his own voice,
+ *    D43) and trimmed of edge silence, joined with short pauses (longer between scenes), laid over a
+ *    quiet background bed at least 15 dB below the voice (measured as integrated loudness), one MP3
+ *    at a speech bitrate, uploaded to blob storage. Each line's start and end become the bubbles'
+ *    cue times.
  * Writes src/ui/content/fixedAudio.generated.ts (commit it). Needs SARVAM_API_KEY,
  * BLOB_READ_WRITE_TOKEN and DATABASE_URL, and ffmpeg on the PATH for the story.
  * `--story-only` rebuilds only the story and keeps the phrases already listed: no database call.
@@ -55,9 +56,12 @@ function loudness(file: string): number {
   return value;
 }
 
-/** The story hash covers the voice, the format, the pauses, the bed and every line with its speaker. */
+/**
+ * The story hash covers both voices (the phone's and the farmer's, D43), the format, the pauses, the
+ * bed and every line with its speaker.
+ */
 export function storyHash(voiceId: string): string {
-  const shape = `${voiceId}:${STORY_FORMAT}:pause${STORY_LINE_PAUSE_MS}/${STORY_SCENE_PAUSE_MS}:${BED}:-${STORY_BED_BELOW_DB}dB`;
+  const shape = `${voiceId}:farmer=${config.audio.storyFarmerSpeaker}:${STORY_FORMAT}:pause${STORY_LINE_PAUSE_MS}/${STORY_SCENE_PAUSE_MS}:${BED}:-${STORY_BED_BELOW_DB}dB`;
   return speechHash(shape, STORY_LINES.map((l) => `${l.scene}|${l.who}|${l.text}`).join("\n"));
 }
 
@@ -73,7 +77,8 @@ async function buildStory(fixed: ReturnType<typeof container.fixedAudio>): Promi
     const durations: number[] = [];
     for (const [i, line] of STORY_LINES.entries()) {
       const raw = path.join(dir, `raw${i}.wav`);
-      writeFileSync(raw, (await fixed.storyTts.synthesize(line.text)).bytes);
+      const tts = line.who === "farmer" ? fixed.storyFarmerTts : fixed.storyTts;
+      writeFileSync(raw, (await tts.synthesize(line.text)).bytes);
       const trimmed = path.join(dir, `line${i}.wav`);
       run("ffmpeg", ["-v", "error", "-y", "-i", raw, "-af", `aresample=${RATE},aformat=channel_layouts=mono,${TRIM},areverse,${TRIM},areverse`, trimmed]);
       files.push(trimmed);

@@ -96,15 +96,21 @@ const replySpeech = optionalLazy(() => {
   return new CachedTts(voice, audioStore(config.audio.ttsPrefix), new DrizzleTtsCacheRepo(db()));
 });
 
-/** For `pnpm tts:pregenerate`: fixed phrases through the same cache, and the story as WAV to join. */
+/**
+ * For `pnpm tts:pregenerate`: fixed phrases through the same cache, and the story as WAV to join.
+ * Phrases go through the job's speech (same voice and cache, its longer limits): nobody is waiting,
+ * and a farmer's 4 s turn limit made the script fail whenever Sarvam was slow (16 Nov 2026).
+ */
 const fixedAudio = () => {
-  const speech = replySpeech();
+  const speech = jobSpeech();
   const voice = ttsVoice();
   if (!speech || !voice) throw new EnvError("SARVAM_API_KEY and BLOB_READ_WRITE_TOKEN are needed to pre-generate speech");
   return {
     speech,
     voiceId: voice.voiceId,
     storyTts: new SarvamTts({ apiKey: requireEnv("SARVAM_API_KEY"), baseUrl: config.sarvam.baseUrl, ...config.sarvam.tts, pace: config.audio.storyPace, codec: "wav", sampleRateHz: 22_050, timeoutMs: 30_000 }),
+    /** The farmer's own voice for his lines in the story (D43). */
+    storyFarmerTts: new SarvamTts({ apiKey: requireEnv("SARVAM_API_KEY"), baseUrl: config.sarvam.baseUrl, ...config.sarvam.tts, speaker: config.audio.storyFarmerSpeaker, pace: config.audio.storyPace, codec: "wav", sampleRateHz: 22_050, timeoutMs: 30_000 }),
     storyStore: audioStore(config.audio.storyPrefix),
   };
 };
