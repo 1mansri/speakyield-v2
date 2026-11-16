@@ -27,8 +27,8 @@ type Harness = {
 };
 
 const MARKETS = {
-  near: { slug: "market-near", nameHi: "पास", spokenNameHi: "पास वाली", km: 12 },
-  far: { slug: "market-far", nameHi: "दूर (ज़िला)", spokenNameHi: "दूर वाली", km: 40 },
+  near: { slug: "market-near", nameHi: "पास", spokenNameHi: "पास वाली", nameEn: "Near", km: 12 },
+  far: { slug: "market-far", nameHi: "दूर (ज़िला)", spokenNameHi: "दूर वाली", nameEn: "Far", km: 40 },
 };
 
 const harnesses: Record<string, () => Promise<Harness>> = {
@@ -76,13 +76,14 @@ const harnesses: Record<string, () => Promise<Harness>> = {
           { id: 2, slug: "crop-b", nameHi: "फ़सल ब", unitDisplay: "quintal" },
         ],
         candidates,
+        { "village-a": 1, "village-b": 2 },
       ),
       addPrice: async (p) => {
         const m = MARKETS[p.market];
         candidates.push({
           cropSlug: p.crop,
           villageId: 1,
-          market: { slug: m.slug, nameHi: m.nameHi, spokenNameHi: m.spokenNameHi },
+          market: { slug: m.slug, nameHi: m.nameHi, spokenNameHi: m.spokenNameHi, nameEn: m.nameEn },
           roadKm: m.km,
           priceDate: p.date,
           minPaisePerQtl: p.modal,
@@ -188,11 +189,11 @@ for (const [name, make] of Object.entries(harnesses)) {
         expect(await h.quotes.latestForVillage("mango", h.village, FRESH)).toBeNull();
       });
 
-      it("return the only price there is, with the market's written and spoken names", async () => {
+      it("return the only price there is, with the market's written, spoken and English names", async () => {
         await h.addPrice({ crop: "crop-a", market: "near", date: "2026-11-13", source: "agmarknet", modal: 200_000 });
         const r = await h.quotes.latestForVillage("crop-a", h.village, FRESH);
         expect(r?.quote).toEqual({
-          market: { slug: "market-near", nameHi: "पास", spokenNameHi: "पास वाली" },
+          market: { slug: "market-near", nameHi: "पास", spokenNameHi: "पास वाली", nameEn: "Near" },
           roadKm: 12,
           priceDate: "2026-11-13",
           minPaisePerQtl: 200_000,
@@ -223,6 +224,14 @@ for (const [name, make] of Object.entries(harnesses)) {
       it("use the market's newest fresh price, and the feed over a field report on the same day", async () => {
         await h.addPrice({ crop: "crop-a", market: "near", date: "2026-11-14", source: "agmarknet", modal: 207_000 });
         expect((await h.quotes.latestForVillage("crop-a", h.village, FRESH))?.quote).toMatchObject({ market: { slug: "market-near" }, priceDate: "2026-11-14", source: "agmarknet", modalPaisePerQtl: 207_000 });
+      });
+
+      it("give the same answer for a village named by its slug, and no quote for an unknown slug", async () => {
+        const byId = await h.quotes.latestForVillage("crop-a", h.village, FRESH);
+        expect(byId?.quote).not.toBeNull();
+        expect(await h.quotes.latestForVillageSlug("crop-a", "village-a", FRESH)).toEqual(byId);
+        expect((await h.quotes.latestForVillageSlug("crop-a", "nowhere", FRESH))?.quote).toBeNull();
+        expect(await h.quotes.latestForVillageSlug("mango", "village-a", FRESH)).toBeNull();
       });
 
       it("ignore markets not linked to the village", async () => {

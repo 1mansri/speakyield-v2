@@ -9,8 +9,11 @@ export interface CropInfo {
 }
 
 export interface PriceQuote {
-  /** `nameHi` is written on the card; `spokenNameHi` is what the voice says (no brackets). */
-  market: { slug: string; nameHi: string; spokenNameHi: string };
+  /**
+   * `nameHi` is written on the card; `spokenNameHi` is what the voice says (no brackets); `nameEn`
+   * is for English pages (the landing page's live price), never for the farmer.
+   */
+  market: { slug: string; nameHi: string; spokenNameHi: string; nameEn: string };
   roadKm: number;
   priceDate: IsoDate;
   minPaisePerQtl: number;
@@ -31,6 +34,16 @@ export interface PriceQuoteRepo {
   latestForVillage(
     cropSlug: string,
     villageId: number | null,
+    freshSince: IsoDate,
+  ): Promise<{ crop: CropInfo; quote: PriceQuote | null } | null>;
+
+  /**
+   * One statement. The same answer as `latestForVillage`, for a village named by its slug (the
+   * landing page's live price, which has no session); an unknown slug gives a null quote.
+   */
+  latestForVillageSlug(
+    cropSlug: string,
+    villageSlug: string,
     freshSince: IsoDate,
   ): Promise<{ crop: CropInfo; quote: PriceQuote | null } | null>;
 

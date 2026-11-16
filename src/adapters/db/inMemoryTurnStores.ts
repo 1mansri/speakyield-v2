@@ -54,7 +54,13 @@ export class InMemoryPriceQuoteRepo implements PriceQuoteRepo {
   constructor(
     private readonly crops: CropInfo[],
     private readonly candidates: QuoteCandidate[],
+    /** Village slugs and their ids, for `latestForVillageSlug`. */
+    private readonly villageIds: Record<string, number> = {},
   ) {}
+
+  latestForVillageSlug(cropSlug: string, villageSlug: string, freshSince: IsoDate) {
+    return this.latestForVillage(cropSlug, this.villageIds[villageSlug] ?? null, freshSince);
+  }
 
   async latestForVillage(cropSlug: string, villageId: number | null, freshSince: IsoDate) {
     const crop = this.crops.find((c) => c.slug === cropSlug);

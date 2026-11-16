@@ -5,7 +5,7 @@ import { dateLabelHi, renderPrice, rupeesSpoken, rupeesText } from "./priceReply
 const parwal: CropInfo = { id: 1, slug: "parwal", nameHi: "परवल", unitDisplay: "kg" };
 const makka: CropInfo = { id: 7, slug: "makka", nameHi: "मक्का", unitDisplay: "quintal" };
 const quote = (overrides: Partial<PriceQuote> = {}): PriceQuote => ({
-  market: { slug: "samastipur", nameHi: "समस्तीपुर", spokenNameHi: "समस्तीपुर" },
+  market: { slug: "samastipur", nameHi: "समस्तीपुर", spokenNameHi: "समस्तीपुर", nameEn: "Samastipur" },
   roadKm: 12,
   priceDate: "2026-11-15",
   minPaisePerQtl: 180_000,
@@ -65,7 +65,7 @@ describe("renderPrice", () => {
   });
 
   it("speaks the market's spoken name, never the bracketed written one", () => {
-    const q = quote({ market: { slug: "bhagwanpur", nameHi: "भगवानपुर (मुज़फ़्फ़रपुर)", spokenNameHi: "मुज़फ़्फ़रपुर भगवानपुर" } });
+    const q = quote({ market: { slug: "bhagwanpur", nameHi: "भगवानपुर (मुज़फ़्फ़रपुर)", spokenNameHi: "मुज़फ़्फ़रपुर भगवानपुर", nameEn: "Bhagwanpur Mandi, Muzaffarpur" } });
     const { speech, card } = render(parwal, q);
     expect(speech).toContain("मुज़फ़्फ़रपुर भगवानपुर मंडी में");
     expect(speech).not.toMatch(/[()]/);

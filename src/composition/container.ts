@@ -25,6 +25,7 @@ import { handleTapTurn, type TapTurnInput } from "@/core/usecases/handleTapTurn"
 import { handleVoiceTurn, type VoiceTurnInput } from "@/core/usecases/handleVoiceTurn";
 import type { PipelineDeps } from "@/core/usecases/turnPipeline";
 import { listCrops } from "@/core/usecases/listCrops";
+import { livePrice } from "@/core/usecases/livePrice";
 import { pregeneratePriceSpeech } from "@/core/usecases/pregeneratePriceSpeech";
 import { refreshPrices } from "@/core/usecases/refreshPrices";
 import { startSession } from "@/core/usecases/startSession";
@@ -180,6 +181,13 @@ const voiceAvailable = () => speechToText() !== null;
 const newSession = (input: { channel: Channel; isFirstVisit: boolean; villageSlug?: string }) =>
   startSession({ sessions: new DrizzleSessionRepo(db()), ids: cryptoIds, defaultVillageSlug: config.defaultVillageSlug }, input);
 
+/** The landing page's live price: read only, one statement, the default village (docs/10 section 6). */
+const landingPrice = () =>
+  livePrice(
+    { quotes: new DrizzlePriceQuoteRepo(db()), clock, staleAfterDays: config.staleAfterDays },
+    { cropSlug: config.landing.liveCropSlug, villageSlug: config.defaultVillageSlug },
+  );
+
 /** A missing DATABASE_URL reports the database as unreachable instead of throwing. */
 const health = () => {
   let probe: DrizzleHealthProbe | null = null;
@@ -205,6 +213,7 @@ export const container = {
   voiceAvailable,
   health,
   crops: () => listCrops(new DrizzleCropCatalog(db())),
+  landingPrice,
   speechToText,
   replySpeech,
   fixedAudio,

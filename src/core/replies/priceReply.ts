@@ -80,7 +80,8 @@ export function renderPrice(input: {
       priceText: rupeesText(pricePaise),
       unitHi,
       modalPaisePerQtl: quote.modalPaisePerQtl,
-      market: quote.market,
+      // The card keeps its v1 shape: the English name is for the landing page only.
+      market: { slug: quote.market.slug, nameHi: quote.market.nameHi, spokenNameHi: quote.market.spokenNameHi },
       priceDate: quote.priceDate,
       dateLabelHi: dateLabelHi(ageDays),
       ageDays,

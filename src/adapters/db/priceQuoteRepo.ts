@@ -13,6 +13,7 @@ const rowSchema = z.object({
   market_slug: z.string().nullable(),
   market_name_hi: z.string().nullable(),
   market_spoken_name_hi: z.string().nullable(),
+  market_name_en: z.string().nullable(),
   road_km: z.coerce.number().nullable(),
   price_date: z.union([z.string(), z.date()]).nullable(),
   min_paise: z.coerce.number().nullable(),
@@ -30,7 +31,7 @@ const isoDate = (v: string | Date) => (typeof v === "string" ? v.slice(0, 10) : 
 
 const SELECT_COLUMNS = sql`
   c.id as crop_id, c.slug as crop_slug, c.name_hi as crop_name_hi, c.unit_display,
-  q.market_slug, q.market_name_hi, q.market_spoken_name_hi, q.road_km, q.price_date::text as price_date,
+  q.market_slug, q.market_name_hi, q.market_spoken_name_hi, q.market_name_en, q.road_km, q.price_date::text as price_date,
   q.min_paise, q.max_paise, q.modal_paise, q.source`;
 
 /**
@@ -40,6 +41,7 @@ const SELECT_COLUMNS = sql`
 function bestQuote(villageId: SQL, freshSince: SQL): SQL {
   return sql`
     select m.slug as market_slug, m.name_hi as market_name_hi, m.spoken_name_hi as market_spoken_name_hi,
+           m.name_en as market_name_en,
            md.road_km, p.price_date,
            p.min_paise_per_qtl as min_paise, p.max_paise_per_qtl as max_paise,
            p.modal_paise_per_qtl as modal_paise, p.source
@@ -59,10 +61,10 @@ function toCrop(r: z.infer<typeof rowSchema>): CropInfo {
 
 function toQuote(r: z.infer<typeof rowSchema>): PriceQuote | null {
   const hasQuote =
-    r.market_slug && r.market_name_hi && r.market_spoken_name_hi && r.road_km !== null && r.price_date && r.min_paise && r.max_paise && r.modal_paise && r.source;
+    r.market_slug && r.market_name_hi && r.market_spoken_name_hi && r.market_name_en && r.road_km !== null && r.price_date && r.min_paise && r.max_paise && r.modal_paise && r.source;
   return hasQuote
     ? {
-        market: { slug: r.market_slug!, nameHi: r.market_name_hi!, spokenNameHi: r.market_spoken_name_hi! },
+        market: { slug: r.market_slug!, nameHi: r.market_name_hi!, spokenNameHi: r.market_spoken_name_hi!, nameEn: r.market_name_en! },
         roadKm: r.road_km!,
         priceDate: isoDate(r.price_date!),
         minPaisePerQtl: r.min_paise!,
@@ -77,11 +79,20 @@ export class DrizzlePriceQuoteRepo implements PriceQuoteRepo {
   constructor(private readonly db: Db) {}
 
   /** One statement: the crop, with a lateral join to the price to tell. */
-  async latestForVillage(cropSlug: string, villageId: number | null, freshSince: IsoDate) {
+  latestForVillage(cropSlug: string, villageId: number | null, freshSince: IsoDate) {
+    return this.latestFor(cropSlug, sql`${villageId}`, freshSince);
+  }
+
+  /** One statement: as above, the village's id looked up from its slug inside the same query. */
+  latestForVillageSlug(cropSlug: string, villageSlug: string, freshSince: IsoDate) {
+    return this.latestFor(cropSlug, sql`(select id from villages where slug = ${villageSlug})`, freshSince);
+  }
+
+  private async latestFor(cropSlug: string, village: SQL, freshSince: IsoDate) {
     const result = await this.db.execute(sql`
       select ${SELECT_COLUMNS}
       from crops c
-      left join lateral (${bestQuote(sql`${villageId}`, sql`${freshSince}::date`)}) q on true
+      left join lateral (${bestQuote(village, sql`${freshSince}::date`)}) q on true
       where c.slug = ${cropSlug}
     `);
     const raw = rowsOf(result)[0];

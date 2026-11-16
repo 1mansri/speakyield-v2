@@ -7,6 +7,16 @@ export const config = {
   defaultVillageSlug: "malti",
   /** A price older than this is spoken and shown as old (docs/03). */
   staleAfterDays: 3,
+  landing: {
+    /**
+     * The crop whose real price the landing page shows (docs/10 section 6), for the default village.
+     * Cauliflower: Kundan Kumar's crop, and the one the markets linked to Malti report most often
+     * (eval/price-coverage.md, 9-15 Nov 2026); parwal is rarely in the feed.
+     */
+    liveCropSlug: "phool-gobhi",
+    /** The page waits this long for the database, then says the price could not be loaded. */
+    livePriceTimeoutMs: 2_500,
+  },
   session: {
     cookieName: "sy_session",
     maxAgeSeconds: 60 * 60 * 24 * 180,

@@ -16,7 +16,7 @@ export const CROPS = [
 ];
 
 export const PRICE: PriceQuote = {
-  market: { slug: "samastipur", nameHi: "समस्तीपुर", spokenNameHi: "समस्तीपुर" },
+  market: { slug: "samastipur", nameHi: "समस्तीपुर", spokenNameHi: "समस्तीपुर", nameEn: "Samastipur" },
   roadKm: 12,
   priceDate: "2026-11-14",
   minPaisePerQtl: 150_000,
@@ -74,6 +74,7 @@ export function setupTurns(opts: { quotes?: Record<string, PriceQuote | null>; s
         const quote = opts.quotes && slug in opts.quotes ? opts.quotes[slug]! : PRICE;
         return { crop, quote };
       },
+      latestForVillageSlug: async () => null,
       latestForEveryVillage: async () => [],
     },
     catalog: { list: async () => CROPS.map(({ slug, nameHi }) => ({ slug, nameHi })) },
