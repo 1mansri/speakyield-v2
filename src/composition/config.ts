@@ -22,8 +22,13 @@ export const config = {
      * (eval/price-coverage.md, 9-15 Nov 2026); parwal is rarely in the feed.
      */
     liveCropSlug: "phool-gobhi",
-    /** The page waits this long for the database, then says the price could not be loaded. */
-    livePriceTimeoutMs: 2_500,
+    /**
+     * The page waits this long for the database, then says the price could not be loaded. Both live
+     * sections stream behind Suspense, so the wait never holds up the rest of the page. 2.5 s was too
+     * short for a cold first request (Neon waking plus a new TLS connection: 1.4 s warm-ish, more
+     * when suspended; 16 Nov 2026), so it matches the database statement timeout instead.
+     */
+    livePriceTimeoutMs: 5_000,
     /** The mandi comparison on the landing page shows prices from this many days back (D44). */
     compareWindowDays: 7,
   },
