@@ -7,6 +7,14 @@ export const config = {
   defaultVillageSlug: "malti",
   /** A price older than this is spoken and shown as old (docs/03). */
   staleAfterDays: 3,
+  /**
+   * The primary address of the public site (docs/12 §2): canonical links, the sitemap and structured
+   * data use it. speakyield.tech redirects to www on Vercel (checked 16 Nov 2026). A constant, not
+   * a variable, so the standby copy still points search engines here.
+   */
+  site: {
+    primaryUrl: "https://www.speakyield.tech",
+  },
   landing: {
     /**
      * The crop whose real price the landing page shows (docs/10 section 6), for the default village.

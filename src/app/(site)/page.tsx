@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CROP_PHOTO_CREDITS } from "@/ui/content/credits";
 import { ArtDefs } from "@/ui/farmer/art/parts";
 import { SITE } from "@/ui/landing/content";
+import { credits } from "@/ui/landing/credits";
+import { JsonLd } from "@/ui/landing/JsonLd";
+import { homeGraph } from "@/ui/landing/structuredData";
 import { AskScreenLive, LivePriceNow } from "@/ui/landing/LiveProof";
 import { Road } from "@/ui/landing/Road";
 import { Buyers, Call, Footer, Header, Hero, Problem, Roadmap, Team, Today, WhyCall } from "@/ui/landing/Sections";
@@ -16,12 +18,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "SpeakYield: a Hindi voice agent for Bihar's farmers",
   description: SITE.description,
+  alternates: { canonical: "/" },
+  openGraph: { title: "SpeakYield: a Hindi voice agent for Bihar's farmers", description: SITE.description, url: "/" },
 };
-
-function credits(): string {
-  const people = [...new Set(Object.values(CROP_PHOTO_CREDITS).map((c) => `${c.author} (${c.licence})`))].join(", ");
-  return `Crop photographs in the app screens, from Wikimedia Commons: ${people}. All drawings are original, by ${SITE.team}.`;
-}
 
 export default function Home() {
   return (
@@ -29,6 +28,7 @@ export default function Home() {
       <a className="lp-skip" href="#main">
         Skip to content
       </a>
+      <JsonLd data={homeGraph()} />
       <ArtDefs />
       <Header />
       <main id="main">

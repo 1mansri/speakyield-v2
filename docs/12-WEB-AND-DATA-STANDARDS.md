@@ -29,7 +29,7 @@ Who these serve: search and AI visibility is for **buyers, FPOs, the jury and th
 | Sharing | Open Graph and Twitter card tags, one share image (1200 × 630) with the product name and the one-line promise |
 | Speed | Core Web Vitals are a ranking input; budgets in §5 |
 
-Domain: a `vercel.app` address ranks and reads worse than our own domain. The budget has a domain line. If one is bought, it becomes the primary; `speak-yield.vercel.app` redirects to it, so the address on the deck still works.
+Domain: a `vercel.app` address ranks and reads worse than our own domain. The budget has a domain line. If one is bought, it becomes the primary; `speak-yield.vercel.app` redirects to it, so the address on the deck still works. **Primary since 16 Nov 2026: `https://www.speakyield.tech`** (the apex `speakyield.tech` redirects to it on Vercel); it is the constant `config.site.primaryUrl`. `speakyield-v2.vercel.app` still answers on its own (checked 16 Nov 2026); canonical links point search engines to the primary, and a redirect to it can be added in the Vercel dashboard.
 
 ## 3. Answer engines and AI assistants (AEO and GEO)
 

@@ -37,17 +37,19 @@ function Source({ f }: { f: Figure }) {
   );
 }
 
-export function Header() {
+export function Header({ current }: { current?: "faq" } = {}) {
   return (
     <header className="lp-top">
-      <Link className="lp-mark" href="/" aria-label="SpeakYield, home">
+      <Link className="lp-mark" href="/">
         <b>{SITE.name}</b>
         <span lang="hi">{SITE.nameHi}</span>
       </Link>
       <nav className="lp-nav" aria-label="Main">
-        <a href="#how">How it works</a>
-        <a href="#buyers">For buyers</a>
-        <Link href="/faq">FAQ</Link>
+        <Link href="/#how">How it works</Link>
+        <Link href="/#buyers">For buyers</Link>
+        <Link href="/faq" aria-current={current === "faq" ? "page" : undefined}>
+          FAQ
+        </Link>
       </nav>
       <a className="lp-btn lp-btn--sm" href="/app">
         Open the app
