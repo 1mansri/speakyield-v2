@@ -69,7 +69,7 @@ Many design, motion and video skills are hidden to save tokens. Load `skill-rout
 | Skill | Why not |
 |---|---|
 | `shadcn`, `astryx`, `pick-ui-library` | No component library on the farmer path (rule 7, D9). On `/buyer` and `/admin`, plain Tailwind is enough for the few controls there |
-| `design-taste-frontend`, `landing-page-design`, `huashu-design`, `apple-design`, `prototype` | They start new visual directions or variants. Both designs are approved and fixed |
+| `huashu-design`, `apple-design`, `prototype` (but `design-taste-frontend` and `landing-page-design` are required for UI and landing work, as checklists against the fixed direction: `03`, D40, D41) | They start new visual directions or variants. Both designs are approved and fixed |
 | `threejs-animation`, `raea` | No 3D anywhere (D9, D15) |
 | `gsap-frameworks` | It covers Vue and Svelte; this is React, so use `gsap-react` |
 | Any GSAP skill on `/app` | No animation library on the farmer path |

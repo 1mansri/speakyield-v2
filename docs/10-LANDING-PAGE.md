@@ -4,11 +4,11 @@ Approved by the team on 14 Nov 2026 after two rounds of design drafts. The appro
 
 `design/landing2/barah-kilometre.html` (designer's notes: `design/landing2/barah-kilometre.notes.md`, screenshots: `design/landing2/_shots/barah-kilometre-r-*.png`)
 
-**Port this file; do not redesign it.** The job in Phase 4L is to move it into the Next.js project, keep it pixel-faithful, and make it meet the budgets below.
+**The road is kept; the page around it is rebuilt (D41, 16 Nov 2026).** The reference file gives the identity and the road. The page must also work as the first thing a programme, competition or funder sees, so it gains the sections in "Page structure" below, and it carries no photographs of farmers. Where this doc and the reference file disagree, this doc wins.
 
 ## Who it is for and what it must do
 
-- Audience: the challenge jury, buyers and FPOs. Farmers do not see it; they are sent straight to the app (`/app`, by link, QR code or home-screen icon).
+- Audience: the challenge jury, reviewers of any programme or competition the team applies to, buyers and FPOs. Farmers do not see it; they are sent straight to the app (`/app`, by link, QR code or home-screen icon).
 - One job: make the visitor feel the problem in under a minute, then send them to the working app. Primary action "Open the app" (`/app`); secondary "Join as a buyer" (`/buyer`); a text link "See how it works" (`/faq`).
 - It opens the 5-minute video: a screen recording of the road from km 0 to km 12 is the first 25 seconds of the pitch (`08-STAGE2-DOSSIER-AND-VIDEO.md`).
 
@@ -21,6 +21,28 @@ Approved by the team on 14 Nov 2026 after two rounds of design drafts. The appro
 | `/buyer`, `/admin` | buyer sign-up and board; team admin screen | buyers, team |
 
 The web app manifest's `start_url` is `/app`. Every QR code and link given to a farmer points to `/app`.
+
+## Page structure (D41)
+
+A reviewer gives the page about a minute and must leave knowing what the product is, that it works, who made it and how to reach them. Order, top to bottom:
+
+| # | Section | What it holds |
+|---|---|---|
+| 1 | Header | Name, "How it works", "For buyers", "FAQ", and the button "Open the app" |
+| 2 | Hero | One sentence saying what SpeakYield is and for whom, one supporting line, the two actions ("Open the app", "Join as a buyer"), and the road frieze at km 0 beside or below it |
+| 3 | The road | The 12 km story below, shortened so it never blocks the page: it scrubs on scroll and "Skip the road" jumps to section 4 |
+| 4 | The problem in numbers | Three or four figures, each with its source beside it (the team's interviews or a cited study in `RESEARCH.md`). No figure without a source |
+| 5 | How it works | Ask, Compare, Sell: three steps, each shown with the real app screen (the actual components, not a mock-up) |
+| 6 | Live proof | Today's real price for one crop from the app's own price endpoint, with market, date and source; says so plainly when no price is available |
+| 7 | Built for the village | Voice in Hindi, no sign-in for farmers, works on a weak signal and a cheap phone, every price carries its source; the phone call as the next channel |
+| 8 | For buyers and FPOs | What a buyer gets, how approval works, "Join as a buyer" |
+| 9 | Where we are | An honest status line: what is built and live, the pilot village, what comes next. No invented user counts, awards or partner logos |
+| 10 | Team and contact | Who the team is, "IIT Kharagpur" as the institution, a contact address, the challenge name |
+| 11 | Footer | FAQ, privacy notice, image credits |
+
+Writing: plain English for reviewers, with the Hindi words the product uses (बोलिए, भाव) kept as they are. Short sentences, no slogans, no claims the team cannot show.
+
+People: **no photographs of farmers anywhere on the page.** The farmers at the stops are the drawn Mithila-manner characters. Quotes from the interviews stay as text. `farmer1.jpg`, `farmer2.jpg`, `farmer3.jpg` and `jay.jpg` are not copied into `public/`.
 
 ## The story, stop by stop
 
@@ -36,7 +58,7 @@ The page is the 12 km road from Malti to Bazar Samiti, Samastipur, drawn as a Mi
 | बाद (after) | the better price elsewhere is drawn only after the sale | interview (learns too late) |
 | घर (home) | the road rewinds to km 0: SpeakYield answers at the doorstep | product |
 
-Then two plain sections: the doorstep demo (a sun-shaped बोलिए button plays Ask, Compare, Sell as spoken lines, each stamped नमूना) and the closing section (cost, promises, field photo, the two actions).
+Then two plain sections: the doorstep demo (a sun-shaped बोलिए button plays Ask, Compare, Sell as spoken lines, each stamped नमूना) and the closing section (cost, promises, the two actions); under D41 these become sections 5 to 8 of the page structure above.
 
 Honesty rules that apply here as everywhere:
 - km 3 and km 9 are storytelling stops, not surveyed locations of those farmers. Do not caption them as places where the farmers live.
@@ -83,7 +105,7 @@ Art: the frieze is original inline SVG in the Mithila manner (double contour lin
 
 ## Budgets and acceptance (Phase 4L)
 
-1. Looks the same as the reference at 360 × 640, 390 × 844, 768 × 1024, 1280 × 720, 1440 × 900 and 1920 × 1080 (compare against the `_shots` screenshots).
+1. The road and the identity match the reference, and the new sections are designed to the same standard, at 360 × 640, 390 × 844, 768 × 1024, 1280 × 720, 1440 × 900 and 1920 × 1080 (compare against the `_shots` screenshots).
 2. No horizontal scroll at any of those sizes; every target ≥ 48 px; visible focus ring; the whole road can be travelled by keyboard alone.
 3. Reduced-motion and no-JavaScript fallbacks render all seven stops.
 4. Fonts and GSAP are self-hosted; the strict CSP from `06-SECURITY-AND-SCALE.md` holds on `/` with no third-party origins.
@@ -97,7 +119,7 @@ Art: the frieze is original inline SVG in the Mithila manner (double contour lin
 - The Ask reply in the doorstep demo shows a sample price; wire it to the app's price endpoint so it shows the real market, date and source, and keep the sample stamp as the fallback.
 - English headings in Yatra One are slightly hard to read at length; keep English headings to one line or set long English lines in Mukta 700.
 - CDN script tags (cdnjs) and the Google Fonts link in the reference file are replaced by self-hosted files in the port.
-- Photographs are read from `design/landing/assets/`; copy `farmer1.jpg`, `farmer2.jpg`, `farmer3.jpg`, `jay.jpg`, `field.jpg` into `public/landing/`.
+- The reference shows farmers' photographs in stamp frames at the stops and floats portraits on phones. Remove them all (D41) and put the drawn character for that stop in the frame.
 
 ## Skills to load for the port
 
