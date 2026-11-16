@@ -297,3 +297,34 @@ export const rateLimits = pgTable(
   },
   (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
 );
+
+// --- Early access (landing page form, D44) ---------------------------------------------------
+
+/**
+ * The outbox for the landing page's early-access form: saved first, emailed to the team by a job.
+ * `contact` is the phone number or email the visitor typed, for the team to reply; it is never
+ * logged. `senderKey` is a SHA-256 of the sender's address, used only for the hourly limit.
+ */
+export const earlyAccessRequests = pgTable(
+  "early_access_requests",
+  {
+    requestId: text().primaryKey(),
+    name: text().notNull(),
+    contactKind: text().notNull(),
+    contact: text().notNull(),
+    role: text().notNull(),
+    interests: text().array().notNull().default(sql`'{}'::text[]`),
+    message: text(),
+    language: text().notNull(),
+    senderKey: text().notNull(),
+    attempts: smallint().notNull().default(0),
+    deliveredAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("early_access_sender_idx").on(t.senderKey, t.createdAt),
+    index("early_access_pending_idx").on(t.createdAt).where(sql`${t.deliveredAt} is null`),
+    check("early_access_contact_kind", sql`${t.contactKind} in ('phone', 'email')`),
+    check("early_access_language", sql`${t.language} in ('hi', 'en')`),
+  ],
+);

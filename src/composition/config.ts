@@ -24,6 +24,23 @@ export const config = {
     liveCropSlug: "phool-gobhi",
     /** The page waits this long for the database, then says the price could not be loaded. */
     livePriceTimeoutMs: 2_500,
+    /** The mandi comparison on the landing page shows prices from this many days back (D44). */
+    compareWindowDays: 7,
+  },
+  /**
+   * The landing page's early-access form (D44): each request is saved, then a job emails it to the
+   * team. A sender may send `perSenderPerHour` requests an hour; a form sent faster than `minFillMs`
+   * after it appeared is taken for a script and dropped.
+   */
+  earlyAccess: {
+    to: "support@speakyield.tech",
+    from: "SpeakYield <support@speakyield.tech>",
+    timeoutMs: 8_000,
+    perSenderPerHour: 5,
+    minFillMs: 2_500,
+    /** Emails sent per job run, and attempts before a request is left for a person to look at. */
+    batch: 20,
+    maxAttempts: 8,
   },
   session: {
     cookieName: "sy_session",
@@ -56,6 +73,8 @@ export const config = {
     appId: "speakyield",
     /** Daily refresh, after markets have reported (IST). */
     pricesRefreshCron: "TZ=Asia/Kolkata 0 19 * * *",
+    /** Early-access emails go out within ten minutes of the form being sent (D44). */
+    earlyAccessCron: "*/10 * * * *",
     /**
      * After the refresh, price sentences are spoken ahead for today and tomorrow: the refresh runs in
      * the evening, so tomorrow's farmers hear the same prices as "कल" until the next one.

@@ -31,6 +31,7 @@ export const secretsSchema = z.object({
   PHONE_ENCRYPTION_KEY: optional(base64Key32),
   INNGEST_SIGNING_KEY: optional(token),
   GEMINI_API_KEY: optional(token),
+  RESEND_API_KEY: optional(z.string().startsWith("re_", "must start with re_")),
 });
 
 /** Variables the host sets itself; read here but not listed in .env.example (docs/06 rule 5). */

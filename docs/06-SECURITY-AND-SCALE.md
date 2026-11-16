@@ -41,6 +41,7 @@
 | `PHONE_ENCRYPTION_KEY` | encrypting and hashing farmers' phone numbers | yes |
 | `INNGEST_SIGNING_KEY` | verifying Inngest's calls | deployed copies only; not needed with the local dev server |
 | `GEMINI_API_KEY` | second speech vendor in the evaluation script | no (Phase 4 evaluation only) |
+| `RESEND_API_KEY` | the landing page's early-access form emails each request to support@speakyield.tech (D44); the domain must be verified in Resend | no (without it the form says it cannot send and shows the address) |
 
 Rules:
 1. **No variable for anything that is not a secret or a per-deployment address.** Feature switches, the active speech vendor, limits, model IDs, the site's public address and Clerk's page paths are constants in code (`src/composition/config.ts`).

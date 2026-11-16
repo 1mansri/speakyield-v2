@@ -53,6 +53,14 @@ export interface PriceQuoteRepo {
    * Used to speak the price sentences ahead of time, after each refresh.
    */
   latestForEveryVillage(freshSinceDates: IsoDate[]): Promise<VillageQuote[]>;
+
+  /**
+   * One statement. For a village named by its slug: the newest price dated `freshSince` or later
+   * at each market linked to the village, nearest market first (the feed before a field report on
+   * the same day). Markets without such a price are left out; the result is null when the crop is
+   * unknown. The landing page's mandi comparison (D44) reads it.
+   */
+  latestPerMarketForVillageSlug(cropSlug: string, villageSlug: string, freshSince: IsoDate): Promise<{ crop: CropInfo; quotes: PriceQuote[] } | null>;
 }
 
 export interface VillageQuote {

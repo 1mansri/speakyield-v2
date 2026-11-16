@@ -101,6 +101,33 @@ export class DrizzlePriceQuoteRepo implements PriceQuoteRepo {
     return { crop: toCrop(r), quote: toQuote(r) };
   }
 
+  /** One statement: the crop, and per linked market its newest fresh price (distinct on market). */
+  async latestPerMarketForVillageSlug(cropSlug: string, villageSlug: string, freshSince: IsoDate) {
+    const result = await this.db.execute(sql`
+      select ${SELECT_COLUMNS}
+      from crops c
+      left join lateral (
+        select distinct on (m.id)
+               m.slug as market_slug, m.name_hi as market_name_hi, m.spoken_name_hi as market_spoken_name_hi,
+               m.name_en as market_name_en, md.road_km, p.price_date,
+               p.min_paise_per_qtl as min_paise, p.max_paise_per_qtl as max_paise,
+               p.modal_paise_per_qtl as modal_paise, p.source
+        from prices p
+        join market_distances md on md.market_id = p.market_id
+          and md.village_id = (select id from villages where slug = ${villageSlug})
+        join markets m on m.id = p.market_id
+        where p.crop_id = c.id and p.price_date >= ${freshSince}::date
+        order by m.id, p.price_date desc, (p.source = 'agmarknet') desc
+      ) q on true
+      where c.slug = ${cropSlug}
+      order by q.road_km asc nulls last, q.market_slug
+    `);
+    const rows = rowsOf(result).map((raw) => rowSchema.parse(raw));
+    const first = rows[0];
+    if (!first) return null;
+    return { crop: toCrop(first), quotes: rows.flatMap((r) => toQuote(r) ?? []) };
+  }
+
   /** One statement: every (date, village, crop) with the same lateral join; pairs without a price drop out. */
   async latestForEveryVillage(freshSinceDates: IsoDate[]): Promise<VillageQuote[]> {
     if (freshSinceDates.length === 0) return [];

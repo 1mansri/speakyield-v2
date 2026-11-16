@@ -3,8 +3,6 @@ import Link from "next/link";
 import { FAQ, MAILTO, SITE } from "@/ui/landing/content";
 import { JsonLd } from "@/ui/landing/JsonLd";
 import { faqGraph } from "@/ui/landing/structuredData";
-import { Footer, Header } from "@/ui/landing/Sections";
-import { credits } from "@/ui/landing/credits";
 import "@/ui/landing/landing.css";
 
 /** /faq (docs/12 §3.2): plain HTML, English and Hindi, no script needed to read it. */
@@ -17,22 +15,29 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <>
-      <a className="lp-skip" href="#main">
+    <div className="site">
+      <a className="skip" href="#main">
         Skip to content
       </a>
       <JsonLd data={faqGraph()} />
-      <Header current="faq" />
-      <main id="main" className="lp-faq">
-        <section className="lp-sec lp-wrap" aria-labelledby="faq-title">
+      <header className="site-head">
+        <Link className="mark" href="/">
+          SpeakYield <small lang="hi">{SITE.nameHi}</small>
+        </Link>
+        <a className="btn" href="/#early-access">
+          Get early access
+        </a>
+      </header>
+      <main id="main">
+        <section aria-labelledby="faq-title">
           <h1 id="faq-title">{FAQ.title}</h1>
-          <p className="lp-lead">{FAQ.lead}</p>
-          <p className="lp-faq__jump">
-            <a href="#hindi" lang="hi">
+          <p className="lead">{FAQ.lead}</p>
+          <p className="acts">
+            <a className="lnk" href="#hindi" lang="hi">
               हिंदी में पढ़िए
             </a>
           </p>
-          <dl className="lp-qa">
+          <dl className="qa">
             {FAQ.items.map((i) => (
               <div key={i.q}>
                 <dt>{i.q}</dt>
@@ -41,9 +46,9 @@ export default function FaqPage() {
             ))}
           </dl>
         </section>
-        <section className="lp-sec lp-wrap lp-faq__hi" id="hindi" lang="hi" aria-labelledby="faq-title-hi">
+        <section id="hindi" lang="hi" aria-labelledby="faq-title-hi">
           <h2 id="faq-title-hi">{FAQ.titleHi}</h2>
-          <dl className="lp-qa">
+          <dl className="qa">
             {FAQ.items.map((i) => (
               <div key={i.qHi}>
                 <dt>{i.qHi}</dt>
@@ -52,21 +57,22 @@ export default function FaqPage() {
             ))}
           </dl>
         </section>
-        <section className="lp-sec lp-wrap lp-faq__end" aria-label="Next steps">
-          <div className="lp-acts">
-            <a className="lp-btn lp-btn--neel" href="/app">
-              Try what works today
-            </a>
-            <Link className="lp-btn lp-btn--line" href="/">
-              Back to the home page
-            </Link>
-            <a className="lp-btn lp-btn--line" href={MAILTO.contact}>
-              Write to {SITE.team}
-            </a>
-          </div>
-        </section>
+        <div className="acts">
+          <a className="btn" href="/app">
+            Open the web app
+          </a>
+          <Link className="lnk" href="/">
+            Back to the home page
+          </Link>
+          <a className="lnk" href={MAILTO.contact}>
+            {SITE.email}
+          </a>
+        </div>
       </main>
-      <Footer credits={credits()} />
-    </>
+      <footer className="site-foot">
+        <span>SpeakYield, Samastipur, Bihar</span>
+        <span>{SITE.email}</span>
+      </footer>
+    </div>
   );
 }

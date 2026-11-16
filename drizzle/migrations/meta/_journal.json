@@ -15,6 +15,13 @@
       "when": 1794761514738,
       "tag": "0001_spoken_names_and_turn_trace",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794868880880,
+      "tag": "0002_early_access_requests",
+      "breakpoints": true
     }
   ]
 }

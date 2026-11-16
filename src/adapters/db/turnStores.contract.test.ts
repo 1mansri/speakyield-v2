@@ -239,6 +239,18 @@ for (const [name, make] of Object.entries(harnesses)) {
         expect((await h.quotes.latestForVillage("crop-a", null, FRESH))?.quote).toBeNull();
       });
 
+      it("give each linked market's newest fresh price, nearest first, the feed over a field report", async () => {
+        const r = await h.quotes.latestPerMarketForVillageSlug("crop-a", "village-a", FRESH);
+        expect(r?.crop.slug).toBe("crop-a");
+        expect(r?.quotes.map((q) => [q.market.slug, q.priceDate, q.source, q.modalPaisePerQtl])).toEqual([
+          ["market-near", "2026-11-14", "agmarknet", 207_000],
+          ["market-far", "2026-11-14", "agmarknet", 210_000],
+        ]);
+        expect((await h.quotes.latestPerMarketForVillageSlug("crop-a", "village-a", "2026-11-20"))?.quotes).toEqual([]);
+        expect((await h.quotes.latestPerMarketForVillageSlug("crop-a", "nowhere", FRESH))?.quotes).toEqual([]);
+        expect(await h.quotes.latestPerMarketForVillageSlug("mango", "village-a", FRESH)).toBeNull();
+      });
+
       it("list, for every village and crop with a price, the same quote as the single lookup", async () => {
         const OLD_ONLY = "2026-11-20";
         const all = await h.quotes.latestForEveryVillage([FRESH, OLD_ONLY]);

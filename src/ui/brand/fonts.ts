@@ -26,3 +26,26 @@ export const mukta = localFont({
   preload: false,
   fallback: ["system-ui", "Noto Sans Devanagari", "sans-serif"],
 });
+
+/**
+ * The public pages' grain identity (D44): Bakbak One for display text and for the words the maize
+ * grain draws, Akshar (500, 700) for text and controls. Same subsetting, their own 100 KB budget.
+ * Bakbak One is preloaded: the hero's grain word waits for it.
+ */
+export const bakbak = localFont({
+  src: "./fonts/BakbakOne-Regular.woff2",
+  weight: "400",
+  display: "swap",
+  variable: "--font-bakbak",
+  fallback: ["Akshar", "system-ui", "sans-serif"],
+});
+
+export const akshar = localFont({
+  src: [
+    { path: "./fonts/Akshar-Medium.woff2", weight: "500" },
+    { path: "./fonts/Akshar-Bold.woff2", weight: "700" },
+  ],
+  display: "swap",
+  variable: "--font-akshar",
+  fallback: ["system-ui", "Noto Sans Devanagari", "sans-serif"],
+});

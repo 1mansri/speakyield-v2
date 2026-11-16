@@ -1,5 +1,7 @@
 import { VercelBlobAudioStore } from "@/adapters/audio/vercelBlobAudioStore";
+import { ResendEarlyAccessInbox } from "@/adapters/email/resendEarlyAccessInbox";
 import { DrizzleCropCatalog, DrizzleHealthProbe } from "@/adapters/db/catalogRepo";
+import { DrizzleEarlyAccessRepo } from "@/adapters/db/earlyAccessRepo";
 import { CachedCropLexicon, DrizzleCropLexicon } from "@/adapters/db/cropLexiconRepo";
 import { createDb } from "@/adapters/db/client";
 import { DrizzleFeedReferenceRepo } from "@/adapters/db/feedReferenceRepo";
@@ -9,6 +11,7 @@ import { DrizzleSessionRepo } from "@/adapters/db/sessionRepo";
 import { DrizzleTtsCacheRepo } from "@/adapters/db/ttsCacheRepo";
 import { DrizzleTurnRepo } from "@/adapters/db/turnRepo";
 import type { Db } from "@/adapters/db/types";
+import { earlyAccessDeliver } from "@/adapters/jobs/functions/earlyAccessDeliver";
 import { pricesRefreshDaily } from "@/adapters/jobs/functions/pricesRefreshDaily";
 import { createInngest } from "@/adapters/jobs/inngestClient";
 import { AgmarknetSource } from "@/adapters/prices/agmarknetSource";
@@ -21,6 +24,7 @@ import { SarvamTts } from "@/adapters/tts/sarvamTts";
 import { TimeLimitedSpeech } from "@/adapters/tts/timeLimitedSpeech";
 import type { Channel } from "@/core/ports/sessionRepo";
 import { checkHealth } from "@/core/usecases/checkHealth";
+import { compareMandis } from "@/core/usecases/compareMandis";
 import { handleTapTurn, type TapTurnInput } from "@/core/usecases/handleTapTurn";
 import { handleVoiceTurn, type VoiceTurnInput } from "@/core/usecases/handleVoiceTurn";
 import type { PipelineDeps } from "@/core/usecases/turnPipeline";
@@ -28,6 +32,8 @@ import { listCrops } from "@/core/usecases/listCrops";
 import { livePrice } from "@/core/usecases/livePrice";
 import { pregeneratePriceSpeech } from "@/core/usecases/pregeneratePriceSpeech";
 import { refreshPrices } from "@/core/usecases/refreshPrices";
+import { deliverEarlyAccess } from "@/core/usecases/deliverEarlyAccess";
+import { requestEarlyAccess, type EarlyAccessInput } from "@/core/usecases/requestEarlyAccess";
 import { startSession } from "@/core/usecases/startSession";
 import { config } from "./config";
 import { EnvError, readEnv, requireEnv } from "./env";
@@ -155,7 +161,11 @@ const jobs = lazy(() => {
     isDev: env.NODE_ENV === "development",
     signingKey: env.INNGEST_SIGNING_KEY,
   });
-  return { inngest, functions: [pricesRefreshDaily(inngest, config.jobs.pricesRefreshCron, () => refreshPricesNow(), pregeneratePriceSpeechNow)] };
+  return { inngest, functions: [
+      pricesRefreshDaily(inngest, config.jobs.pricesRefreshCron, () => refreshPricesNow(), pregeneratePriceSpeechNow),
+      earlyAccessDeliver(inngest, config.jobs.earlyAccessCron, () => deliverEarlyAccessNow()),
+    ],
+  };
 });
 
 const lexicon = lazy(() => new CachedCropLexicon(new DrizzleCropLexicon(db()), config.audio.lexiconTtlMs));
@@ -194,6 +204,31 @@ const landingPrice = () =>
     { cropSlug: config.landing.liveCropSlug, villageSlug: config.defaultVillageSlug },
   );
 
+/** The early-access inbox, or null when this deployment has no Resend key (the form then says so). */
+const earlyAccessInbox = lazy(() => {
+  const apiKey = readEnv().RESEND_API_KEY;
+  const { to, from, timeoutMs } = config.earlyAccess;
+  return apiKey ? new ResendEarlyAccessInbox({ apiKey, to, from, timeoutMs }) : null;
+});
+
+const earlyAccessRules = { perSenderPerHour: config.earlyAccess.perSenderPerHour, minFillMs: config.earlyAccess.minFillMs };
+const earlyAccess = (input: EarlyAccessInput) => requestEarlyAccess({ repo: new DrizzleEarlyAccessRepo(db()), clock, ...earlyAccessRules }, input);
+const deliverEarlyAccessNow = () =>
+  deliverEarlyAccess({
+    repo: new DrizzleEarlyAccessRepo(db()),
+    inbox: earlyAccessInbox(),
+    clock,
+    batch: config.earlyAccess.batch,
+    maxAttempts: config.earlyAccess.maxAttempts,
+  });
+
+/** The landing page's mandi comparison: the same crop's newest price at each mandi near the village (D44). */
+const landingCompare = () =>
+  compareMandis(
+    { quotes: new DrizzlePriceQuoteRepo(db()), clock, windowDays: config.landing.compareWindowDays },
+    { cropSlug: config.landing.liveCropSlug, villageSlug: config.defaultVillageSlug },
+  );
+
 /** A missing DATABASE_URL reports the database as unreachable instead of throwing. */
 const health = () => {
   let probe: DrizzleHealthProbe | null = null;
@@ -220,6 +255,9 @@ export const container = {
   health,
   crops: () => listCrops(new DrizzleCropCatalog(db())),
   landingPrice,
+  landingCompare,
+  earlyAccess,
+  deliverEarlyAccess: deliverEarlyAccessNow,
   speechToText,
   replySpeech,
   fixedAudio,

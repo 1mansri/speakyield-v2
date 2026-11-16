@@ -2,7 +2,7 @@
 
 > SpeakYield is a Hindi voice agent for smallholder farmers in Bihar. It works today as a web app with real mandi prices; a phone line that farmers can call is being built.
 
-Built by Team SpeakYield, Samastipur, Bihar. Contact: kumardurgesh.web@gmail.com
+Built by Team SpeakYield, Samastipur, Bihar. Contact: support@speakyield.tech
 
 ## What works today
 
@@ -10,5 +10,5 @@ Built by Team SpeakYield, Samastipur, Bihar. Contact: kumardurgesh.web@gmail.com
 
 ## Pages
 
-- [Home](https://www.speakyield.tech/): what SpeakYield is, the problem in sourced numbers, the phone call being built, what works today, and a live price.
+- [Home](https://www.speakyield.tech/): what SpeakYield is, in Hindi and English: the trip to the mandi, a live price with its market, date and source, the phone call being built, and the early-access form.
 - [FAQ](https://www.speakyield.tech/faq): plain answers in English and Hindi.

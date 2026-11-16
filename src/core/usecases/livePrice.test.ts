@@ -9,6 +9,7 @@ function repo(quote: PriceQuote | null, asked: string[] = []): PriceQuoteRepo {
   return {
     latestForVillage: async () => null,
     latestForEveryVillage: async () => [],
+    latestPerMarketForVillageSlug: async () => null,
     latestForVillageSlug: async (crop, village, freshSince) => {
       asked.push(`${crop}|${village}|${freshSince}`);
       const c = CROPS.find((x) => x.slug === crop);
