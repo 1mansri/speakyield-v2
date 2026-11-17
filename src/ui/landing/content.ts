@@ -38,6 +38,7 @@ export const PAGE = {
   language: { hi: "भाषा", en: "Language" },
   storyLabel: { hi: "SpeakYield क्या करता है", en: "What SpeakYield does" },
   join: { hi: "जुड़िए", en: "Get early access" },
+  joinShort: { hi: "जुड़िए", en: "Join" },
   openApp: { hi: "ऐप खोलिए", en: "Open the web app" },
   faq: { hi: "आम सवाल", en: "FAQ" },
   listen: { hi: "सुनिए", en: "Listen" },
@@ -61,7 +62,6 @@ export const PAGE = {
   },
   compare: {
     title: { hi: "एक फ़सल। हर मंडी का अलग भाव।", en: "One crop. A different price at each mandi." },
-    line: { hi: "बन रहा है: भाड़ा घटाकर, हाथ में कितना।", en: "In progress: what is left in hand after transport." },
     note: { hi: "हर मंडी का ताज़ा भाव, एगमार्कनेट", en: "each mandi's latest price, Agmarknet" },
     none: { hi: "इस हफ़्ते पास की मंडियों से भाव नहीं आए।", en: "The mandis nearby sent no prices this week." },
   },

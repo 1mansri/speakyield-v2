@@ -87,12 +87,12 @@ export function Landing({ lang }: { lang: PageLang }) {
           <div className="stage" data-at="0">
             <header className="nav">
               <a className="mark" href="#top">
-                SpeakYield <small lang="hi">{SITE.nameHi}</small>
+                SpeakYield
               </a>
               <div className="nav-r">
                 <LangSwitch lang={lang} />
                 <a className="btn" href="#early-access">
-                  <T v={PAGE.join} />
+                  <T v={PAGE.joinShort} />
                 </a>
               </div>
             </header>

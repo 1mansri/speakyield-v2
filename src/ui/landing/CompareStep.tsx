@@ -18,15 +18,40 @@ function within<T>(work: Promise<T>, ms: number): Promise<T> {
 const shortHi = (iso: string) => dateHi(iso).slice(0, 5);
 const shortEn = (iso: string) => dateEn(iso).split(" ").slice(0, 2).join(" ");
 
+/** "Bhagwanpur Mandi, Muzaffarpur" → ["Bhagwanpur Mandi", ", Muzaffarpur"]: the district part drops on a phone. */
+function split(name: string): [string, string] {
+  const at = name.search(/,| \(/);
+  return at > 0 ? [name.slice(0, at), name.slice(at)] : [name, ""];
+}
+
+function MarketName({ hi, en }: { hi: string; en: string }) {
+  const [h, hd] = split(hi);
+  const [e, ed] = split(en);
+  return (
+    <span className="mn">
+      <span className="t-hi" lang="hi">
+        {h}
+        {hd ? <span className="dist">{hd}</span> : null}
+      </span>
+      <span className="t-en" lang="en">
+        {e}
+        {ed ? <span className="dist">{ed}</span> : null}
+      </span>
+    </span>
+  );
+}
+
 function Body({ crop, empty }: { crop: { hi: string; en: string } | null; empty: boolean }) {
   return (
     <div className="cap-body">
       <h2 className="big">
         <Words v={PAGE.compare.title} />
       </h2>
-      <p className="line">
-        <T v={empty ? PAGE.compare.none : PAGE.compare.line} />
-      </p>
+      {empty ? (
+        <p className="line">
+          <T v={PAGE.compare.none} />
+        </p>
+      ) : null}
       {crop ? (
         <p className="note">
           <T v={{ hi: `${crop.hi}, ${PAGE.compare.note.hi}`, en: `${crop.en}, ${PAGE.compare.note.en}` }} />
@@ -54,9 +79,7 @@ export async function CompareStep() {
       <ul className="bars">
         {mandis.map((m) => (
           <li key={m.market.slug} data-value={m.rupees}>
-            <span>
-              <T v={{ hi: m.market.nameHi, en: m.market.nameEn }} />
-            </span>
+            <MarketName hi={m.market.nameHi} en={m.market.nameEn} />
             <b>₹{m.priceText}</b>
             <small>
               <T v={{ hi: shortHi(m.priceDate), en: shortEn(m.priceDate) }} />

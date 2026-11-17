@@ -50,7 +50,7 @@ test.describe("with JavaScript", () => {
     await page.locator(".nav [data-lang-set=en]").click();
     await expect(page.locator(".gp")).toHaveAttribute("data-lang", "en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator(".nav .btn")).toHaveText("Get early access", { useInnerText: true });
+    await expect(page.locator(".nav .btn")).toHaveText("Join", { useInnerText: true });
     expect((await context.cookies()).find((c) => c.name === "sy_lang")?.value).toBe("en");
     await page.reload();
     await expect(page.locator(".gp")).toHaveAttribute("data-lang", "en");

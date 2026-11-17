@@ -15,7 +15,7 @@ Chosen by the team on 17 Nov 2026 from three new directions (`../design-demos/la
 | 1 | बोलकर बेचें / Sell by speaking | बोलिए। आज का मंडी भाव सुनिए। / Ask aloud. Hear today's mandi price. | none |
 | 2 | a question mark and a heap | 12 किमी; today the price is known only at the mandi gate | the team's interviews (Malti to Samastipur) |
 | 3 | today's price, e.g. ₹24 | crop and unit; मंडी, कब, स्रोत; "Live today" | the app's database: the price the app gives in the default village now |
-| 4 | one bar per mandi | one crop, a different price at each mandi; "In progress: what is left in hand after transport" | the app's database: each linked mandi's newest price in the last 7 days, each with its date |
+| 4 | one bar per mandi | one crop, a different price at each mandi | the app's database: each linked mandi's newest price in the last 7 days, each with its date |
 | 5 | a telephone | one phone call, the buyer on the line; we are building this for any phone | the vision, future tense |
 | form | a frame, then a tick when sent | early access | saved, then emailed (below) |
 
