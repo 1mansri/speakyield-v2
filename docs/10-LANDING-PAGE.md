@@ -4,7 +4,7 @@ Chosen by the team on 17 Nov 2026 from three new directions (`../design-demos/la
 
 ## Who it is for and what it must do
 
-- Everyone at once: farmers (Hindi first, few words, a voice to tap), buyers and FPOs, and reviewers or investors who must see within seconds what it is and that it is real.
+- Everyone at once: farmers (Hindi first, few words, a voice to tap), private buyers, traders and FPOs in any city, and reviewers or investors who must see within seconds what it is and that it is real. SpeakYield is a B2B2C platform (D46): farmers learn prices by voice and sell; buyers buy from the farmer's home, with our pickup or their own.
 - One main action everywhere: **Get early access** (the form). Secondary: **Open the web app** (`/app`). `/faq` holds the longer answers.
 - Keep it short. One line of reading per step; the grain draws the rest.
 
@@ -12,11 +12,11 @@ Chosen by the team on 17 Nov 2026 from three new directions (`../design-demos/la
 
 | Step | The grain draws | The words (Hindi / English) | Data |
 |---|---|---|---|
-| 1 | बोलकर बेचें / Sell by speaking | बोलिए। आज का मंडी भाव सुनिए। / Ask aloud. Hear today's mandi price. | none |
-| 2 | a question mark and a heap | 12 किमी; today the price is known only at the mandi gate | the team's interviews (Malti to Samastipur) |
+| 1 | बोलकर बेचें / Sell by speaking | बस बोलिए: भाव जानिए, फ़सल बेचिए। ख़रीदार सीधे आपके खेत से ख़रीदते हैं। / Farmers ask prices and sell by voice. Buyers buy straight from the farm. | none |
+| 2 | a telephone | एक कॉल में सौदा पक्का / One call, deal done: the farmer speaks on the phone, we bring a buyer onto the same call, the price is agreed and the deal is done | the vision (D46 f) |
 | 3 | today's price, e.g. ₹24 | crop and unit; मंडी, कब, स्रोत; "Live today" | the app's database: the price the app gives in the default village now |
-| 4 | one bar per mandi | one crop, a different price at each mandi | the app's database: each linked mandi's newest price in the last 3 days, freshest first, each with its date (D45) |
-| 5 | a telephone | one phone call, the buyer on the line; we are building this for any phone | the vision, future tense |
+| 4 | one bar per mandi | same day, a different price at each mandi; under the bars once: crop, unit, date, Agmarknet | the app's database: the crop and day in the last 14 days on which the most linked mandis reported (the newest day on a tie), feed prices only, highest first (D46) |
+| 5 | a pickup truck | हर शहर के ख़रीदार / Buyers from every city: buyers in your city and others buy from your home, in our vehicle or theirs | the vision, in the present tense (D46 e) |
 | form | a frame, then a tick when sent | early access | saved, then emailed (below) |
 
 The mic button plays the app's real story voice (the farmer's question and the phone's answer) and the grain hops to its loudness, with a subtitle in the page's language. Sound only on a tap.
@@ -24,8 +24,8 @@ The mic button plays the app's real story voice (the farmer's question and the p
 ## Rules
 
 - **Real data only.** Every price carries its market, date and source and comes from the database the app uses. When there is none, the page says so and shows no number. No invented prices, users, quotes, partners or awards.
-- **The phone call is the vision.** It is always written in the future ("will", "we are building"), and no phone number is shown until one works (D42).
-- **Name and contact.** SpeakYield (बोलकर बेचें) only; no institution, no individual names. One address: support@speakyield.tech.
+- **The home page shows the vision.** It says what SpeakYield does, in the present tense, with no "soon" or "in progress"; the early-access form says it is not open yet (D46 e). Only the live price and the mandi bars are marked live, and they are real data. The FAQ says plainly what works today and what is being built. No phone number is shown until one works (D42).
+- **Name and contact.** SpeakYield only, never translated (बोलकर बेचें is the hero's slogan, not a name); no institution, no individual names. One address: support@speakyield.tech.
 - **No photographs of farmers** (consent is not recorded).
 - **Two languages.** Every visible string is in `src/ui/landing/content.ts` with `hi` and `en`; both are in the HTML and CSS shows one. The switch is a pair of plain links (`?lang=hi`, `?lang=en`) that the script turns into an instant switch, remembered in the `sy_lang` cookie.
 

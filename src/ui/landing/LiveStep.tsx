@@ -23,10 +23,12 @@ export function dateEn(iso: string): string {
   return `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}`;
 }
 
-/** "15.11.2026" from an ISO date, as the app shows it. */
+const MONTHS_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+
+/** "15 नवंबर 2026" from an ISO date: the month in words, as people say it. */
 export function dateHi(iso: string): string {
   const [y, m, d] = iso.split("-");
-  return `${d}.${m}.${y}`;
+  return `${Number(d)} ${MONTHS_HI[Number(m) - 1]} ${y}`;
 }
 
 function ageEn(days: number): string {
@@ -98,7 +100,7 @@ export async function LiveStep() {
         </p>
         <h2 className="big">
           <span className="vh">{price} </span>
-          <T v={{ hi: `${crop.hi}, ${card.unitHi}`, en: `${crop.en}, ${UNIT_EN[card.unit]}` }} />
+          <T v={{ hi: `${crop.hi}, ${PAGE.live.perUnit[card.unit]}`, en: `${crop.en}, ${UNIT_EN[card.unit]}` }} />
         </h2>
         <dl className="rows">
           <div>

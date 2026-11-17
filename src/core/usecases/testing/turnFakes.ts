@@ -76,7 +76,7 @@ export function setupTurns(opts: { quotes?: Record<string, PriceQuote | null>; s
       },
       latestForVillageSlug: async () => null,
       latestForEveryVillage: async () => [],
-      latestPerMarketForVillageSlug: async () => null,
+      sameDayPricesForVillageSlug: async () => null,
     },
     catalog: { list: async () => CROPS.map(({ slug, nameHi }) => ({ slug, nameHi })) },
     turns: {

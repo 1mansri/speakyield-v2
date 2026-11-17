@@ -1,13 +1,14 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { BufferAttribute, BufferGeometry } from "three";
+import { TRUCK_PATH } from "./truck";
 import type { Voice } from "./voice";
 
 /**
  * दाना, every grain speaks (D44). One fixed WebGL canvas behind the page: a blue mandi tarpaulin seen
  * from above, and a few thousand maize kernels that arrange themselves into each step's word or
- * picture as the visitor scrolls (the name, a question mark and a heap, today's live price, three
- * bars, a telephone), then frame the early-access form and form a tick when it is sent.
+ * picture as the visitor scrolls (the name; a telephone, the call that closes the deal; today's live
+ * price; one bar per mandi on one day; a pickup truck, D46), then frame the early-access form and form a tick when it is sent.
  *
  * Ported from the approved demo (design-demos/landing-v5/daana.html). Scroll drives a shape index
  * s; shape k morphs into k+1 by fract(s). The stage is CSS-sticky; ScrollTrigger only smooths the
@@ -346,33 +347,6 @@ export async function startGrain(root: HTMLElement, voice: Voice): Promise<() =>
     }
     return pts;
   }
-  function heap(cx: number, cy: number, R: number, layers: number): Pts {
-    const pts: Pts = [];
-    const g = K * 0.7;
-    const rowH = g * 0.866;
-    const w0 = Math.random();
-    const w1 = Math.random();
-    const edge = (a: number) => 1 + 0.06 * Math.sin(a * 3 + w0 * 6) + 0.04 * Math.sin(a * 5 + w1 * 6);
-    for (let L = 0; L < layers; L++) {
-      const rL = R * Math.pow(1 - L / layers, 0.8);
-      const ox = Math.random() * g;
-      const oy = Math.random() * rowH;
-      let row = 0;
-      for (let y = cy - rL - g + oy; y < cy + rL + g; y += rowH, row++) {
-        for (let x = cx - rL - g + ox + (row & 1 ? g / 2 : 0); x < cx + rL + g; x += g) {
-          const jx = x + (Math.random() - 0.5) * g * 0.6;
-          const jy = y + (Math.random() - 0.5) * g * 0.6;
-          const dx = jx - cx;
-          const dy = jy - cy;
-          const d = Math.hypot(dx, dy);
-          const lim = rL * edge(Math.atan2(dy, dx));
-          if (d < lim || (L === 0 && d < lim * 1.35 && Math.random() < 0.14)) pts.push(jx, jy, zOf(L));
-        }
-      }
-      if (L === 0) pts.base = pts.length / 3;
-    }
-    return pts;
-  }
   const rr = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
@@ -428,30 +402,7 @@ export async function startGrain(root: HTMLElement, voice: Voice): Promise<() =>
     });
   }
   const shapeHero = () => pile(wordMask(lang() === "en" ? "Sell by speaking" : "बोलकर बेचें", boxes().hero));
-  function shapeQuestion() {
-    const b = boxes().side;
-    const qb = { x: b.x + b.w * (M.stack ? 0.36 : 0.34), y: b.y, w: b.w * 0.6, h: b.h };
-    const pts = pile(wordMask("?", qb));
-    const R = Math.min(b.w, b.h) * (M.stack ? 0.19 : 0.2);
-    const hp = heap(b.x + b.w * (M.stack ? 0.2 : 0.17), b.y + b.h * 0.76, R, quality === "low" ? 4 : 6);
-    const all: Pts = pts.concat(hp);
-    all.base = (pts.base ?? 0) + (hp.base ?? 0);
-    return all;
-  }
-  const shapePrice = () => pile(wordMask(livePrice(), boxes().side), 5);
-  function shapeBars() {
-    const b = boxes().side;
-    if (!barGeo.length) return pile(wordMask("?", b));
-    const top = Math.min(...barGeo.map((g) => g.y));
-    const bot = Math.max(...barGeo.map((g) => g.y + g.h));
-    const mk = makeMask({ x: b.x, y: top, w: b.w, h: bot - top }, (ctx) => {
-      for (const g of barGeo) {
-        rr(ctx, g.x - b.x, g.y - top, g.w, g.h, g.h / 2);
-        ctx.fill();
-      }
-    });
-    return pile(mk, 4, 0.02);
-  }
+  /* the phone call that closes the deal (D46): a handset with sound arcs */
   function shapeCall() {
     const mk = makeMask(boxes().side, (ctx, w, h) => {
       const S = Math.min(w, h * 1.05);
@@ -489,6 +440,47 @@ export async function startGrain(root: HTMLElement, voice: Voice): Promise<() =>
       for (const r of [0.19, 0.3, 0.41]) {
         ctx.beginPath();
         ctx.arc(px + S * 0.02, py - S * 0.02, S * r, -Math.PI * 0.46, -Math.PI * 0.04);
+        ctx.stroke();
+      }
+    });
+    return pile(mk, 4, 0.025);
+  }
+  const shapePrice = () => pile(wordMask(livePrice(), boxes().side), 5);
+  function shapeBars() {
+    const b = boxes().side;
+    if (!barGeo.length) return pile(wordMask("?", b));
+    const top = Math.min(...barGeo.map((g) => g.y));
+    const bot = Math.max(...barGeo.map((g) => g.y + g.h));
+    const mk = makeMask({ x: b.x, y: top, w: b.w, h: bot - top }, (ctx) => {
+      for (const g of barGeo) {
+        rr(ctx, g.x - b.x, g.y - top, g.w, g.h, g.h / 2);
+        ctx.fill();
+      }
+    });
+    return pile(mk, 4, 0.02);
+  }
+  /* buyers from every city (D46): a pickup truck on its way, speed lines behind it */
+  function shapeTruck() {
+    const mk = makeMask(boxes().side, (ctx, w, h) => {
+      const S = Math.min(w * (M.stack ? 0.6 : 0.72), h * 1.1);
+      const k = S / 24;
+      const x0 = w - S - w * 0.02;
+      const y0 = (h - S) / 2;
+      ctx.save();
+      ctx.translate(x0, y0);
+      ctx.scale(k, k);
+      ctx.fill(new Path2D(TRUCK_PATH));
+      ctx.restore();
+      ctx.lineCap = "round";
+      ctx.lineWidth = S * 0.06;
+      for (const [y, len] of [
+        [0.3, 0.2],
+        [0.48, 0.28],
+        [0.66, 0.16],
+      ] as const) {
+        ctx.beginPath();
+        ctx.moveTo(x0 - S * 0.06, y0 + S * y);
+        ctx.lineTo(x0 - S * (0.06 + len), y0 + S * y);
         ctx.stroke();
       }
     });
@@ -583,7 +575,7 @@ export async function startGrain(root: HTMLElement, voice: Voice): Promise<() =>
       reservoir[i * 3 + 1] = M.Hc / 2 + 70 + Math.random() * 240;
       reservoir[i * 3 + 2] = 0;
     }
-    const makers = [shapeHero, shapeQuestion, shapePrice, shapeBars, shapeCall, shapeFrame];
+    const makers = [shapeHero, shapeCall, shapePrice, shapeBars, shapeTruck, shapeFrame];
     let raw: Pts[] = [];
     for (let pass = 0; pass < 4; pass++) {
       raw = makers.map((f) => f());

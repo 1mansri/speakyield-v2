@@ -4,11 +4,13 @@
  * entry carries both (`hi`, `en`), and the page shows one at a time.
  *
  * Rules kept here:
- * - The phone call is the vision and is written in the future ("will", "we are building"). Nothing
- *   that is not built is described in the present tense, and there is no phone number (D42).
+ * - The home page shows the vision as what SpeakYield does, in the present tense, with no "soon"
+ *   or "in progress" (D46 e): the early-access form says it is not open yet. Only the live price and
+ *   the mandi bars claim to be live, and they are real data. The FAQ says plainly what works today
+ *   and what is being built. No phone number is shown until one works (D42).
  * - Every figure carries its source and date: a feed price from Agmarknet, or the team's own
  *   interviews (RESEARCH.md §10). The live price comes from the database with market, date, source.
- * - The name is SpeakYield (बोलकर बेचें) only: no individual names, no institution, no user counts,
+ * - The name is SpeakYield, never translated: no individual names, no institution, no user counts,
  *   partners or awards.
  */
 
@@ -17,7 +19,7 @@ export const SITE = {
   nameHi: "बोलकर बेचें",
   /** The one fixed description (docs/12 §3.5). */
   description:
-    "SpeakYield is a Hindi voice agent for smallholder farmers. It works today as a web app with real mandi prices; a phone line that farmers can call is being built.",
+    "Farmers ask mandi prices and sell by voice in Hindi. Private buyers in any city buy straight from the farmer's home, with pickup.",
   team: "Team SpeakYield",
   email: "support@speakyield.tech",
 } as const;
@@ -30,8 +32,8 @@ export const MAILTO = {
 export type Both = { readonly hi: string; readonly en: string };
 
 /**
- * The home page (D44): five steps on the grain stage, then the early-access form. About 25 words a
- * step; the grain draws the word, the question mark, the price, the bars and the telephone.
+ * The home page (D44, D46): five steps on the grain stage, then the early-access form. One line a
+ * step; the grain draws the name, a telephone, the price, the bars and a pickup truck.
  */
 export const PAGE = {
   skip: { hi: "सीधे फ़ॉर्म पर जाइए", en: "Skip to the form" },
@@ -40,66 +42,74 @@ export const PAGE = {
   join: { hi: "जुड़िए", en: "Get early access" },
   joinShort: { hi: "जुड़िए", en: "Join" },
   openApp: { hi: "ऐप खोलिए", en: "Open the web app" },
-  faq: { hi: "आम सवाल", en: "FAQ" },
+  faq: { hi: "सवाल-जवाब", en: "FAQ" },
   listen: { hi: "सुनिए", en: "Listen" },
   pause: { hi: "रोकिए", en: "Pause" },
   hero: {
     title: { hi: "बोलकर बेचें", en: "Sell by speaking" },
-    line: { hi: "बोलिए। आज का मंडी भाव सुनिए।", en: "Ask aloud. Hear today's mandi price." },
-  },
-  problem: {
-    title: { hi: "12 किमी", en: "12 km" },
-    line: { hi: "आज भाव मंडी के गेट पर ही पता चलता है।", en: "Today the price is known only at the mandi gate." },
-    note: { hi: "किसानों से हमारी बातचीत", en: "From our interviews with farmers" },
-  },
-  live: {
-    tag: { hi: "आज चालू", en: "Live today" },
-    market: { hi: "मंडी", en: "Mandi" },
-    date: { hi: "कब", en: "Date" },
-    source: { hi: "स्रोत", en: "Source" },
-    none: { hi: "भाव अभी नहीं मिल पाया। ऐप में पूछिए।", en: "The price could not be loaded just now. Ask in the app." },
-    noReport: { hi: "पास की किसी मंडी ने हाल में भाव नहीं भेजा। ऐप यही बताता है, अंदाज़ा नहीं लगाता।", en: "No nearby mandi has reported a price lately. The app says so instead of guessing." },
-  },
-  compare: {
-    title: { hi: "एक फ़सल। हर मंडी का अलग भाव।", en: "One crop. A different price at each mandi." },
-    note: { hi: "हर मंडी का ताज़ा भाव, एगमार्कनेट", en: "each mandi's latest price, Agmarknet" },
-    none: { hi: "पिछले तीन दिन में पास की मंडियों से भाव नहीं आए।", en: "The mandis nearby sent no prices in the last three days." },
+    line: { hi: "बस बोलिए: भाव जानिए, फ़सल बेचिए। ख़रीदार सीधे आपके खेत से ख़रीदते हैं।", en: "Farmers ask prices and sell by voice. Buyers buy straight from the farm." },
   },
   call: {
-    title: { hi: "एक फ़ोन कॉल। ख़रीदार लाइन पर।", en: "One phone call. The buyer on the line." },
-    line: { hi: "हम बना रहे हैं: किसी भी फ़ोन से, कीपैड वाले से भी।", en: "We are building this for any phone, even a keypad one." },
+    title: { hi: "एक कॉल में सौदा पक्का", en: "One call, deal done" },
+    line: {
+      hi: "आप फ़ोन पर बोलिए, हम उसी कॉल पर ख़रीदार जोड़ते हैं। भाव वहीं तय, सौदा वहीं पक्का।",
+      en: "You call and speak; we bring a buyer onto the same call. The price is agreed and the deal is done.",
+    },
+  },
+  live: {
+    tag: { hi: "अभी चालू", en: "Live today" },
+    market: { hi: "मंडी", en: "Mandi" },
+    date: { hi: "तारीख़", en: "Date" },
+    source: { hi: "कहाँ से", en: "Source" },
+    perUnit: { kg: "प्रति किलो", quintal: "प्रति क्विंटल" },
+    none: { hi: "अभी भाव नहीं आ पाया। ऐप में पूछ लीजिए।", en: "The price could not be loaded just now. Ask in the app." },
+    noReport: { hi: "पास की किसी मंडी से हाल में भाव नहीं आया। ऐप अंदाज़े से भाव नहीं बताता।", en: "No nearby mandi has reported a price lately. The app says so instead of guessing." },
+  },
+  compare: {
+    title: { hi: "एक ही दिन, हर मंडी में अलग भाव", en: "Same day, a different price at each mandi" },
+    unit: { kg: { hi: "रुपये प्रति किलो", en: "₹ a kg" }, quintal: { hi: "रुपये प्रति क्विंटल", en: "₹ a quintal" } },
+    source: { hi: "एगमार्कनेट", en: "Agmarknet" },
+    none: { hi: "पिछले दो हफ़्ते में पास की दो मंडियों से एक ही दिन का भाव नहीं आया।", en: "No two mandis nearby reported the same crop on the same day in the last two weeks." },
+  },
+  buyers: {
+    title: { hi: "हर शहर के ख़रीदार", en: "Buyers from every city" },
+    line: {
+      hi: "अपने शहर और दूसरे शहरों के ख़रीदार आपकी फ़सल घर से ही ख़रीदते हैं। गाड़ी हमारी हो या उनकी, फ़सल घर से उठती है।",
+      en: "Buyers in your city and other cities buy from your home. We pick it up, or they do.",
+    },
   },
   form: {
-    title: { hi: "सबसे पहले पाइए", en: "Get early access" },
-    trust: { hi: "मुफ़्त। OTP, बैंक या आधार कभी नहीं माँगते।", en: "Free. We never ask for an OTP, bank or Aadhaar details." },
+    title: { hi: "सबसे पहले जुड़िए", en: "Get early access" },
+    trust: { hi: "बिल्कुल मुफ़्त। हम OTP, बैंक या आधार की जानकारी कभी नहीं माँगते।", en: "Free. We never ask for an OTP, bank or Aadhaar details." },
     name: { hi: "आपका नाम", en: "Your name" },
-    contact: { hi: "फ़ोन या ईमेल", en: "Phone or email" },
-    role: { hi: "मैं हूँ", en: "I am" },
+    contact: { hi: "मोबाइल नंबर या ईमेल", en: "Phone or email" },
+    role: { hi: "आप कौन हैं", en: "I am" },
     roles: {
       farmer: { hi: "किसान", en: "A farmer" },
       buyer: { hi: "ख़रीदार या FPO", en: "A buyer or FPO" },
       investor: { hi: "निवेशक", en: "An investor" },
-      partner: { hi: "साझेदार", en: "A partner" },
+      partner: { hi: "पार्टनर", en: "A partner" },
     },
-    interest: { hi: "पहले क्या चाहिए", en: "Early access to" },
+    interest: { hi: "किसमें दिलचस्पी है", en: "Early access to" },
     interests: {
-      call: { hi: "फ़ोन कॉल", en: "The phone call" },
-      compare: { hi: "मंडी तुलना", en: "Compare mandis" },
-      sell: { hi: "बोलकर बेचना", en: "Sell by voice" },
-      updates: { hi: "निवेशक अपडेट", en: "Investor updates" },
+      call: { hi: "फ़ोन पर सौदा", en: "Deals on a phone call" },
+      compare: { hi: "मंडियों के भाव", en: "Compare mandis" },
+      sell: { hi: "फ़सल बेचना", en: "Sell to buyers" },
+      buy: { hi: "खेत से ख़रीदना", en: "Buy from farms" },
+      updates: { hi: "निवेश की जानकारी", en: "Investor updates" },
     },
-    message: { hi: "कुछ और (ज़रूरी नहीं)", en: "Anything else (optional)" },
+    message: { hi: "कुछ और कहना हो तो (ज़रूरी नहीं)", en: "Anything else (optional)" },
     errors: {
       name: { hi: "अपना नाम लिखिए।", en: "Write your name." },
       contact: { hi: "10 अंकों का मोबाइल नंबर या ईमेल लिखिए।", en: "Use a 10 digit mobile number or an email address." },
       role: { hi: "बताइए आप कौन हैं।", en: "Choose who you are." },
     },
     sending: { hi: "भेज रहे हैं", en: "Sending" },
-    done: { hi: "अनुरोध मिल गया। जवाब support@speakyield.tech से आएगा।", en: "Request received. We will reply from support@speakyield.tech." },
+    done: { hi: "आपका संदेश मिल गया। जवाब support@speakyield.tech से आएगा।", en: "Request received. We will reply from support@speakyield.tech." },
     again: { hi: "एक और भेजिए", en: "Send another" },
-    tooMany: { hi: "एक घंटे में बहुत अनुरोध आ गए। थोड़ी देर बाद भेजिए।", en: "Too many requests in an hour. Please try again later." },
+    tooMany: { hi: "एक घंटे में बहुत बार भेजा गया। थोड़ी देर बाद फिर भेजिए।", en: "Too many requests in an hour. Please try again later." },
     failed: {
-      hi: "अभी भेज नहीं पाए। support@speakyield.tech पर लिखिए, या थोड़ी देर में फिर भेजिए।",
+      hi: "अभी नहीं भेज पाए। support@speakyield.tech पर लिखिए, या थोड़ी देर में फिर कोशिश कीजिए।",
       en: "It could not be sent just now. Write to support@speakyield.tech, or try again in a moment.",
     },
   },
@@ -149,15 +159,15 @@ export const FAQ = {
   items: [
     {
       q: "What is SpeakYield?",
-      a: "SpeakYield is a Hindi voice agent for smallholder farmers. Today it is a web app: a farmer asks for a crop's price aloud or taps its photo, and hears today's mandi price with its market, date and source. We are building a version that farmers will reach with an ordinary phone call.",
+      a: "SpeakYield connects smallholder farmers with buyers. Today it is a web app: a farmer asks for a crop's price aloud or taps its photo, and hears the mandi price with its market, date and source. We are building the rest: private buyers in the farmer's city and in other cities who buy from the farmer's home, and a version farmers reach with an ordinary phone call.",
       qHi: "SpeakYield क्या है?",
-      aHi: "SpeakYield छोटे किसानों के लिए हिंदी में बोलने वाला सहायक है। आज यह एक वेब ऐप है: किसान फ़सल का भाव बोलकर पूछता है या फ़सल की फ़ोटो दबाता है, और मंडी का नाम, तारीख़ और स्रोत के साथ आज का भाव सुनता है। हम इसे ऐसा बना रहे हैं कि किसान इसे साधारण फ़ोन कॉल से इस्तेमाल कर सकें।",
+      aHi: "SpeakYield छोटे किसानों को ख़रीदारों से जोड़ता है। आज यह एक वेब ऐप है: किसान फ़सल का भाव बोलकर पूछता है या फ़सल की फ़ोटो दबाता है, और मंडी का नाम, तारीख़ और स्रोत के साथ भाव सुनता है। आगे हम बना रहे हैं: अपने शहर और दूसरे शहरों के निजी ख़रीदार, जो किसान के घर से फ़सल ख़रीदेंगे, और साधारण फ़ोन कॉल से चलने वाला रूप।",
     },
     {
       q: "Who is it for?",
-      a: "Smallholder farmers. Buyers and farmer producer organisations will use it to find crops once selling goes live.",
+      a: "Smallholder farmers, and the private buyers, traders and farmer producer organisations who buy from them, in the farmer's own city and in other cities. Buying opens later; buyers can ask for early access now.",
       qHi: "यह किसके लिए है?",
-      aHi: "समस्तीपुर, छोटे किसानों के लिए, शुरुआत मालती के आसपास के गाँवों से। बिक्री शुरू होने पर ख़रीदार और किसान उत्पादक संगठन भी इससे फ़सल ढूँढ सकेंगे।",
+      aHi: "छोटे किसानों के लिए, और उनसे ख़रीदने वाले निजी ख़रीदारों, व्यापारियों और किसान उत्पादक संगठनों के लिए, किसान के अपने शहर में और दूसरे शहरों में भी। ख़रीदारी बाद में शुरू होगी; ख़रीदार अभी फ़ॉर्म से जुड़ सकते हैं।",
     },
     {
       q: "Is it free for farmers?",
@@ -167,9 +177,9 @@ export const FAQ = {
     },
     {
       q: "Where do the prices come from?",
-      a: "From Agmarknet's daily mandi prices, published through data.gov.in, refreshed every evening. Every price is shown and spoken with its market, its date and its source, and a price older than three days is marked as old. When no market has reported a price, the app says so instead of guessing.",
+      a: "From Agmarknet's daily mandi prices, published through data.gov.in, read every hour through the day. Every price is shown and spoken with its market, its date and its source, and a price older than three days is marked as old. When no market has reported a price, the app says so instead of guessing.",
       qHi: "भाव कहाँ से आते हैं?",
-      aHi: "सरकार की एगमार्कनेट मंडी रिपोर्ट से, जो data.gov.in पर रोज़ छपती है और हर शाम ऐप में आती है। हर भाव के साथ मंडी, तारीख़ और स्रोत बताया जाता है, और तीन दिन से पुराना भाव पुराना कहा जाता है। जब किसी मंडी का भाव नहीं आया हो, तो ऐप अंदाज़ा नहीं लगाता, साफ़ बता देता है।",
+      aHi: "सरकार की एगमार्कनेट मंडी रिपोर्ट से, जो data.gov.in पर छपती है और दिन भर हर घंटे ऐप में आती है। हर भाव के साथ मंडी, तारीख़ और स्रोत बताया जाता है, और तीन दिन से पुराना भाव पुराना कहा जाता है। जब किसी मंडी का भाव नहीं आया हो, तो ऐप अंदाज़ा नहीं लगाता, साफ़ बता देता है।",
     },
     {
       q: "Which crops and markets does it cover?",
@@ -188,6 +198,12 @@ export const FAQ = {
       a: "Not yet. A voice agent that farmers reach by an ordinary phone call is what we are building next, and there is no number to call until it works. The web app is the first channel on the same core.",
       qHi: "क्या किसान इसे फ़ोन पर कॉल कर सकते हैं?",
       aHi: "अभी नहीं। साधारण फ़ोन कॉल से चलने वाला सहायक हम आगे बना रहे हैं, और जब तक वह चालू नहीं होता तब तक कोई नंबर नहीं दिया जाएगा। वेब ऐप उसी का पहला रूप है।",
+    },
+    {
+      q: "How will the crop reach the buyer?",
+      a: "The buyer will collect it from the farmer's home, with our pickup or their own. The farmer will not have to travel to the mandi. This is being built; there is no pickup yet.",
+      qHi: "फ़सल ख़रीदार तक कैसे पहुँचेगी?",
+      aHi: "ख़रीदार फ़सल किसान के घर से उठवाएगा, हमारी गाड़ी से या अपनी। किसान को मंडी नहीं जाना पड़ेगा। यह अभी बन रहा है; अभी कोई पिकअप नहीं है।",
     },
     {
       q: "How will buyers be verified?",

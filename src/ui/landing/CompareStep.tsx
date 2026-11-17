@@ -1,22 +1,20 @@
 import { container } from "@/composition/container";
 import { config } from "@/composition/config";
 import type { MandiComparison } from "@/core/usecases/compareMandis";
-import { CROP_EN, PAGE } from "./content";
+import { CROP_EN, PAGE, type Both } from "./content";
 import { dateEn, dateHi } from "./LiveStep";
 import { T, Words } from "./T";
 
 /**
- * The grain stage's fourth step (D44): the same crop's newest price at each mandi near the village,
- * from the same database as the app, each bar with its own date. The grain draws one bar per mandi
+ * The grain stage's fourth step (D44, D46): one crop's price at each mandi near the village on the
+ * same day, from the same database as the app; the crop, unit, day and source are said once, under
+ * the bars. When no two mandis reported one crop on one day, the step says so. The grain draws one bar per mandi
  * (`.bars li[data-value]`). Streams in after the page, waits at most `livePriceTimeoutMs`.
  */
 
 function within<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
 }
-
-const shortHi = (iso: string) => dateHi(iso).slice(0, 5);
-const shortEn = (iso: string) => dateEn(iso).split(" ").slice(0, 2).join(" ");
 
 /** "Bhagwanpur Mandi, Muzaffarpur" → ["Bhagwanpur Mandi", ", Muzaffarpur"]: the district part drops on a phone. */
 function split(name: string): [string, string] {
@@ -41,20 +39,32 @@ function MarketName({ hi, en }: { hi: string; en: string }) {
   );
 }
 
-function Body({ crop, empty }: { crop: { hi: string; en: string } | null; empty: boolean }) {
+type Found = NonNullable<MandiComparison>;
+
+/** "Cauliflower, ₹ a kg, 12 Nov 2026, Agmarknet": the one crop, unit, day and source of every bar. */
+function note(found: Found): Both {
+  const c = PAGE.compare;
+  const unit = c.unit[found.crop.unit];
+  const en = CROP_EN[found.crop.slug] ?? found.crop.slug;
+  return {
+    hi: `${found.crop.nameHi}, ${unit.hi}, ${dateHi(found.priceDate)}, ${c.source.hi}`,
+    en: `${en}, ${unit.en}, ${dateEn(found.priceDate)}, ${c.source.en}`,
+  };
+}
+
+function Body({ found, failed }: { found: Found | null; failed: boolean }) {
   return (
     <div className="cap-body">
       <h2 className="big">
         <Words v={PAGE.compare.title} />
       </h2>
-      {empty ? (
+      {found ? (
+        <p className="note">
+          <T v={note(found)} />
+        </p>
+      ) : failed ? (
         <p className="line">
           <T v={PAGE.compare.none} />
-        </p>
-      ) : null}
-      {crop ? (
-        <p className="note">
-          <T v={{ hi: `${crop.hi}, ${PAGE.compare.note.hi}`, en: `${crop.en}, ${PAGE.compare.note.en}` }} />
         </p>
       ) : null}
     </div>
@@ -62,7 +72,7 @@ function Body({ crop, empty }: { crop: { hi: string; en: string } | null; empty:
 }
 
 export function CompareWaiting() {
-  return <Body crop={null} empty={false} />;
+  return <Body found={null} failed={false} />;
 }
 
 export async function CompareStep() {
@@ -72,22 +82,17 @@ export async function CompareStep() {
   } catch (error) {
     container.logger.error("landing: mandi comparison unavailable", { error: error instanceof Error ? error.message : "unknown" });
   }
-  const mandis = found?.mandis ?? [];
-  const crop = found ? { hi: found.crop.nameHi, en: CROP_EN[found.crop.slug] ?? found.crop.slug } : null;
   return (
     <>
       <ul className="bars">
-        {mandis.map((m) => (
+        {(found?.mandis ?? []).map((m) => (
           <li key={m.market.slug} data-value={m.rupees}>
             <MarketName hi={m.market.nameHi} en={m.market.nameEn} />
             <b>₹{m.priceText}</b>
-            <small>
-              <T v={{ hi: shortHi(m.priceDate), en: shortEn(m.priceDate) }} />
-            </small>
           </li>
         ))}
       </ul>
-      <Body crop={crop} empty={mandis.length === 0} />
+      <Body found={found} failed={!found} />
     </>
   );
 }

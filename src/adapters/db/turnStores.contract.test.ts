@@ -237,17 +237,24 @@ for (const [name, make] of Object.entries(harnesses)) {
         expect((await h.quotes.latestForVillage("crop-a", null, TODAY))?.quote).toBeNull();
       });
 
-      it("give each linked market's newest price in the window, freshest first, then nearest, the feed over a field report", async () => {
+      it("compare the markets that reported one crop on the same day: the busiest day, the newest on a tie, feed prices only, highest first", async () => {
         await h.addPrice({ crop: "crop-a", market: "far", date: "2026-11-15", source: "agmarknet", modal: 212_000 });
-        const r = await h.quotes.latestPerMarketForVillageSlug("crop-a", "village-a", WEEK);
+        // 14 Nov: near and far in the feed (near's field report is left out); 13 and 15 Nov: one market each.
+        const r = await h.quotes.sameDayPricesForVillageSlug("village-a", WEEK);
         expect(r?.crop.slug).toBe("crop-a");
+        expect(r?.priceDate).toBe("2026-11-14");
         expect(r?.quotes.map((q) => [q.market.slug, q.priceDate, q.source, q.modalPaisePerQtl])).toEqual([
-          ["market-far", "2026-11-15", "agmarknet", 212_000],
+          ["market-far", "2026-11-14", "agmarknet", 210_000],
           ["market-near", "2026-11-14", "agmarknet", 207_000],
         ]);
-        expect((await h.quotes.latestPerMarketForVillageSlug("crop-a", "village-a", "2026-11-20"))?.quotes).toEqual([]);
-        expect((await h.quotes.latestPerMarketForVillageSlug("crop-a", "nowhere", WEEK))?.quotes).toEqual([]);
-        expect(await h.quotes.latestPerMarketForVillageSlug("mango", "village-a", WEEK)).toBeNull();
+        expect(await h.quotes.sameDayPricesForVillageSlug("village-a", "2026-11-15")).toBeNull();
+        expect(await h.quotes.sameDayPricesForVillageSlug("nowhere", WEEK)).toBeNull();
+
+        await h.addPrice({ crop: "crop-a", market: "near", date: "2026-11-15", source: "agmarknet", modal: 215_000 });
+        expect(await h.quotes.sameDayPricesForVillageSlug("village-a", WEEK)).toMatchObject({
+          priceDate: "2026-11-15",
+          quotes: [{ market: { slug: "market-near" }, modalPaisePerQtl: 215_000 }, { market: { slug: "market-far" }, modalPaisePerQtl: 212_000 }],
+        });
       });
 
       it("list, for every village and crop with a price, the same quote as the single lookup", async () => {

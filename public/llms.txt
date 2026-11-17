@@ -1,6 +1,6 @@
 # SpeakYield (बोलकर बेचें)
 
-> SpeakYield is a Hindi voice agent for smallholder farmers. It works today as a web app with real mandi prices; a phone line that farmers can call is being built.
+> SpeakYield connects smallholder farmers with buyers. Live today: farmers ask mandi prices by voice in Hindi. Being built: private buyers in any city buying from the farmer's home, with pickup, and a phone line farmers can call.
 
 Built by Team SpeakYield. Contact: support@speakyield.tech
 
@@ -10,5 +10,5 @@ Built by Team SpeakYield. Contact: support@speakyield.tech
 
 ## Pages
 
-- [Home](https://www.speakyield.tech/): what SpeakYield is, in Hindi and English: the trip to the mandi, a live price with its market, date and source, the phone call being built, and the early-access form.
+- [Home](https://www.speakyield.tech/): what SpeakYield is, in Hindi and English: a deal closed on one phone call, a live price with its market, date and source, several mandis' prices on the same day, the buyers and pickup being built, and the early-access form.
 - [FAQ](https://www.speakyield.tech/faq): plain answers in English and Hindi.

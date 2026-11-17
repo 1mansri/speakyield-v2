@@ -86,19 +86,19 @@ export class InMemoryPriceQuoteRepo implements PriceQuoteRepo {
     return { crop, quote };
   }
 
-  async latestPerMarketForVillageSlug(cropSlug: string, villageSlug: string, freshSince: IsoDate) {
-    const crop = this.crops.find((c) => c.slug === cropSlug);
-    if (!crop) return null;
+  async sameDayPricesForVillageSlug(villageSlug: string, since: IsoDate) {
     const villageId = this.villageIds[villageSlug] ?? null;
-    const newest = new Map<string, QuoteCandidate>();
-    for (const c of this.candidates) {
-      if (c.cropSlug !== cropSlug || c.villageId !== villageId || c.priceDate < freshSince) continue;
-      const seen = newest.get(c.market.slug);
-      const better = !seen || c.priceDate > seen.priceDate || (c.priceDate === seen.priceDate && c.source === "agmarknet" && seen.source !== "agmarknet");
-      if (better) newest.set(c.market.slug, c);
-    }
-    const quotes: PriceQuote[] = [...newest.values()]
-      .sort((a, b) => b.priceDate.localeCompare(a.priceDate) || a.roadKm - b.roadKm || a.market.slug.localeCompare(b.market.slug))
+    const feed = this.candidates.filter((c) => c.villageId === villageId && c.source === "agmarknet" && c.priceDate >= since);
+    const cropId = (slug: string) => this.crops.find((c) => c.slug === slug)?.id ?? Number.MAX_SAFE_INTEGER;
+    const days = new Map<string, QuoteCandidate[]>();
+    for (const c of feed) days.set(`${c.cropSlug}|${c.priceDate}`, [...(days.get(`${c.cropSlug}|${c.priceDate}`) ?? []), c]);
+    const busiest = [...days.values()]
+      .filter((list) => list.length >= 2)
+      .sort((a, b) => b.length - a.length || b[0]!.priceDate.localeCompare(a[0]!.priceDate) || cropId(a[0]!.cropSlug) - cropId(b[0]!.cropSlug))[0];
+    const crop = busiest && this.crops.find((c) => c.slug === busiest[0]!.cropSlug);
+    if (!busiest || !crop) return null;
+    const quotes: PriceQuote[] = [...busiest]
+      .sort((a, b) => b.modalPaisePerQtl - a.modalPaisePerQtl || a.roadKm - b.roadKm || a.market.slug.localeCompare(b.market.slug))
       .map((c) => ({
         market: c.market,
         roadKm: c.roadKm,
@@ -108,7 +108,7 @@ export class InMemoryPriceQuoteRepo implements PriceQuoteRepo {
         modalPaisePerQtl: c.modalPaisePerQtl,
         source: c.source,
       }));
-    return { crop, quotes };
+    return { crop, priceDate: busiest[0]!.priceDate, quotes };
   }
 
   async latestForEveryVillage(asOfDates: IsoDate[]): Promise<VillageQuote[]> {

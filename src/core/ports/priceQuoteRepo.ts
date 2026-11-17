@@ -55,12 +55,13 @@ export interface PriceQuoteRepo {
   latestForEveryVillage(asOfDates: IsoDate[]): Promise<VillageQuote[]>;
 
   /**
-   * One statement. For a village named by its slug: the newest price dated `freshSince` or later
-   * at each market linked to the village, freshest first, then nearest (the feed before a field
-   * report on the same day, D45). Markets without such a price are left out; the result is null when the crop is
-   * unknown. The landing page's mandi comparison (D44) reads it.
+   * One statement. For a village named by its slug: the crop and day, dated `since` or later, on
+   * which the most markets linked to the village reported a feed price (at least two; the newest
+   * day on a tie), with each of those markets' price that day, highest first, then nearest.
+   * Null when no two markets reported the same crop on the same day. The landing page's mandi
+   * comparison reads it (D44, D46).
    */
-  latestPerMarketForVillageSlug(cropSlug: string, villageSlug: string, freshSince: IsoDate): Promise<{ crop: CropInfo; quotes: PriceQuote[] } | null>;
+  sameDayPricesForVillageSlug(villageSlug: string, since: IsoDate): Promise<{ crop: CropInfo; priceDate: IsoDate; quotes: PriceQuote[] } | null>;
 }
 
 export interface VillageQuote {

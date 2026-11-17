@@ -22,7 +22,7 @@ export type ResendOptions = {
 };
 
 const ROLE_EN = { farmer: "a farmer", buyer: "a buyer or FPO", investor: "an investor", partner: "a partner" } as const;
-const INTEREST_EN = { call: "the phone call", compare: "compare mandis", sell: "sell by voice", updates: "investor updates" } as const;
+const INTEREST_EN = { call: "deals on a phone call", compare: "compare mandis", sell: "sell to buyers", buy: "buy from farms", updates: "investor updates" } as const;
 
 const sentBody = z.object({ id: z.string() });
 

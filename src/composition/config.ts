@@ -30,10 +30,11 @@ export const config = {
      */
     livePriceTimeoutMs: 5_000,
     /**
-     * The mandi comparison on the landing page shows prices from this many days back, freshest
-     * first (D44, D45): the same window after which the app calls a price old (`staleAfterDays`).
+     * The landing page's mandi comparison looks this many days back for the day on which the most
+     * nearby mandis reported the same crop (D46). Bihar's mandis report on only some days, so a
+     * shorter window often finds no two on one day (17 Nov 2026: two on 12 Nov, three on 6 Nov).
      */
-    compareWindowDays: 3,
+    compareWindowDays: 14,
   },
   /**
    * The landing page's early-access form (D44): each request is saved, then a job emails it to the

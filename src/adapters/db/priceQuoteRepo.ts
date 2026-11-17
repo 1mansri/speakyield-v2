@@ -35,11 +35,8 @@ const SELECT_COLUMNS = sql`
   q.min_paise, q.max_paise, q.modal_paise, q.source`;
 
 /**
- * The price to tell for crop `c` in one village (see the port). Fresh prices sort first, nearest
- * market first among them; stale ones newest first. Shared by both methods so they cannot drift.
- */
-/**
- * Freshest first (D45): the newest price from any market linked to the village, the nearest market
+ * The price to tell for crop `c` in one village (see the port), shared by both lookups so they
+ * cannot drift. Freshest first (D45): the newest price from any market linked to the village, the nearest market
  * on a tie, the feed before a field report on the same day. `asOf` is the latest date a price may
  * carry (the day the farmer asks), so a sentence spoken ahead for tomorrow picks what tomorrow would.
  */
@@ -105,30 +102,37 @@ export class DrizzlePriceQuoteRepo implements PriceQuoteRepo {
   }
 
   /** One statement: the crop, and per linked market its newest fresh price (distinct on market). */
-  async latestPerMarketForVillageSlug(cropSlug: string, villageSlug: string, freshSince: IsoDate) {
+  /** One statement: the busiest (crop, day) among the village's markets, then its prices. */
+  async sameDayPricesForVillageSlug(villageSlug: string, since: IsoDate) {
     const result = await this.db.execute(sql`
-      select ${SELECT_COLUMNS}
-      from crops c
-      left join lateral (
-        select distinct on (m.id)
-               m.slug as market_slug, m.name_hi as market_name_hi, m.spoken_name_hi as market_spoken_name_hi,
-               m.name_en as market_name_en, md.road_km, p.price_date,
-               p.min_paise_per_qtl as min_paise, p.max_paise_per_qtl as max_paise,
-               p.modal_paise_per_qtl as modal_paise, p.source
+      with v as (select id from villages where slug = ${villageSlug}),
+      busiest as (
+        select p.crop_id, p.price_date, count(*) as markets
         from prices p
-        join market_distances md on md.market_id = p.market_id
-          and md.village_id = (select id from villages where slug = ${villageSlug})
-        join markets m on m.id = p.market_id
-        where p.crop_id = c.id and p.price_date >= ${freshSince}::date
-        order by m.id, p.price_date desc, (p.source = 'agmarknet') desc
-      ) q on true
-      where c.slug = ${cropSlug}
-      order by q.price_date desc nulls last, q.road_km asc, q.market_slug
+        join market_distances md on md.market_id = p.market_id and md.village_id = (select id from v)
+        where p.source = 'agmarknet' and p.price_date >= ${since}::date
+        group by p.crop_id, p.price_date
+        having count(*) >= 2
+        order by markets desc, p.price_date desc, p.crop_id
+        limit 1
+      )
+      select c.id as crop_id, c.slug as crop_slug, c.name_hi as crop_name_hi, c.unit_display,
+             m.slug as market_slug, m.name_hi as market_name_hi, m.spoken_name_hi as market_spoken_name_hi,
+             m.name_en as market_name_en, md.road_km, p.price_date::text as price_date,
+             p.min_paise_per_qtl as min_paise, p.max_paise_per_qtl as max_paise,
+             p.modal_paise_per_qtl as modal_paise, p.source
+      from busiest b
+      join crops c on c.id = b.crop_id
+      join prices p on p.crop_id = b.crop_id and p.price_date = b.price_date and p.source = 'agmarknet'
+      join market_distances md on md.market_id = p.market_id and md.village_id = (select id from v)
+      join markets m on m.id = p.market_id
+      order by p.modal_paise_per_qtl desc, md.road_km asc, m.slug
     `);
     const rows = rowsOf(result).map((raw) => rowSchema.parse(raw));
     const first = rows[0];
-    if (!first) return null;
-    return { crop: toCrop(first), quotes: rows.flatMap((r) => toQuote(r) ?? []) };
+    const quotes = rows.flatMap((r) => toQuote(r) ?? []);
+    if (!first || quotes.length < 2) return null;
+    return { crop: toCrop(first), priceDate: quotes[0]!.priceDate, quotes };
   }
 
   /** One statement: every (date, village, crop) with the same lateral join; pairs without a price drop out. */

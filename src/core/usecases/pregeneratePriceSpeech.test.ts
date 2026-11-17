@@ -19,7 +19,7 @@ function setup(opts: { failOn?: (text: string) => boolean; stored?: string[] } =
   const quotes: PriceQuoteRepo = {
     latestForVillage: async () => null,
     latestForVillageSlug: async () => null,
-    latestPerMarketForVillageSlug: async () => null,
+    sameDayPricesForVillageSlug: async () => null,
     latestForEveryVillage: async (dates) => {
       asked.push(dates);
       return dates.flatMap((asOf) => [1, 2].map((villageId) => ({ asOf, villageId, crop: CROPS[0]!, quote: PRICE })));

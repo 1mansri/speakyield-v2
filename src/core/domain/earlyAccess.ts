@@ -4,7 +4,7 @@
  */
 
 export const EARLY_ACCESS_ROLES = ["farmer", "buyer", "investor", "partner"] as const;
-export const EARLY_ACCESS_INTERESTS = ["call", "compare", "sell", "updates"] as const;
+export const EARLY_ACCESS_INTERESTS = ["call", "compare", "sell", "buy", "updates"] as const;
 
 export type EarlyAccessRole = (typeof EARLY_ACCESS_ROLES)[number];
 export type EarlyAccessInterest = (typeof EARLY_ACCESS_INTERESTS)[number];

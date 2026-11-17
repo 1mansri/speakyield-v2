@@ -7,6 +7,7 @@ import { EarlyAccessForm } from "./EarlyAccessForm";
 import { GrainClient, type StoryCue } from "./grain/GrainClient";
 import { STORY_ENVELOPE } from "./grain/storyEnvelope.generated";
 import { CompareStep, CompareWaiting } from "./CompareStep";
+import { TRUCK_PATH } from "./grain/truck";
 import { LiveStep, LiveWaiting } from "./LiveStep";
 import { ariaBoth, T, Words } from "./T";
 
@@ -124,17 +125,16 @@ export function Landing({ lang }: { lang: PageLang }) {
 
             <div className="cap" data-step="1">
               <div className="fb" data-kind="side" aria-hidden="true">
-                ?
+                <svg viewBox="0 0 24 24">
+                  <path fill="#FFC42E" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+                </svg>
               </div>
               <div className="cap-body">
                 <h2 className="huge">
-                  <T v={PAGE.problem.title} />
+                  <T v={PAGE.call.title} />
                 </h2>
                 <p className="line">
-                  <Words v={PAGE.problem.line} />
-                </p>
-                <p className="note">
-                  <T v={PAGE.problem.note} />
+                  <Words v={PAGE.call.line} />
                 </p>
               </div>
             </div>
@@ -154,18 +154,15 @@ export function Landing({ lang }: { lang: PageLang }) {
             <div className="cap" data-step="4">
               <div className="fb" data-kind="side" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
-                  <path
-                    fill="#FFC42E"
-                    d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
-                  />
+                  <path fill="#FFC42E" d={TRUCK_PATH} />
                 </svg>
               </div>
               <div className="cap-body">
                 <h2 className="big">
-                  <Words v={PAGE.call.title} />
+                  <Words v={PAGE.buyers.title} />
                 </h2>
                 <p className="line">
-                  <T v={PAGE.call.line} />
+                  <T v={PAGE.buyers.line} />
                 </p>
               </div>
             </div>

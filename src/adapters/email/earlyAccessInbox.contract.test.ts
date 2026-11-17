@@ -73,7 +73,7 @@ describe("the email", () => {
     expect(body.to).toEqual(["support@speakyield.tech"]);
     expect(body.reply_to).toBe("ravi@example.org");
     expect(body.subject).toBe("Early access: Ravi Kumar, a buyer or FPO");
-    expect(String(body.text)).toContain("Wants early access to: compare mandis, sell by voice");
+    expect(String(body.text)).toContain("Wants early access to: compare mandis, sell to buyers");
   });
 
   it("has no reply-to when the visitor left a phone number", () => {

@@ -240,7 +240,7 @@ const deliverEarlyAccessNow = () =>
 const landingCompare = () =>
   compareMandis(
     { quotes: new DrizzlePriceQuoteRepo(db()), clock, windowDays: config.landing.compareWindowDays },
-    { cropSlug: config.landing.liveCropSlug, villageSlug: config.defaultVillageSlug },
+    { villageSlug: config.defaultVillageSlug },
   );
 
 /** A missing DATABASE_URL reports the database as unreachable instead of throwing. */
