@@ -54,12 +54,11 @@ export async function pregeneratePriceSpeech(deps: PregeneratePriceSpeechDeps): 
     return empty;
   }
 
-  const dateByFreshSince = new Map(dates.map((d) => [addDays(d, -deps.staleAfterDays), d] as const));
-  const quotes = await deps.quotes.latestForEveryVillage([...dateByFreshSince.keys()]);
+  const quotes = await deps.quotes.latestForEveryVillage(dates);
   const texts = [
     ...new Set(
       quotes.map(
-        (q) => renderPrice({ crop: q.crop, quote: q.quote, today: dateByFreshSince.get(q.freshSince)!, staleAfterDays: deps.staleAfterDays }).speech,
+        (q) => renderPrice({ crop: q.crop, quote: q.quote, today: q.asOf, staleAfterDays: deps.staleAfterDays }).speech,
       ),
     ),
   ];

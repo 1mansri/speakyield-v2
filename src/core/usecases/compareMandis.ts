@@ -23,8 +23,9 @@ export interface MandiPrice {
 export type MandiComparison = { crop: { slug: string; nameHi: string; unit: "kg" | "quintal" }; mandis: MandiPrice[] } | null;
 
 /**
- * The landing page's mandi comparison (D44): one crop's newest price at each mandi near a village,
- * from the same feed the app uses, each with its own date and source. Read only, one statement.
+ * The landing page's mandi comparison (D44): one crop's newest price at each mandi near a village
+ * from the last `windowDays`, freshest first (D45), from the same feed the app uses, each with its
+ * own date and source. Read only, one statement.
  * Not yet the "money in hand" comparison (transport and fees), which is being built; the page says so.
  */
 export async function compareMandis(deps: CompareMandisDeps, input: { cropSlug: string; villageSlug: string }): Promise<MandiComparison> {

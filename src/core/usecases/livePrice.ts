@@ -1,4 +1,4 @@
-import { addDays, istDate, type IsoDate } from "../domain/dates";
+import { istDate, type IsoDate } from "../domain/dates";
 import type { Clock } from "../ports/clock";
 import type { PriceQuoteRepo } from "../ports/priceQuoteRepo";
 import { renderPrice } from "../replies/priceReply";
@@ -22,7 +22,7 @@ export type LivePrice =
 
 export async function livePrice(deps: LivePriceDeps, input: { cropSlug: string; villageSlug: string }): Promise<LivePrice> {
   const today = istDate(deps.clock.now());
-  const found = await deps.quotes.latestForVillageSlug(input.cropSlug, input.villageSlug, addDays(today, -deps.staleAfterDays));
+  const found = await deps.quotes.latestForVillageSlug(input.cropSlug, input.villageSlug, today);
   if (!found) return { kind: "unknown_crop" };
   const { card } = renderPrice({ crop: found.crop, quote: found.quote, today, staleAfterDays: deps.staleAfterDays });
   if (card.kind === "price" && found.quote) return { kind: "price", card, marketNameEn: found.quote.market.nameEn, today };

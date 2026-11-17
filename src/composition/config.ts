@@ -29,8 +29,11 @@ export const config = {
      * when suspended; 16 Nov 2026), so it matches the database statement timeout instead.
      */
     livePriceTimeoutMs: 5_000,
-    /** The mandi comparison on the landing page shows prices from this many days back (D44). */
-    compareWindowDays: 7,
+    /**
+     * The mandi comparison on the landing page shows prices from this many days back, freshest
+     * first (D44, D45): the same window after which the app calls a price old (`staleAfterDays`).
+     */
+    compareWindowDays: 3,
   },
   /**
    * The landing page's early-access form (D44): each request is saved, then a job emails it to the
@@ -67,6 +70,11 @@ export const config = {
     maxPages: 20,
     /** Today and the two days before: late reports arrive the next day; the upsert makes repeats harmless. */
     refreshDays: 3,
+    /**
+     * The hourly read during market hours reads today only: Bihar markets upload through the day,
+     * "latest by 5 pm" by Agmarknet's rule, some later (docs/research/same-day-prices.md, D45).
+     */
+    hourlyDays: 1,
     /** Upper bound for a one-off backfill (`pnpm prices:refresh --days N`). */
     maxRefreshDays: 90,
     /**
@@ -79,6 +87,12 @@ export const config = {
     appId: "speakyield",
     /** Daily refresh, after markets have reported (IST). */
     pricesRefreshCron: "TZ=Asia/Kolkata 0 19 * * *",
+    /**
+     * Today's prices read every hour from 09:30 to 21:30 IST, so a farmer hears a price soon after
+     * the mandi uploads it, and each price's first-seen time measures how late the feed is (D45).
+     * At half past, so it never overlaps the evening refresh at 19:00 on the rate-limited feed.
+     */
+    pricesHourlyCron: "TZ=Asia/Kolkata 30 9-21 * * *",
     /** Early-access emails go out within ten minutes of the form being sent (D44). */
     earlyAccessCron: "*/10 * * * *",
     /**

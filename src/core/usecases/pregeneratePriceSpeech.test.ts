@@ -22,7 +22,7 @@ function setup(opts: { failOn?: (text: string) => boolean; stored?: string[] } =
     latestPerMarketForVillageSlug: async () => null,
     latestForEveryVillage: async (dates) => {
       asked.push(dates);
-      return dates.flatMap((freshSince) => [1, 2].map((villageId) => ({ freshSince, villageId, crop: CROPS[0]!, quote: PRICE })));
+      return dates.flatMap((asOf) => [1, 2].map((villageId) => ({ asOf, villageId, crop: CROPS[0]!, quote: PRICE })));
     },
   };
   const speech: ReplySpeech = {
@@ -50,7 +50,7 @@ describe("pregeneratePriceSpeech", () => {
   it("speaks each distinct price sentence for today and tomorrow, after one read", async () => {
     const { deps, asked, spoken } = setup();
     const summary = await pregeneratePriceSpeech(deps);
-    expect(asked).toEqual([["2026-11-11", "2026-11-12"]]);
+    expect(asked).toEqual([["2026-11-14", "2026-11-15"]]);
     expect(summary).toEqual({ dates: ["2026-11-14", "2026-11-15"], sentences: 2, alreadyStored: 0, synthesised: 2, failed: 0 });
     expect(spoken).toHaveLength(2);
     expect(spoken[0]).toContain("समस्तीपुर मंडी में आज परवल का भाव बीस रुपये किलो");

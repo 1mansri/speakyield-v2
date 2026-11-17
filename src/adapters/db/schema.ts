@@ -154,6 +154,11 @@ export const prices = pgTable(
     /** Feed variety/grade, or who recorded a field report and where. */
     sourceRef: text().notNull(),
     fetchedAt: timestamp({ withTimezone: true }).notNull(),
+    /**
+     * When our feed reader first saw this price; never changed by a later read (D45). Rows written
+     * before the hourly read started carry their fetch time, so freshness is measured only from then.
+     */
+    firstSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     unique("prices_crop_market_date_source").on(t.cropId, t.marketId, t.priceDate, t.source),

@@ -1,4 +1,4 @@
-import { addDays, istDate } from "../domain/dates";
+import { istDate } from "../domain/dates";
 import type { Effect } from "../dialogue/effects";
 import { parseState, type DialogueState } from "../dialogue/state";
 import { step } from "../dialogue/step";
@@ -56,7 +56,7 @@ const runners: { [K in Effect["kind"]]: Runner<K> } = {
   ShowPrice: async (effect, session, deps) => {
     const started = deps.clock.now().getTime();
     const today = istDate(deps.clock.now());
-    const found = await deps.quotes.latestForVillage(effect.crop, session.villageId, addDays(today, -deps.staleAfterDays));
+    const found = await deps.quotes.latestForVillage(effect.crop, session.villageId, today);
     const dbMs = ms(deps, started);
     if (!found) return "unknown_crop";
     const { speech, card } = renderPrice({ crop: found.crop, quote: found.quote, today, staleAfterDays: deps.staleAfterDays });

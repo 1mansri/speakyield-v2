@@ -32,7 +32,7 @@ Slugs, query rules (no N+1), transactions and retry safety are in `12-WEB-AND-DA
 - Distances: call the OSRM demo server once per village–market pair, store `road_km`.
 - Transport rate: start from the interview (₹100–200 per round trip for 12 km) and state it in `basis`. It is one data point; label the comparison "अनुमानित भाड़ा" (estimated transport).
 - Buyers: none. Buyers sign up themselves; an admin approves them.
-- Prices: only from the daily feed or from field reports. The daily job reads the last 3 days; a new database is filled once with `pnpm prices:refresh --days 60` (D33). A field report is a real price a team member collected at a named market on a named date, added with `pnpm prices:report` and shown as "टीम द्वारा दर्ज भाव". Where no real price exists, the app says there is none. There are no sample prices.
+- Prices: only from the daily feed or from field reports. The evening job reads the last 3 days, and an hourly job reads today's rows from 09:30 to 21:30 IST; `prices.first_seen_at` records when each price first appeared, and `pnpm prices:freshness` reports how late each market uploads (D45). The price a farmer hears is the freshest from any market linked to the village, the nearest on a tie (D45); a new database is filled once with `pnpm prices:refresh --days 60` (D33). A field report is a real price a team member collected at a named market on a named date, added with `pnpm prices:report` and shown as "टीम द्वारा दर्ज भाव". Where no real price exists, the app says there is none. There are no sample prices.
 
 ## Net price (pure function in `core/pricing`)
 

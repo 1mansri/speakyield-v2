@@ -58,20 +58,17 @@ export class InMemoryPriceQuoteRepo implements PriceQuoteRepo {
     private readonly villageIds: Record<string, number> = {},
   ) {}
 
-  latestForVillageSlug(cropSlug: string, villageSlug: string, freshSince: IsoDate) {
-    return this.latestForVillage(cropSlug, this.villageIds[villageSlug] ?? null, freshSince);
+  latestForVillageSlug(cropSlug: string, villageSlug: string, asOf: IsoDate) {
+    return this.latestForVillage(cropSlug, this.villageIds[villageSlug] ?? null, asOf);
   }
 
-  async latestForVillage(cropSlug: string, villageId: number | null, freshSince: IsoDate) {
+  async latestForVillage(cropSlug: string, villageId: number | null, asOf: IsoDate) {
     const crop = this.crops.find((c) => c.slug === cropSlug);
     if (!crop) return null;
-    const fresh = (c: QuoteCandidate) => c.priceDate >= freshSince;
     const best = this.candidates
-      .filter((c) => c.cropSlug === cropSlug && c.villageId === villageId)
+      .filter((c) => c.cropSlug === cropSlug && c.villageId === villageId && c.priceDate <= asOf)
       .sort(
         (a, b) =>
-          Number(fresh(b)) - Number(fresh(a)) ||
-          (fresh(a) && fresh(b) ? a.roadKm - b.roadKm : 0) ||
           b.priceDate.localeCompare(a.priceDate) ||
           a.roadKm - b.roadKm ||
           Number(b.source === "agmarknet") - Number(a.source === "agmarknet"),
@@ -101,7 +98,7 @@ export class InMemoryPriceQuoteRepo implements PriceQuoteRepo {
       if (better) newest.set(c.market.slug, c);
     }
     const quotes: PriceQuote[] = [...newest.values()]
-      .sort((a, b) => a.roadKm - b.roadKm || a.market.slug.localeCompare(b.market.slug))
+      .sort((a, b) => b.priceDate.localeCompare(a.priceDate) || a.roadKm - b.roadKm || a.market.slug.localeCompare(b.market.slug))
       .map((c) => ({
         market: c.market,
         roadKm: c.roadKm,
@@ -114,14 +111,14 @@ export class InMemoryPriceQuoteRepo implements PriceQuoteRepo {
     return { crop, quotes };
   }
 
-  async latestForEveryVillage(freshSinceDates: IsoDate[]): Promise<VillageQuote[]> {
+  async latestForEveryVillage(asOfDates: IsoDate[]): Promise<VillageQuote[]> {
     const villageIds = [...new Set(this.candidates.map((c) => c.villageId))].sort((a, b) => a - b);
     const out: VillageQuote[] = [];
-    for (const freshSince of [...freshSinceDates].sort()) {
+    for (const asOf of [...asOfDates].sort()) {
       for (const villageId of villageIds) {
         for (const c of [...this.crops].sort((a, b) => a.id - b.id)) {
-          const found = await this.latestForVillage(c.slug, villageId, freshSince);
-          if (found?.quote) out.push({ freshSince, villageId, crop: found.crop, quote: found.quote });
+          const found = await this.latestForVillage(c.slug, villageId, asOf);
+          if (found?.quote) out.push({ asOf, villageId, crop: found.crop, quote: found.quote });
         }
       }
     }

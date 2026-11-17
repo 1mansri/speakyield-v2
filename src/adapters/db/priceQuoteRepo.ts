@@ -23,7 +23,7 @@ const rowSchema = z.object({
 });
 
 const villageRowSchema = rowSchema.extend({
-  fresh_since: z.union([z.string(), z.date()]),
+  as_of: z.union([z.string(), z.date()]),
   village_id: z.coerce.number(),
 });
 
@@ -38,7 +38,12 @@ const SELECT_COLUMNS = sql`
  * The price to tell for crop `c` in one village (see the port). Fresh prices sort first, nearest
  * market first among them; stale ones newest first. Shared by both methods so they cannot drift.
  */
-function bestQuote(villageId: SQL, freshSince: SQL): SQL {
+/**
+ * Freshest first (D45): the newest price from any market linked to the village, the nearest market
+ * on a tie, the feed before a field report on the same day. `asOf` is the latest date a price may
+ * carry (the day the farmer asks), so a sentence spoken ahead for tomorrow picks what tomorrow would.
+ */
+function bestQuote(villageId: SQL, asOf: SQL): SQL {
   return sql`
     select m.slug as market_slug, m.name_hi as market_name_hi, m.spoken_name_hi as market_spoken_name_hi,
            m.name_en as market_name_en,
@@ -48,10 +53,8 @@ function bestQuote(villageId: SQL, freshSince: SQL): SQL {
     from prices p
     join market_distances md on md.market_id = p.market_id and md.village_id = ${villageId}
     join markets m on m.id = p.market_id
-    where p.crop_id = c.id
-    order by (p.price_date >= ${freshSince}) desc,
-             case when p.price_date >= ${freshSince} then md.road_km end asc,
-             p.price_date desc, md.road_km asc, (p.source = 'agmarknet') desc
+    where p.crop_id = c.id and p.price_date <= ${asOf}
+    order by p.price_date desc, md.road_km asc, (p.source = 'agmarknet') desc
     limit 1`;
 }
 
@@ -79,20 +82,20 @@ export class DrizzlePriceQuoteRepo implements PriceQuoteRepo {
   constructor(private readonly db: Db) {}
 
   /** One statement: the crop, with a lateral join to the price to tell. */
-  latestForVillage(cropSlug: string, villageId: number | null, freshSince: IsoDate) {
-    return this.latestFor(cropSlug, sql`${villageId}`, freshSince);
+  latestForVillage(cropSlug: string, villageId: number | null, asOf: IsoDate) {
+    return this.latestFor(cropSlug, sql`${villageId}`, asOf);
   }
 
   /** One statement: as above, the village's id looked up from its slug inside the same query. */
-  latestForVillageSlug(cropSlug: string, villageSlug: string, freshSince: IsoDate) {
-    return this.latestFor(cropSlug, sql`(select id from villages where slug = ${villageSlug})`, freshSince);
+  latestForVillageSlug(cropSlug: string, villageSlug: string, asOf: IsoDate) {
+    return this.latestFor(cropSlug, sql`(select id from villages where slug = ${villageSlug})`, asOf);
   }
 
-  private async latestFor(cropSlug: string, village: SQL, freshSince: IsoDate) {
+  private async latestFor(cropSlug: string, village: SQL, asOf: IsoDate) {
     const result = await this.db.execute(sql`
       select ${SELECT_COLUMNS}
       from crops c
-      left join lateral (${bestQuote(village, sql`${freshSince}::date`)}) q on true
+      left join lateral (${bestQuote(village, sql`${asOf}::date`)}) q on true
       where c.slug = ${cropSlug}
     `);
     const raw = rowsOf(result)[0];
@@ -120,7 +123,7 @@ export class DrizzlePriceQuoteRepo implements PriceQuoteRepo {
         order by m.id, p.price_date desc, (p.source = 'agmarknet') desc
       ) q on true
       where c.slug = ${cropSlug}
-      order by q.road_km asc nulls last, q.market_slug
+      order by q.price_date desc nulls last, q.road_km asc, q.market_slug
     `);
     const rows = rowsOf(result).map((raw) => rowSchema.parse(raw));
     const first = rows[0];
@@ -129,24 +132,24 @@ export class DrizzlePriceQuoteRepo implements PriceQuoteRepo {
   }
 
   /** One statement: every (date, village, crop) with the same lateral join; pairs without a price drop out. */
-  async latestForEveryVillage(freshSinceDates: IsoDate[]): Promise<VillageQuote[]> {
-    if (freshSinceDates.length === 0) return [];
+  async latestForEveryVillage(asOfDates: IsoDate[]): Promise<VillageQuote[]> {
+    if (asOfDates.length === 0) return [];
     const dates = sql.join(
-      freshSinceDates.map((d) => sql`(${d}::date)`),
+      asOfDates.map((d) => sql`(${d}::date)`),
       sql`, `,
     );
     const result = await this.db.execute(sql`
-      select f.fresh_since::text as fresh_since, v.id as village_id, ${SELECT_COLUMNS}
-      from (values ${dates}) as f(fresh_since)
+      select f.as_of::text as as_of, v.id as village_id, ${SELECT_COLUMNS}
+      from (values ${dates}) as f(as_of)
       cross join villages v
       cross join crops c
-      join lateral (${bestQuote(sql`v.id`, sql`f.fresh_since`)}) q on true
-      order by f.fresh_since, v.id, c.id
+      join lateral (${bestQuote(sql`v.id`, sql`f.as_of`)}) q on true
+      order by f.as_of, v.id, c.id
     `);
     return rowsOf(result).flatMap((raw) => {
       const r = villageRowSchema.parse(raw);
       const quote = toQuote(r);
-      return quote ? [{ freshSince: isoDate(r.fresh_since), villageId: r.village_id, crop: toCrop(r), quote }] : [];
+      return quote ? [{ asOf: isoDate(r.as_of), villageId: r.village_id, crop: toCrop(r), quote }] : [];
     });
   }
 }

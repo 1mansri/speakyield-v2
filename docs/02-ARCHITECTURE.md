@@ -137,7 +137,8 @@ The long-term product is a phone call: a farmer rings a number (or gives a misse
 - **Standby rules:** it uses the same Neon database and blob store, so both copies show the same prices and listings. Inngest is registered against the Vercel URL only, so jobs run once. Clerk needs the standby's domain added as an allowed origin. The app knows it is the standby by the absence of Vercel's built-in `VERCEL` variable, so no extra variable is needed.
 - **Environment variables:** the full list is `.env.example` (nine required, one optional). Rules for adding one are in `06`.
 - **Background jobs (Inngest), served at `/api/inngest` and verified by Inngest's signing key:**
-  - `prices-refresh-daily`: cron → `refreshPrices` use case (retries with backoff when data.gov.in is slow).
+  - `prices-refresh-daily`: cron at 19:00 IST → `refreshPrices` (last 3 days), then `pregeneratePriceSpeech` (retries with backoff when data.gov.in is slow).
+  - `prices-refresh-hourly`: cron at half past each hour, 09:30–21:30 IST → the same two use cases for today only, so a price is heard soon after the mandi uploads it (D45).
   - `listings-expire`: daily → closes listings older than 7 days.
   - `traces-purge`: daily → deletes `turns` rows older than 30 days.
   Each function only calls a use case from the container. `pnpm prices:refresh` runs the same use case by hand; `pnpm prices:refresh --days N` reads further back once (a backfill, D33).

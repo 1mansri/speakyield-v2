@@ -181,17 +181,18 @@ for (const [name, make] of Object.entries(harnesses)) {
     });
 
     describe("price quotes", () => {
-      // Today is 15 Nov; with 3 days before a price is old, prices from 12 Nov on are fresh.
-      const FRESH = "2026-11-12";
+      // The farmer asks on 15 Nov. Freshest first (D45): the newest price from any linked market.
+      const TODAY = "2026-11-15";
+      const WEEK = "2026-11-09";
 
       it("return the crop with no quote when no real price exists, and null for an unknown crop", async () => {
-        expect(await h.quotes.latestForVillage("crop-a", h.village, FRESH)).toMatchObject({ crop: { slug: "crop-a", unitDisplay: "kg" }, quote: null });
-        expect(await h.quotes.latestForVillage("mango", h.village, FRESH)).toBeNull();
+        expect(await h.quotes.latestForVillage("crop-a", h.village, TODAY)).toMatchObject({ crop: { slug: "crop-a", unitDisplay: "kg" }, quote: null });
+        expect(await h.quotes.latestForVillage("mango", h.village, TODAY)).toBeNull();
       });
 
       it("return the only price there is, with the market's written, spoken and English names", async () => {
         await h.addPrice({ crop: "crop-a", market: "near", date: "2026-11-13", source: "agmarknet", modal: 200_000 });
-        const r = await h.quotes.latestForVillage("crop-a", h.village, FRESH);
+        const r = await h.quotes.latestForVillage("crop-a", h.village, TODAY);
         expect(r?.quote).toEqual({
           market: { slug: "market-near", nameHi: "पास", spokenNameHi: "पास वाली", nameEn: "Near" },
           roadKm: 12,
@@ -203,65 +204,64 @@ for (const [name, make] of Object.entries(harnesses)) {
         });
       });
 
-      it("prefer the nearest market with a fresh price over a newer price from a farther market", async () => {
+      it("prefer a newer price from a farther market over an older one from the nearest", async () => {
         await h.addPrice({ crop: "crop-a", market: "far", date: "2026-11-14", source: "agmarknet", modal: 210_000 });
-        expect((await h.quotes.latestForVillage("crop-a", h.village, FRESH))?.quote).toMatchObject({ market: { slug: "market-near" }, priceDate: "2026-11-13" });
+        expect((await h.quotes.latestForVillage("crop-a", h.village, TODAY))?.quote).toMatchObject({ market: { slug: "market-far" }, priceDate: "2026-11-14" });
       });
 
-      it("prefer a fresh price from a farther market over an old one from the nearest", async () => {
-        expect((await h.quotes.latestForVillage("crop-a", h.village, "2026-11-14"))?.quote).toMatchObject({ market: { slug: "market-far" }, priceDate: "2026-11-14" });
+      it("never give a price dated after the day asked about", async () => {
+        expect((await h.quotes.latestForVillage("crop-a", h.village, "2026-11-13"))?.quote).toMatchObject({ market: { slug: "market-near" }, priceDate: "2026-11-13" });
+        expect((await h.quotes.latestForVillage("crop-a", h.village, "2026-11-12"))?.quote).toBeNull();
       });
 
-      it("fall back to the newest price from any market when none is fresh", async () => {
-        expect((await h.quotes.latestForVillage("crop-a", h.village, "2026-11-20"))?.quote).toMatchObject({ market: { slug: "market-far" }, priceDate: "2026-11-14" });
-      });
-
-      it("among old prices of the same day, prefer the nearer market", async () => {
+      it("among prices of the same day, prefer the nearer market", async () => {
         await h.addPrice({ crop: "crop-a", market: "near", date: "2026-11-14", source: "field_report", modal: 205_000 });
-        expect((await h.quotes.latestForVillage("crop-a", h.village, "2026-11-20"))?.quote).toMatchObject({ market: { slug: "market-near" }, source: "field_report" });
+        expect((await h.quotes.latestForVillage("crop-a", h.village, TODAY))?.quote).toMatchObject({ market: { slug: "market-near" }, source: "field_report" });
       });
 
-      it("use the market's newest fresh price, and the feed over a field report on the same day", async () => {
+      it("prefer the feed over a field report from the same market on the same day", async () => {
         await h.addPrice({ crop: "crop-a", market: "near", date: "2026-11-14", source: "agmarknet", modal: 207_000 });
-        expect((await h.quotes.latestForVillage("crop-a", h.village, FRESH))?.quote).toMatchObject({ market: { slug: "market-near" }, priceDate: "2026-11-14", source: "agmarknet", modalPaisePerQtl: 207_000 });
+        expect((await h.quotes.latestForVillage("crop-a", h.village, TODAY))?.quote).toMatchObject({ market: { slug: "market-near" }, priceDate: "2026-11-14", source: "agmarknet", modalPaisePerQtl: 207_000 });
       });
 
       it("give the same answer for a village named by its slug, and no quote for an unknown slug", async () => {
-        const byId = await h.quotes.latestForVillage("crop-a", h.village, FRESH);
+        const byId = await h.quotes.latestForVillage("crop-a", h.village, TODAY);
         expect(byId?.quote).not.toBeNull();
-        expect(await h.quotes.latestForVillageSlug("crop-a", "village-a", FRESH)).toEqual(byId);
-        expect((await h.quotes.latestForVillageSlug("crop-a", "nowhere", FRESH))?.quote).toBeNull();
-        expect(await h.quotes.latestForVillageSlug("mango", "village-a", FRESH)).toBeNull();
+        expect(await h.quotes.latestForVillageSlug("crop-a", "village-a", TODAY)).toEqual(byId);
+        expect((await h.quotes.latestForVillageSlug("crop-a", "nowhere", TODAY))?.quote).toBeNull();
+        expect(await h.quotes.latestForVillageSlug("mango", "village-a", TODAY)).toBeNull();
       });
 
       it("ignore markets not linked to the village", async () => {
-        expect((await h.quotes.latestForVillage("crop-a", h.otherVillage, FRESH))?.quote).toBeNull();
-        expect((await h.quotes.latestForVillage("crop-a", null, FRESH))?.quote).toBeNull();
+        expect((await h.quotes.latestForVillage("crop-a", h.otherVillage, TODAY))?.quote).toBeNull();
+        expect((await h.quotes.latestForVillage("crop-a", null, TODAY))?.quote).toBeNull();
       });
 
-      it("give each linked market's newest fresh price, nearest first, the feed over a field report", async () => {
-        const r = await h.quotes.latestPerMarketForVillageSlug("crop-a", "village-a", FRESH);
+      it("give each linked market's newest price in the window, freshest first, then nearest, the feed over a field report", async () => {
+        await h.addPrice({ crop: "crop-a", market: "far", date: "2026-11-15", source: "agmarknet", modal: 212_000 });
+        const r = await h.quotes.latestPerMarketForVillageSlug("crop-a", "village-a", WEEK);
         expect(r?.crop.slug).toBe("crop-a");
         expect(r?.quotes.map((q) => [q.market.slug, q.priceDate, q.source, q.modalPaisePerQtl])).toEqual([
+          ["market-far", "2026-11-15", "agmarknet", 212_000],
           ["market-near", "2026-11-14", "agmarknet", 207_000],
-          ["market-far", "2026-11-14", "agmarknet", 210_000],
         ]);
         expect((await h.quotes.latestPerMarketForVillageSlug("crop-a", "village-a", "2026-11-20"))?.quotes).toEqual([]);
-        expect((await h.quotes.latestPerMarketForVillageSlug("crop-a", "nowhere", FRESH))?.quotes).toEqual([]);
-        expect(await h.quotes.latestPerMarketForVillageSlug("mango", "village-a", FRESH)).toBeNull();
+        expect((await h.quotes.latestPerMarketForVillageSlug("crop-a", "nowhere", WEEK))?.quotes).toEqual([]);
+        expect(await h.quotes.latestPerMarketForVillageSlug("mango", "village-a", WEEK)).toBeNull();
       });
 
       it("list, for every village and crop with a price, the same quote as the single lookup", async () => {
-        const OLD_ONLY = "2026-11-20";
-        const all = await h.quotes.latestForEveryVillage([FRESH, OLD_ONLY]);
+        const EARLIER = "2026-11-14";
+        const all = await h.quotes.latestForEveryVillage([TODAY, EARLIER]);
         // crop-b has no price and the other village no linked market, so only one pair per date.
-        expect(all.map((q) => [q.freshSince, q.villageId, q.crop.slug])).toEqual([
-          [FRESH, h.village, "crop-a"],
-          [OLD_ONLY, h.village, "crop-a"],
+        expect(all.map((q) => [q.asOf, q.villageId, q.crop.slug])).toEqual([
+          [EARLIER, h.village, "crop-a"],
+          [TODAY, h.village, "crop-a"],
         ]);
         for (const q of all) {
-          expect(q.quote).toEqual((await h.quotes.latestForVillage("crop-a", h.village, q.freshSince))?.quote);
+          expect(q.quote).toEqual((await h.quotes.latestForVillage("crop-a", h.village, q.asOf))?.quote);
         }
+        expect(all.map((q) => q.quote.priceDate)).toEqual(["2026-11-14", "2026-11-15"]);
         expect(await h.quotes.latestForEveryVillage([])).toEqual([]);
       });
     });

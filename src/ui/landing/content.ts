@@ -63,7 +63,7 @@ export const PAGE = {
   compare: {
     title: { hi: "एक फ़सल। हर मंडी का अलग भाव।", en: "One crop. A different price at each mandi." },
     note: { hi: "हर मंडी का ताज़ा भाव, एगमार्कनेट", en: "each mandi's latest price, Agmarknet" },
-    none: { hi: "इस हफ़्ते पास की मंडियों से भाव नहीं आए।", en: "The mandis nearby sent no prices this week." },
+    none: { hi: "पिछले तीन दिन में पास की मंडियों से भाव नहीं आए।", en: "The mandis nearby sent no prices in the last three days." },
   },
   call: {
     title: { hi: "एक फ़ोन कॉल। ख़रीदार लाइन पर।", en: "One phone call. The buyer on the line." },

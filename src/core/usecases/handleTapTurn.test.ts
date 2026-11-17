@@ -32,10 +32,10 @@ describe("handleTapTurn: ask_price", () => {
     expect(JSON.stringify(recorded[0]?.response)).not.toContain("price lookup");
   });
 
-  it("asks for prices from the last three days as fresh (today 15 Nov → from 12 Nov)", async () => {
+  it("asks for the freshest price as of today in India (15 Nov)", async () => {
     const { tap, lookups } = setupTurns();
     await handleTapTurn(tap, ask);
-    expect(lookups).toEqual(["2026-11-12"]);
+    expect(lookups).toEqual(["2026-11-15"]);
   });
 
   it("returns the stored response for a repeated clientTurnId and records nothing new", async () => {

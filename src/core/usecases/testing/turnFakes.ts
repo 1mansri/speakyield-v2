@@ -67,8 +67,8 @@ export function setupTurns(opts: { quotes?: Record<string, PriceQuote | null>; s
       find: async (id) => (sessions.has(id) ? structuredClone(sessions.get(id)!) : null),
     },
     quotes: {
-      latestForVillage: async (slug, _village, freshSince) => {
-        lookups.push(freshSince);
+      latestForVillage: async (slug, _village, asOf) => {
+        lookups.push(asOf);
         const crop = CROPS.find((c) => c.slug === slug);
         if (!crop) return null;
         const quote = opts.quotes && slug in opts.quotes ? opts.quotes[slug]! : PRICE;

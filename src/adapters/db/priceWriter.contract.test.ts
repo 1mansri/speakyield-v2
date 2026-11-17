@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PriceRow } from "@/core/domain/price";
 import type { FeedReferenceRepo } from "@/core/ports/feedReferenceRepo";
+import type { PriceFreshnessRepo } from "@/core/ports/priceFreshnessRepo";
 import type { PriceWriter } from "@/core/ports/priceWriter";
 import { DrizzleFeedReferenceRepo } from "./feedReferenceRepo";
 import { InMemoryFeedReferenceRepo, InMemoryPriceStore } from "./inMemoryPriceStore";
+import { DrizzlePriceFreshnessRepo } from "./priceFreshnessRepo";
 import { DrizzlePriceWriter } from "./priceWriter";
 import { prices } from "./schema";
 import { createTestDb } from "./testing/pgliteDb";
@@ -11,6 +13,7 @@ import { insertTestReference } from "./testing/referenceFixture";
 
 type Harness = {
   writer: PriceWriter;
+  freshness: PriceFreshnessRepo;
   reference: FeedReferenceRepo;
   stored(): Promise<PriceRow[]>;
   ids: { cropA: number; cropB: number; near: number; far: number };
@@ -25,6 +28,7 @@ const harnesses: Record<string, () => Promise<Harness>> = {
     counter.reset();
     return {
       writer: new DrizzlePriceWriter(db),
+      freshness: new DrizzlePriceFreshnessRepo(db),
       reference: new DrizzleFeedReferenceRepo(db),
       stored: async () =>
         (await db.select().from(prices)).map((r) => ({
@@ -44,10 +48,11 @@ const harnesses: Record<string, () => Promise<Harness>> = {
     };
   },
   "in-memory": async () => {
-    const store = new InMemoryPriceStore();
     const ids = { cropA: 1, cropB: 2, near: 10, far: 11 };
+    const store = new InMemoryPriceStore({ [ids.near]: "Near", [ids.far]: "Far" });
     return {
       writer: store,
+      freshness: store,
       reference: new InMemoryFeedReferenceRepo({
         crops: [
           { id: 1, agmarknetName: "Feed Crop A" },
@@ -111,6 +116,15 @@ for (const [name, make] of Object.entries(harnesses)) {
     it("keeps a field report beside the feed price for the same day", async () => {
       await h.writer.upsertMany([row({ source: "field_report", sourceRef: "team" })]);
       expect(await h.stored()).toHaveLength(3);
+    });
+
+    it("keeps the time a feed price was first seen when a later read corrects it, and lists only feed prices", async () => {
+      // "inserts new prices" first saw both 14 Nov rows at 13:30; "updates a corrected price" read the near one again at 14:00.
+      expect(await h.freshness.feedPricesFirstSeenSince("2026-11-14")).toEqual([
+        { marketId: h.ids.near, market: "Near", priceDate: "2026-11-14", firstSeenAt: "2026-11-15T13:30:00.000Z" },
+        { marketId: h.ids.far, market: "Far", priceDate: "2026-11-14", firstSeenAt: "2026-11-15T13:30:00.000Z" },
+      ]);
+      expect(await h.freshness.feedPricesFirstSeenSince("2026-11-15")).toEqual([]);
     });
 
     if (name === "drizzle") {

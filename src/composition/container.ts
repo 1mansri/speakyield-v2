@@ -13,6 +13,7 @@ import { DrizzleTtsCacheRepo } from "@/adapters/db/ttsCacheRepo";
 import { DrizzleTurnRepo } from "@/adapters/db/turnRepo";
 import type { Db } from "@/adapters/db/types";
 import { earlyAccessDeliver } from "@/adapters/jobs/functions/earlyAccessDeliver";
+import { DrizzlePriceFreshnessRepo } from "@/adapters/db/priceFreshnessRepo";
 import { pricesRefreshDaily } from "@/adapters/jobs/functions/pricesRefreshDaily";
 import { createInngest } from "@/adapters/jobs/inngestClient";
 import { AgmarknetSource } from "@/adapters/prices/agmarknetSource";
@@ -163,7 +164,14 @@ const jobs = lazy(() => {
     signingKey: env.INNGEST_SIGNING_KEY,
   });
   return { inngest, functions: [
-      pricesRefreshDaily(inngest, config.jobs.pricesRefreshCron, () => refreshPricesNow(), pregeneratePriceSpeechNow),
+      pricesRefreshDaily(inngest, config.jobs.pricesRefreshCron, { id: "prices-refresh-daily", title: "Daily mandi price refresh" }, () => refreshPricesNow(), pregeneratePriceSpeechNow),
+      pricesRefreshDaily(
+        inngest,
+        config.jobs.pricesHourlyCron,
+        { id: "prices-refresh-hourly", title: "Hourly mandi price refresh (market hours)" },
+        () => refreshPricesNow(config.agmarknet.hourlyDays),
+        pregeneratePriceSpeechNow,
+      ),
       earlyAccessDeliver(inngest, config.jobs.earlyAccessCron, () => deliverEarlyAccessNow()),
     ],
   };
@@ -253,6 +261,8 @@ export const container = {
   db,
   priceSource,
   refreshPrices: refreshPricesNow,
+  /** For `pnpm prices:freshness`: feed prices since a date, with when each was first seen (D45). */
+  priceFreshness: (since: string) => new DrizzlePriceFreshnessRepo(db()).feedPricesFirstSeenSince(since),
   jobs,
   startSession: newSession,
   tapTurn,

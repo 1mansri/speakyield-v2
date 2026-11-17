@@ -68,7 +68,7 @@ Goal: demo script step 3.
 
 Tasks
 1. `WHERE_TO_SELL` intent, `NEED_QUANTITY` state, quantity screen (voice, chips, keypad).
-2. `rankOptions` use: markets reachable from the village, latest price each, net calculation; compare reply template; compare card.
+2. `rankOptions` use: markets reachable from the village, latest price each, net calculation; compare reply template; compare card. Only prices from today and the two days before are ranked; older ones are said with their date apart from the ranking (D45).
 3. `claudeIntent` adapter (model fallback) + fake + contract test; load the `claude-api` skill first. Injection test set.
 4. Context carry-over (crop remembered between turns); `REPEAT`.
 5. Offline: last-known prices (`/api/v1/prices` → IndexedDB) with an "पुराना भाव" label, and the small service worker (`public/sw.js`, scope `/app`) that caches the app shell, earcons and fixed phrases (D21).

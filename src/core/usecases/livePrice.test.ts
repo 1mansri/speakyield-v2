@@ -10,8 +10,8 @@ function repo(quote: PriceQuote | null, asked: string[] = []): PriceQuoteRepo {
     latestForVillage: async () => null,
     latestForEveryVillage: async () => [],
     latestPerMarketForVillageSlug: async () => null,
-    latestForVillageSlug: async (crop, village, freshSince) => {
-      asked.push(`${crop}|${village}|${freshSince}`);
+    latestForVillageSlug: async (crop, village, asOf) => {
+      asked.push(`${crop}|${village}|${asOf}`);
       const c = CROPS.find((x) => x.slug === crop);
       return c ? { crop: c, quote } : null;
     },
@@ -21,10 +21,10 @@ function repo(quote: PriceQuote | null, asked: string[] = []): PriceQuoteRepo {
 const deps = (q: PriceQuoteRepo) => ({ quotes: q, clock: { now: () => NOW }, staleAfterDays: 3 });
 
 describe("live price for the landing page", () => {
-  it("asks once for the crop in the village, counting freshness from today in India", async () => {
+  it("asks once for the crop in the village, as of today in India", async () => {
     const asked: string[] = [];
     await livePrice(deps(repo(PRICE, asked)), { cropSlug: "parwal", villageSlug: "malti" });
-    expect(asked).toEqual(["parwal|malti|2026-11-13"]);
+    expect(asked).toEqual(["parwal|malti|2026-11-16"]);
   });
 
   it("returns the farmer app's own price card, with the market's English name and today's date", async () => {
