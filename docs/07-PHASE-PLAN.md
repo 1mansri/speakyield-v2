@@ -142,6 +142,21 @@ Prompt for Opus
 
 ---
 
+## Phase 4A · Farmer app as a call with the AI agent (D47)
+
+Goal: `/app` in the landing page's identity, shaped as a call with the AI agent, with the five-scene story; nothing about turns, prices or the tap path changes.
+
+Tasks
+1. Read `13-APP-CALL-DESIGN.md` and open `design/app-call/call.html`. Tokens and fonts: the D44 tokens, Bakbak One and Akshar on `/app`; remove Yatra One and Mukta.
+2. The call parts (head, said-cards, controls, crop chips, grain text, tarp) and every screen in `13`'s table; delete the Mithila art.
+3. The story: five scenes from `13`, re-recorded with `pnpm tts:pregenerate`; the landing page's mic clip and its subtitles follow the new scenes 2–3.
+4. Tests: the story, the tap path, layouts, and no button label overflowing or wrapping at 320 and 360 px.
+
+Acceptance
+- Every item under "Done when" in `13`, with screenshots at 360 × 640, 768 × 1024 and 1440 × 900, and a note of what needs a physical phone.
+
+---
+
 ## Phase 5 · Pitch assets and the Stage 2 form
 
 Tasks

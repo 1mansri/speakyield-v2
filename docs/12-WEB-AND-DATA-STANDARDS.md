@@ -101,7 +101,7 @@ How:
 2. **Small reply.** Ask the speech vendor for a compressed format at a speech bitrate, not WAV. Check Sarvam's current output formats.
 3. **Text before sound.** The turn response carries the card, so the answer is on screen while the audio downloads.
 4. **Cache hard.** Hashed static files and speech files are immutable for a year; the service worker holds the shell, earcons and fixed phrases; last prices are in IndexedDB.
-5. **Nothing extra on `/app`:** no analytics script, no third-party script, no Clerk, no GSAP. Two self-hosted, subset web fonts are allowed (Yatra One and Mukta, D40): at most 90 KB together, `font-display: swap`, never blocking the first screen, cached by the service worker.
+5. **Nothing extra on `/app`:** no analytics script, no third-party script, no Clerk, no GSAP. Two self-hosted, subset web fonts are allowed (Bakbak One and Akshar 500/700, the landing page's, D47): at most 90 KB together, `font-display: swap`, never blocking the first screen, cached by the service worker.
 6. **Fail soft.** Each request has a timeout; a failed turn retries once with the same `clientTurnId`, then offers the tap path and a "फिर भेजें" button. The app says when it is showing old prices.
 7. **Server close to the user:** Vercel `bom1`, Lightsail Mumbai, database in the nearest region; one database round trip per turn where possible (§4.2).
 8. **Landing page:** its own budgets are in `10`. Photographs are lazy-loaded below the first screen; GSAP loads after the first paint.
