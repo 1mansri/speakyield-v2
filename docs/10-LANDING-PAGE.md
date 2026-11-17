@@ -12,11 +12,11 @@ Chosen by the team on 17 Nov 2026 from three new directions (`../design-demos/la
 
 | Step | The grain draws | The words (Hindi / English) | Data |
 |---|---|---|---|
-| 1 | बोलकर बेचें / Sell by speaking | बस बोलिए: भाव जानिए, फ़सल बेचिए। ख़रीदार सीधे आपके खेत से ख़रीदते हैं। / Farmers ask prices and sell by voice. Buyers buy straight from the farm. | none |
-| 2 | a telephone | एक कॉल में सौदा पक्का / One call, deal done: the farmer speaks on the phone, we bring a buyer onto the same call, the price is agreed and the deal is done | the vision (D46 f) |
-| 3 | today's price, e.g. ₹24 | crop and unit; मंडी, कब, स्रोत; "Live today" | the app's database: the price the app gives in the default village now |
+| 1 | बोलकर बेचें / Sell by speaking | AI एजेंट से बात कीजिए। भाव जानिए, फ़सल बेचिए। / Talk to an AI agent. Know the price, sell the crop. | none |
+| 2 | a telephone | एक कॉल में सौदा पक्का / One call, deal done: an AI agent on the call finds a buyer and settles the price | the vision (D46 f, g) |
+| 3 | today's price, e.g. ₹24 | the farmer's question as the heading ("फूलगोभी का भाव?"); भाव, मंडी, तारीख़, कहाँ से; "Live today" | the app's database: the price the app gives in the default village now |
 | 4 | one bar per mandi | same day, a different price at each mandi; under the bars once: crop, unit, date, Agmarknet | the app's database: the crop and day in the last 14 days on which the most linked mandis reported (the newest day on a tie), feed prices only, highest first (D46) |
-| 5 | a pickup truck | हर शहर के ख़रीदार / Buyers from every city: buyers in your city and others buy from your home, in our vehicle or theirs | the vision, in the present tense (D46 e) |
+| 5 | a pickup truck | हर शहर के ख़रीदार / Buyers from every city: the crop is picked up from home, by us or by the buyer | the vision, in the present tense (D46 e) |
 | form | a frame, then a tick when sent | early access | saved, then emailed (below) |
 
 The mic button plays the app's real story voice (the farmer's question and the phone's answer) and the grain hops to its loudness, with a subtitle in the page's language. Sound only on a tap.

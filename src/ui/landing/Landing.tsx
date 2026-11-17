@@ -171,7 +171,7 @@ export function Landing({ lang }: { lang: PageLang }) {
 
             <div className="dock">
               <a className="btn" href="#early-access">
-                <T v={PAGE.join} />
+                <T v={PAGE.joinShort} />
               </a>
               {audio ? mic(lang) : null}
             </div>

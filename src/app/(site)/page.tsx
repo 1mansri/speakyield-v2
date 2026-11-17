@@ -10,10 +10,10 @@ import "@/ui/landing/landing.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "SpeakYield: farmers sell by voice, buyers buy from the farm",
+  title: "SpeakYield: an AI voice agent for farmers and buyers",
   description: SITE.description,
   alternates: { canonical: "/" },
-  openGraph: { title: "SpeakYield: farmers sell by voice, buyers buy from the farm", description: SITE.description, url: "/" },
+  openGraph: { title: "SpeakYield: an AI voice agent for farmers and buyers", description: SITE.description, url: "/" },
 };
 
 /** `?lang=en` or the visitor's last choice (cookie); Hindi otherwise (D44). */

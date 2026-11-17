@@ -98,11 +98,22 @@ export async function LiveStep() {
           <i />
           <T v={PAGE.live.tag} />
         </p>
-        <h2 className="big">
-          <span className="vh">{price} </span>
-          <T v={{ hi: `${crop.hi}, ${PAGE.live.perUnit[card.unit]}`, en: `${crop.en}, ${UNIT_EN[card.unit]}` }} />
+        <h2 className="big ask">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8.5" y="2.5" width="7" height="12.5" rx="3.5" />
+            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21.5h7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <T v={{ hi: `“${crop.hi} का भाव?”`, en: `“${crop.en} price?”` }} />
         </h2>
         <dl className="rows">
+          <div>
+            <dt>
+              <T v={PAGE.live.price} />
+            </dt>
+            <dd>
+              <T v={{ hi: `${price} ${PAGE.live.perUnit[card.unit]}`, en: `${price} ${UNIT_EN[card.unit]}` }} />
+            </dd>
+          </div>
           <div>
             <dt>
               <T v={PAGE.live.market} />

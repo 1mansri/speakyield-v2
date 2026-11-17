@@ -368,6 +368,15 @@
   background: var(--red);
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9);
 }
+/* the farmer's question, with a small mic: the answer is the price the grain draws */
+.gp .ask svg {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-inline-end: 0.2em;
+  vertical-align: -0.08em;
+  fill: currentColor;
+}
 .gp .rows {
   margin: 14px 0 8px;
   display: grid;

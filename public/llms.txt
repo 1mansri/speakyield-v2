@@ -1,6 +1,6 @@
 # SpeakYield (बोलकर बेचें)
 
-> SpeakYield connects smallholder farmers with buyers. Live today: farmers ask mandi prices by voice in Hindi. Being built: private buyers in any city buying from the farmer's home, with pickup, and a phone line farmers can call.
+> SpeakYield is an AI voice agent that connects smallholder farmers with buyers. Live today: farmers ask mandi prices by voice in Hindi. Being built: private buyers in any city buying from the farmer's home, with pickup, and a phone line farmers can call.
 
 Built by Team SpeakYield. Contact: support@speakyield.tech
 

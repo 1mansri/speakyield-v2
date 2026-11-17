@@ -19,7 +19,7 @@ export const SITE = {
   nameHi: "बोलकर बेचें",
   /** The one fixed description (docs/12 §3.5). */
   description:
-    "Farmers ask mandi prices and sell by voice in Hindi. Private buyers in any city buy straight from the farmer's home, with pickup.",
+    "An AI voice agent for farmers: ask mandi prices and sell by speaking Hindi. Buyers in any city buy from the farmer's home, with pickup.",
   team: "Team SpeakYield",
   email: "support@speakyield.tech",
 } as const;
@@ -43,21 +43,22 @@ export const PAGE = {
   joinShort: { hi: "जुड़िए", en: "Join" },
   openApp: { hi: "ऐप खोलिए", en: "Open the web app" },
   faq: { hi: "सवाल-जवाब", en: "FAQ" },
-  listen: { hi: "सुनिए", en: "Listen" },
+  listen: { hi: "AI को सुनिए", en: "Hear the AI" },
   pause: { hi: "रोकिए", en: "Pause" },
   hero: {
     title: { hi: "बोलकर बेचें", en: "Sell by speaking" },
-    line: { hi: "बस बोलिए: भाव जानिए, फ़सल बेचिए। ख़रीदार सीधे आपके खेत से ख़रीदते हैं।", en: "Farmers ask prices and sell by voice. Buyers buy straight from the farm." },
+    line: { hi: "AI एजेंट से बात कीजिए। भाव जानिए, फ़सल बेचिए।", en: "Talk to an AI agent. Know the price, sell the crop." },
   },
   call: {
     title: { hi: "एक कॉल में सौदा पक्का", en: "One call, deal done" },
     line: {
-      hi: "आप फ़ोन पर बोलिए, हम उसी कॉल पर ख़रीदार जोड़ते हैं। भाव वहीं तय, सौदा वहीं पक्का।",
-      en: "You call and speak; we bring a buyer onto the same call. The price is agreed and the deal is done.",
+      hi: "कॉल पर AI एजेंट ख़रीदार ढूँढता है और भाव तय कराता है।",
+      en: "An AI agent on the call finds a buyer and settles the price.",
     },
   },
   live: {
     tag: { hi: "अभी चालू", en: "Live today" },
+    price: { hi: "भाव", en: "Price" },
     market: { hi: "मंडी", en: "Mandi" },
     date: { hi: "तारीख़", en: "Date" },
     source: { hi: "कहाँ से", en: "Source" },
@@ -74,8 +75,8 @@ export const PAGE = {
   buyers: {
     title: { hi: "हर शहर के ख़रीदार", en: "Buyers from every city" },
     line: {
-      hi: "अपने शहर और दूसरे शहरों के ख़रीदार आपकी फ़सल घर से ही ख़रीदते हैं। गाड़ी हमारी हो या उनकी, फ़सल घर से उठती है।",
-      en: "Buyers in your city and other cities buy from your home. We pick it up, or they do.",
+      hi: "फ़सल आपके घर से उठती है, गाड़ी हमारी हो या उनकी।",
+      en: "Your crop is picked up from home, by us or by the buyer.",
     },
   },
   form: {
@@ -159,9 +160,9 @@ export const FAQ = {
   items: [
     {
       q: "What is SpeakYield?",
-      a: "SpeakYield connects smallholder farmers with buyers. Today it is a web app: a farmer asks for a crop's price aloud or taps its photo, and hears the mandi price with its market, date and source. We are building the rest: private buyers in the farmer's city and in other cities who buy from the farmer's home, and a version farmers reach with an ordinary phone call.",
+      a: "SpeakYield is an AI voice agent that connects smallholder farmers with buyers. Today it is a web app: a farmer asks for a crop's price aloud or taps its photo, and hears the mandi price with its market, date and source. We are building the rest: private buyers in the farmer's city and in other cities who buy from the farmer's home, and a version farmers reach with an ordinary phone call.",
       qHi: "SpeakYield क्या है?",
-      aHi: "SpeakYield छोटे किसानों को ख़रीदारों से जोड़ता है। आज यह एक वेब ऐप है: किसान फ़सल का भाव बोलकर पूछता है या फ़सल की फ़ोटो दबाता है, और मंडी का नाम, तारीख़ और स्रोत के साथ भाव सुनता है। आगे हम बना रहे हैं: अपने शहर और दूसरे शहरों के निजी ख़रीदार, जो किसान के घर से फ़सल ख़रीदेंगे, और साधारण फ़ोन कॉल से चलने वाला रूप।",
+      aHi: "SpeakYield एक AI वॉइस एजेंट है, जो छोटे किसानों को ख़रीदारों से जोड़ता है। आज यह एक वेब ऐप है: किसान फ़सल का भाव बोलकर पूछता है या फ़सल की फ़ोटो दबाता है, और मंडी का नाम, तारीख़ और स्रोत के साथ भाव सुनता है। आगे हम बना रहे हैं: अपने शहर और दूसरे शहरों के निजी ख़रीदार, जो किसान के घर से फ़सल ख़रीदेंगे, और साधारण फ़ोन कॉल से चलने वाला रूप।",
     },
     {
       q: "Who is it for?",
