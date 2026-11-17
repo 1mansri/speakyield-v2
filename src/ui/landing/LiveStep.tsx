@@ -1,6 +1,7 @@
 import { container } from "@/composition/container";
 import { config } from "@/composition/config";
 import type { LivePrice } from "@/core/usecases/livePrice";
+import { dateEn, dateHi } from "@/ui/content/dates";
 import { CROP_EN, PAGE, SOURCE_EN, UNIT_EN } from "./content";
 import { T } from "./T";
 
@@ -13,22 +14,6 @@ import { T } from "./T";
 
 function within<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
-}
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** "15 Nov 2026" from an ISO date. */
-export function dateEn(iso: string): string {
-  const [y, m, d] = iso.split("-");
-  return `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}`;
-}
-
-const MONTHS_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
-
-/** "15 नवंबर 2026" from an ISO date: the month in words, as people say it. */
-export function dateHi(iso: string): string {
-  const [y, m, d] = iso.split("-");
-  return `${Number(d)} ${MONTHS_HI[Number(m) - 1]} ${y}`;
 }
 
 function ageEn(days: number): string {

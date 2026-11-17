@@ -23,8 +23,8 @@ test.describe("without JavaScript", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 
     await page.goto("/faq");
-    await expect(page.locator(".qa").first().locator("dt")).toHaveCount(10);
-    await expect(page.locator("#hindi dt")).toHaveCount(10);
+    await expect(page.locator(".qa").first().locator("dt")).toHaveCount(11);
+    await expect(page.locator("#hindi dt")).toHaveCount(11);
   });
 
   test("the language links work as plain links", async ({ page }) => {

@@ -1,11 +1,14 @@
 /**
- * The first-visit story (docs/03 "First visit", screen 13; D40): four scenes on one scrolling road,
- * each spoken line shown in a bubble beside the character who says it. The words are the docs/03
- * script, split at the points where the speaker or the picture changes; a Samastipur speaker must
- * read it aloud, and women must be among the testers, before it ships.
+ * The first-visit story (docs/13 "The story", D47): five scenes of a call with the AI agent. Scenes
+ * 1–4 show the vision (the agent, every nearby mandi's price, a buyer joining and the deal agreed,
+ * pickup from home); scene 5 says what works today and hands over to the first price. Each line is
+ * spoken and shown as a card. Every line was checked for sense and for how it sounds aloud (docs/13,
+ * the before/after table); a Samastipur speaker must still read it aloud, and women must be among
+ * the testers, before it ships. Scenes 2–3 are also the landing page's mic clip.
  *
- * `phone` is the app's own voice, coming from the farmer's phone; `farmer` is the farmer speaking,
- * in his own voice (config.audio.storyFarmerSpeaker, D43), so the two characters never sound alike.
+ * `phone` is the app's own voice (the agent, a woman's); `farmer` is the farmer, in his own voice
+ * (config.audio.storyFarmerSpeaker, D43), so the two never sound alike. `spoken`, when present, is
+ * what the voice is given instead of `text` (Latin "AI" is spelled for it in Devanagari).
  * The audio is one file (`pnpm tts:pregenerate`): every line is spoken separately, joined with the
  * pauses below, and laid over a quiet background bed, so each line has an exact cue time.
  */
@@ -14,32 +17,31 @@ export type StorySpeaker = "phone" | "farmer";
 export interface StoryLine {
   who: StorySpeaker;
   text: string;
+  spoken?: string;
 }
 
-/**
- * Wording rewritten in everyday spoken Hindi (D43, 16 Nov 2026): the app speaks in the first person
- * as one helper ("मैं … बताऊँगी", like the help line), not as a product announcing its name; selling,
- * which is not built yet, is promised as "जल्द ही", never as something that works today.
- */
 export const STORY: readonly (readonly StoryLine[])[] = [
+  [{ who: "phone", text: "नमस्ते! मैं आपकी AI एजेंट हूँ। बोलकर पूछिए।", spoken: "नमस्ते! मैं आपकी एआई एजेंट हूँ। बोलकर पूछिए।" }],
   [
-    { who: "phone", text: "नमस्ते जी! अब भाव जानने के लिए मंडी तक नहीं जाना पड़ेगा." },
-    { who: "phone", text: "मैं आपको रोज़ का मंडी भाव बताऊँगी." },
+    { who: "farmer", text: "आज फूलगोभी का भाव क्या है?" },
+    { who: "phone", text: "आस-पास की हर मंडी का भाव, अभी बताती हूँ।" },
   ],
   [
-    { who: "phone", text: "बस लाल बटन दबाइए और पूछिए," },
-    { who: "farmer", text: "आज परवल का भाव क्या है?" },
+    { who: "phone", text: "ख़रीदार से भी यहीं बात करा देती हूँ। भाव तय कर लीजिए।" },
+    { who: "farmer", text: "ठीक है, सौदा पक्का।" },
   ],
-  [{ who: "phone", text: "मैं भाव बताऊँगी, साथ में मंडी का नाम और तारीख़ भी." }],
+  [{ who: "phone", text: "अब गाड़ी घर से ही माल उठा लेगी।" }],
   [
-    { who: "phone", text: "जल्द ही आप बोलकर माल भी बेच पाएँगे, ख़रीदार ख़ुद फ़ोन करेंगे." },
-    { who: "phone", text: "यह मुफ़्त है, और फ़ोन को कोई नुक़सान नहीं होगा." },
-    { who: "phone", text: "हम कभी OTP, बैंक या आधार की जानकारी नहीं माँगते." },
+    { who: "phone", text: "फ़िलहाल भाव पूछिए। बेचने की सुविधा आपके इलाक़े में आते ही यहीं मिलेगी।" },
+    { who: "phone", text: "इसका कोई पैसा नहीं लगता। हम OTP, बैंक या आधार कभी नहीं माँगते।" },
   ],
 ];
 
 /** Every line in order, with its scene. */
 export const STORY_LINES = STORY.flatMap((lines, scene) => lines.map((line, i) => ({ ...line, scene, first: i === 0 })));
+
+/** The scenes the landing page's mic plays (docs/13): the price, then the buyer and the deal. */
+export const LANDING_SCENES: readonly number[] = [1, 2];
 
 /** Silence between two lines of one scene, and between scenes (the road moves in the longer one). */
 export const STORY_LINE_PAUSE_MS = 200;

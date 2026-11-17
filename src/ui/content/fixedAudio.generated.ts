@@ -6,95 +6,96 @@ export const FIXED_AUDIO: FixedAudio = {
   "voiceId": "sarvam:bulbul:v4-flash:aparna_hi_customer:pace0.9:aac16000",
   "phrases": {
     "greeting": {
-      "hash": "5264e98b38014810123301fa49777fffd1ae4067ae02ac36d9336a5df5a09429",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/5264e98b38014810123301fa49777fffd1ae4067ae02ac36d9336a5df5a09429.aac"
+      "hash": "2e06adae19547ee2fd81c19e7360826373186cdc7de5e602bfc3586d3aa39931",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/2e06adae19547ee2fd81c19e7360826373186cdc7de5e602bfc3586d3aa39931.aac"
     },
     "tapAPhoto": {
-      "hash": "8276ca881b007c723b4426e3e342fd098eda06a91f13ad0d9f177b6719297e69",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/8276ca881b007c723b4426e3e342fd098eda06a91f13ad0d9f177b6719297e69.aac"
+      "hash": "715332468a1c766ed2c85baf8bb9155e866ce8ae9e09db4edd7dc8d3ba2289ed",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/715332468a1c766ed2c85baf8bb9155e866ce8ae9e09db4edd7dc8d3ba2289ed.aac"
     },
     "tryVoice": {
       "hash": "dc8ab936a4550400176ea2dbbf6e649562396362cac5f20a14cc93e66e5897a7",
       "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/dc8ab936a4550400176ea2dbbf6e649562396362cac5f20a14cc93e66e5897a7.aac"
     },
     "micExplainer": {
-      "hash": "8aff62c7c271420a3d71ae06f04f28b311eb951581e49a6896bad0ac74cd4d83",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/8aff62c7c271420a3d71ae06f04f28b311eb951581e49a6896bad0ac74cd4d83.aac"
+      "hash": "4b20225c4321ff8bf46ae09b3e95cc424ba9f3a81e764d6a11283d953493d676",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/4b20225c4321ff8bf46ae09b3e95cc424ba9f3a81e764d6a11283d953493d676.aac"
     },
     "noSpeech": {
-      "hash": "a2d985c670afe3691a8883d4e78315577929b68f156d9604cbd47c1b35bf46bb",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/a2d985c670afe3691a8883d4e78315577929b68f156d9604cbd47c1b35bf46bb.aac"
+      "hash": "add6115a1def331eb2ca054b2ed7b0d5ebdc0d1e70e8a60367db120b7aad54b8",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/add6115a1def331eb2ca054b2ed7b0d5ebdc0d1e70e8a60367db120b7aad54b8.aac"
     },
     "micBlocked": {
-      "hash": "7e829d78600dbe5d70a3c65b1b9f6df224c5f1702fcde6c211775800fadd4f20",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/7e829d78600dbe5d70a3c65b1b9f6df224c5f1702fcde6c211775800fadd4f20.aac"
+      "hash": "a6b00e80423a828d5cfaa78f1e853d706b4f98b806ceb99844007d83b9801052",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/a6b00e80423a828d5cfaa78f1e853d706b4f98b806ceb99844007d83b9801052.aac"
     },
     "voiceDown": {
-      "hash": "235fe2aeccef446040727976eee6d3c5be4714799b2113b3e314f8a9c011db80",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/235fe2aeccef446040727976eee6d3c5be4714799b2113b3e314f8a9c011db80.aac"
+      "hash": "e6505618f0a5e11d227a48aa2eb9b4ac1534ea08c3161c76304d662c8e448612",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/e6505618f0a5e11d227a48aa2eb9b4ac1534ea08c3161c76304d662c8e448612.aac"
     },
     "networkError": {
-      "hash": "92900644dc00a1d20d481ad7a84e49406b12a0ec2fd5dbe273d30accdc521105",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/92900644dc00a1d20d481ad7a84e49406b12a0ec2fd5dbe273d30accdc521105.aac"
+      "hash": "558839c3176ade7d468de39b7e582ae48f8a93164ef9aa5bd35a06f3545f3dc2",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/558839c3176ade7d468de39b7e582ae48f8a93164ef9aa5bd35a06f3545f3dc2.aac"
     },
     "help": {
-      "hash": "332902115a546ad4d6325b1ebbac1685df9b64b640478e8a2106599700a44391",
-      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/332902115a546ad4d6325b1ebbac1685df9b64b640478e8a2106599700a44391.aac"
+      "hash": "fdb66bea143c4ed9e6abeca8d7b12e03c3efe1c03cc9bda3ef2224dd19721041",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/fdb66bea143c4ed9e6abeca8d7b12e03c3efe1c03cc9bda3ef2224dd19721041.aac"
     }
   },
   "story": {
-    "hash": "8df5de52de7a65ce505da465af354720f6fcaee3a87f69ee2d5a68774a24f4a5",
-    "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/story/8df5de52de7a65ce505da465af354720f6fcaee3a87f69ee2d5a68774a24f4a5.mp3",
-    "bytes": 91820,
+    "hash": "85fe3617e15f476dd1fe601a0f4929f6f56001b11eeba882578ec16cb98216f6",
+    "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/story/85fe3617e15f476dd1fe601a0f4929f6f56001b11eeba882578ec16cb98216f6.mp3",
+    "bytes": 99656,
     "sceneStartsMs": [
       0,
-      5737,
-      9823,
-      13040
+      3673,
+      8648,
+      13952,
+      16255
     ],
     "lines": [
       {
         "scene": 0,
         "startMs": 0,
-        "endMs": 3481
-      },
-      {
-        "scene": 0,
-        "startMs": 3681,
-        "endMs": 5317
+        "endMs": 3253
       },
       {
         "scene": 1,
-        "startMs": 5737,
-        "endMs": 7743
+        "startMs": 3673,
+        "endMs": 5340
       },
       {
         "scene": 1,
-        "startMs": 7943,
-        "endMs": 9403
+        "startMs": 5540,
+        "endMs": 8228
       },
       {
         "scene": 2,
-        "startMs": 9823,
-        "endMs": 12620
+        "startMs": 8648,
+        "endMs": 12077
+      },
+      {
+        "scene": 2,
+        "startMs": 12277,
+        "endMs": 13532
       },
       {
         "scene": 3,
-        "startMs": 13040,
-        "endMs": 16420
+        "startMs": 13952,
+        "endMs": 15835
       },
       {
-        "scene": 3,
-        "startMs": 16620,
-        "endMs": 19225
+        "scene": 4,
+        "startMs": 16255,
+        "endMs": 20468
       },
       {
-        "scene": 3,
-        "startMs": 19425,
-        "endMs": 22840
+        "scene": 4,
+        "startMs": 20668,
+        "endMs": 24807
       }
     ],
-    "totalMs": 22840,
+    "totalMs": 24807,
     "bedBelowLu": 20
   }
 };

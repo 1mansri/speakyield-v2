@@ -3,21 +3,22 @@
 import { useEffect, useRef } from "react";
 import type { NoPriceCard, PriceCard } from "@/core/replies/turnResponse";
 import { cropPhoto } from "@/ui/content/credits";
-import { StateArt } from "../art/StateArt";
+import { dayMonthHi } from "@/ui/content/dates";
+import { CalendarGlyph, PinGlyph, SourceGlyph } from "../call/glyphs";
+import { priceLines, rupees } from "../priceText";
 
 /** The price counts up once over 400 ms (docs/03 "Motion"); still under reduced motion. */
-function CountUp({ text }: { text: string }) {
+function CountUp({ value, text }: { value: number; text: string }) {
   const span = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const target = Number(text);
     const el = span.current;
-    if (!el || !Number.isInteger(target) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || !Number.isFinite(value) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const start = performance.now();
     let frame = 0;
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / 400);
-      el.textContent = String(Math.round(target * (1 - (1 - t) ** 3)));
+      el.textContent = t < 1 ? rupees(Math.round(value * (1 - (1 - t) ** 3))) : text;
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -25,78 +26,101 @@ function CountUp({ text }: { text: string }) {
       cancelAnimationFrame(frame);
       el.textContent = text;
     };
-  }, [text]);
+  }, [value, text]);
 
   return <span ref={span}>{text}</span>;
 }
 
-const formatDate = (iso: string) => {
-  const [y, m, d] = iso.split("-");
-  return `${d}.${m}.${y}`;
-};
+/** "भगवानपुर (मुज़फ़्फ़रपुर)" reads "भगवानपुर मंडी (मुज़फ़्फ़रपुर)": the market marked, its district after. */
+function MarketName({ nameHi }: { nameHi: string }) {
+  const at = nameHi.indexOf(" (");
+  const place = at === -1 ? nameHi : nameHi.slice(0, at);
+  const district = at === -1 ? "" : nameHi.slice(at);
+  return (
+    <>
+      <mark>{place} मंडी</mark>
+      {district}
+    </>
+  );
+}
+
+/** Shown while the answer is spoken: not a control ("फिर सुनें" below replays it), just the voice. */
+function VoiceBars({ on }: { on: boolean }) {
+  return (
+    <span className="fa-voicebars" data-on={on ? "true" : "false"} aria-hidden="true">
+      <i />
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
 
 /**
- * Screen 5: the landing page's price slate (kajal ground, haldi digits in Yatra One) with the crop
- * photograph in the stamp frame, then market, day and source as three ruled rows: every price shows
- * all three (CLAUDE.md rule 4). An old price says so on its own row.
+ * Screen 5 (D47): the agent's answer as a navy slate, the price written in maize grain, then the same
+ * price in the other unit, then market, day and source, each with its drawn mark: every price shows
+ * all three (CLAUDE.md rule 4). An old price says so on its own line. With no real price, it says so.
  */
-export function PriceAnswer({ card }: { card: PriceCard | NoPriceCard }) {
+export function PriceAnswer({ card, speaking }: { card: PriceCard | NoPriceCard; speaking: boolean }) {
   const photo = cropPhoto(card.crop.slug);
+  const lines = card.kind === "price" ? priceLines(card) : null;
   return (
     <section className="fa-answer" aria-live="polite" data-testid="answer">
-      <div className="fa-slate">
-        <div className="fa-slate-text">
-          <p className="fa-crop">{card.crop.nameHi}</p>
-          {card.kind === "price" ? (
-            <p
-              className="fa-price"
-              lang="en"
-              data-testid="price"
-              aria-label={`₹${card.priceText} ${card.unitHi}`}
-              style={{ ["--n" as string]: card.priceText.length + 1 }}
-            >
-              <span className="fa-price-num">
-                ₹<CountUp text={card.priceText} />
-              </span>
-              <small lang="hi">{card.unitHi}</small>
-            </p>
-          ) : (
-            <p className="fa-noprice-title" data-testid="no-price">
-              भाव अभी उपलब्ध नहीं
-            </p>
-          )}
-        </div>
-        {photo && (
-          <figure className="fa-stamp">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt="" width={192} height={192} />
-          </figure>
-        )}
+      <div className="fa-answer-top">
+        <span className="fa-answer-photo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {photo && <img src={photo} alt="" width={96} height={96} />}
+        </span>
+        <p className="fa-crop">{card.crop.nameHi}</p>
+        <VoiceBars on={speaking} />
       </div>
-      {card.kind === "price" ? (
-        <dl className="fa-facts" data-testid="price-meta">
-          <div>
-            <dt>मंडी</dt>
-            <dd>{card.market.nameHi}</dd>
-          </div>
-          <div>
-            <dt>कब</dt>
-            <dd>
-              {card.dateLabelHi} <span lang="en">({formatDate(card.priceDate)})</span>
-            </dd>
-          </div>
-          <div>
-            <dt>स्रोत</dt>
-            <dd>{card.sourceLabelHi}</dd>
-          </div>
-        </dl>
+      {card.kind === "price" && lines ? (
+        <>
+          <p className="fa-price" data-testid="price">
+            <span className="fa-grain" lang="en">
+              ₹<CountUp value={Number(card.priceText)} text={lines.main.amount} />
+            </span>{" "}
+            <small>{lines.main.unitHi}</small>
+          </p>
+          <p className="fa-other">{lines.other}</p>
+          <dl className="fa-facts" data-testid="price-meta">
+            <div>
+              <dt>
+                <PinGlyph />
+                <span className="fa-visually-hidden">मंडी</span>
+              </dt>
+              <dd>
+                <MarketName nameHi={card.market.nameHi} />
+              </dd>
+            </div>
+            <div>
+              <dt>
+                <CalendarGlyph />
+                <span className="fa-visually-hidden">कब</span>
+              </dt>
+              <dd>
+                {dayMonthHi(card.priceDate)} ({card.dateLabelHi})
+              </dd>
+            </div>
+            <div>
+              <dt>
+                <SourceGlyph />
+                <span className="fa-visually-hidden">स्रोत</span>
+              </dt>
+              <dd>{card.sourceLabelHi}</dd>
+            </div>
+          </dl>
+          {card.staleLabelHi && <p className="fa-stale">{card.staleLabelHi}</p>}
+        </>
       ) : (
-        <p className="fa-noprice">
-          <StateArt mood="puzzled" className="fa-noprice-art" />
-          <span>किसी मंडी से इसका सही भाव हमारे पास नहीं आया है.</span>
-        </p>
+        <>
+          <p className="fa-noprice-title" data-testid="no-price">
+            भाव अभी उपलब्ध नहीं
+          </p>
+          <p className="fa-noprice">किसी मंडी से इसका सही भाव हमारे पास नहीं आया है.</p>
+        </>
       )}
-      {card.kind === "price" && card.staleLabelHi && <p className="fa-stale">{card.staleLabelHi}</p>}
     </section>
   );
 }

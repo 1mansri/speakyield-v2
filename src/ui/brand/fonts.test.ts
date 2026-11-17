@@ -30,11 +30,7 @@ describe("shared fonts", () => {
     expect(createHash("sha256").update(sorted.join("\n")).digest("hex")).toBe(subset.corpusSha256);
   });
 
-  it("stay within the 90 KB budget for all four files (docs/12 §5)", () => {
+  it("stay within the 90 KB budget for Bakbak One and Akshar together (docs/12 §5)", () => {
     expect(subset.totalBytes).toBeLessThanOrEqual(90 * 1024);
-  });
-
-  it("keep the public pages' grain faces within their 100 KB budget (D44)", () => {
-    expect(subset.siteBytes).toBeLessThanOrEqual(100 * 1024);
   });
 });

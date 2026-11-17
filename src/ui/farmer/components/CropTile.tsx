@@ -1,12 +1,16 @@
 import { cropPhoto } from "@/ui/content/credits";
 
-/** A crop photograph in the landing page's stamp frame, with its name; tapping asks its price (screen 2). */
+/**
+ * A crop as a reply chip (D47): the photograph in a maize ring with the crop's name under it; tapping
+ * asks its price (screen 2). Four fit across a 320 px phone; names are short (फूलगोभी, the longest,
+ * is 61 px at 16 px).
+ */
 export function CropTile(props: { slug: string; nameHi: string; onPick: (slug: string) => void; disabled?: boolean }) {
   const photo = cropPhoto(props.slug);
   return (
     <button
       type="button"
-      className="fa-tile"
+      className="fa-chip"
       data-crop={props.slug}
       aria-label={`${props.nameHi} का भाव`}
       onClick={() => {
@@ -14,12 +18,12 @@ export function CropTile(props: { slug: string; nameHi: string; onPick: (slug: s
       }}
       aria-disabled={props.disabled}
     >
-      <span className="fa-stamp">
+      <span className="fa-chip-photo">
         {/* Plain img: fixed 192 px WebP files under 20 KB; next/image would add JavaScript to /app. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {photo ? <img src={photo} alt="" width={192} height={192} decoding="async" /> : <img alt="" width={192} height={192} />}
+        {photo ? <img src={photo} alt="" width={96} height={96} decoding="async" /> : null}
       </span>
-      <span className="fa-tile-name">{props.nameHi}</span>
+      <span className="fa-chip-name">{props.nameHi}</span>
     </button>
   );
 }

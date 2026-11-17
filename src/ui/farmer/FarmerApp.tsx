@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CropTile as Crop } from "@/core/ports/cropCatalog";
 import type { NoPriceCard, PriceCard, TurnResponse } from "@/core/replies/turnResponse";
 import { FIXED_AUDIO } from "@/ui/content/fixedAudio.generated";
@@ -9,19 +9,19 @@ import { unlockAudioContext } from "./audio/audioContext";
 import { buzz, playEarcon } from "./audio/earcons";
 import { playAudio, prefetchAudio, stopAudio, unlockAudio, useAudioQueue } from "./audio/useAudioQueue";
 import { micPermission, recordingMime, useRecorder, type ListenTimings } from "./audio/useRecorder";
+import { CallControls, SideControl } from "./call/CallControls";
+import { CallHead } from "./call/CallHead";
+import { AskAgainGlyph, BackGlyph, CloseGlyph, CropsGlyph, NoMicGlyph, NoSignalGlyph, PlayGlyph, ReplayGlyph } from "./call/glyphs";
+import { Said } from "./call/Said";
 import { CropTile } from "./components/CropTile";
 import { MicDock, type MicState } from "./components/MicDock";
-import { ReplayGlyph } from "./components/ReplayGlyph";
 import { PriceAnswer } from "./components/PriceAnswer";
 import { chromeIntentUrl, isAndroid, isInAppBrowser } from "./inAppBrowser";
+import { WidePane } from "./layout/WidePane";
 import { readMemory, remember, type DeviceMemory } from "./memory";
 import { MicExplainer } from "./screens/MicExplainer";
 import { Welcome } from "./screens/Welcome";
 import { askPrice, ensureSession, sendVoice, type TurnOutcome } from "./turnClient";
-import { ArtDefs } from "./art/parts";
-import { StateArt, type StateMood } from "./art/StateArt";
-import { WelcomeArt } from "./art/WelcomeArt";
-import { WidePane } from "./layout/WidePane";
 
 const loadStory = () => import("./screens/Story");
 const Story = lazy(loadStory);
@@ -35,13 +35,16 @@ const PRESS_ALLOW = "फ़ोन पर 'Allow' या 'अनुमति द�
 const AFTER_QUESTION: ListenTimings = { endSilenceMs: 1_500, startWaitMs: 8_000, maxMs: 15_000 };
 
 const HOME_TILES = 4;
-const EXAMPLE = "जैसे: आज परवल का भाव क्या है?";
+/** While listening: the example question, and how to end (docs/13; a card, never a button). */
+const EXAMPLE = "ऐसे पूछिए: आज परवल का भाव क्या है? फिर रुक जाइए।";
+/** Each next step the server offers, as an icon and one short word (docs/13 "Button words"). */
+const ACTION_WORD: Record<string, string> = { choose_crop: "फ़सलें" };
 
 type View =
   | { name: "welcome" }
   | { name: "story" }
   | { name: "home" }
-  | { name: "answer"; card: PriceCard | NoPriceCard; nextActions: TurnResponse["nextActions"] }
+  | { name: "answer"; card: PriceCard | NoPriceCard; nextActions: TurnResponse["nextActions"]; asked: string }
   | { name: "choose"; titleHi: string; missed?: boolean }
   | { name: "explainer" };
 
@@ -66,7 +69,10 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
   const [working, setWorking] = useState<false | "tap" | "voice">(false);
   const [pulseTiles, setPulseTiles] = useState(false);
   const [pulseMic, setPulseMic] = useState(false);
-  const [chromeUrl, setChromeUrl] = useState<string | null>(null);
+  // Inside an Android in-app browser, the link that reopens this page in Chrome; none on the server.
+  const chromeUrl = useSyncExternalStore(noSubscribe, inAppChromeUrl, () => null);
+  /** The farmer's question while the agent works on it: "फूलगोभी का भाव?" after a tap, "…" after speech. */
+  const [asking, setAsking] = useState<string | null>(null);
   const memory = useRef<DeviceMemory | null>(null);
   const lastAudio = useRef<string | null>(null);
   /** The crop of an answer that came back without audio: "दोबारा सुनिए" asks it again (docs/05 §6). */
@@ -77,8 +83,6 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
   const mem = () => (memory.current ??= readMemory());
 
   useEffect(() => {
-    const ua = navigator.userAgent;
-    if (isAndroid(ua) && isInAppBrowser(ua)) setChromeUrl(chromeIntentUrl(window.location));
     // The story is fetched while the welcome screen shows (docs/03), on first visits only.
     if (!readMemory().storySeen) {
       void loadStory();
@@ -86,7 +90,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
     }
   }, []);
 
-  /** Plays a clip and remembers it for "दोबारा सुनिए". */
+  /** Plays a clip and remembers it for "फिर सुनें". */
   const say = useCallback(async (url: string | null) => {
     if (!url) return "error" as const;
     lastAudio.current = url;
@@ -125,7 +129,11 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
         const missed = card.reason === "not_understood" || card.reason === "not_understood_again";
         setView({ name: "choose", titleHi: card.titleHi, missed });
       }
-      else setView({ name: "answer", card, nextActions: response.nextActions });
+      else {
+        const asked = response.transcript?.trim() || `${card.crop.nameHi} का भाव?`;
+        setView({ name: "answer", card, nextActions: response.nextActions, asked });
+      }
+      setAsking(null);
 
       const firstPrice = card.kind !== "choose_crop" && !mem().firstPriceHeard;
       if (card.kind !== "choose_crop") memory.current = remember({ firstPriceHeard: true });
@@ -153,6 +161,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
   const handle = useCallback(
     async (result: TurnOutcome, via: "tap" | "voice") => {
       if (result.ok) return answer(result.response, via);
+      setAsking(null);
       if (result.error.code === "STT_UNAVAILABLE") return goTapOnly("voice_down");
       showError(result.error.messageHi);
     },
@@ -165,6 +174,8 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
       buzz();
       stopAudio();
       setPulseTiles(false);
+      const crop = crops.find((c) => c.slug === slug);
+      setAsking(crop ? `${crop.nameHi} का भाव?` : null);
       // "भाव देख रहे हैं…" lasts only while the server works; once the answer is here the mic shows
       // "सुनिए…" while it plays, and "बोलिए" when it ends or fails.
       setWorking("tap");
@@ -176,7 +187,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
       }
       await handle(result, "tap");
     },
-    [handle, rec.listening, working],
+    [crops, handle, rec.listening, working],
   );
 
   const listen = useCallback(
@@ -191,6 +202,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
       if (outcome.kind === "clip") {
         memory.current = remember({ micGranted: true });
         playEarcon("heard");
+        setAsking("…");
         setWorking("voice");
         let result: TurnOutcome;
         try {
@@ -210,7 +222,9 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
     },
     [goTapOnly, handle, rec, sayPhrase],
   );
-  listenRef.current = listen;
+  useEffect(() => {
+    listenRef.current = listen;
+  }, [listen]);
 
   const tapMic = useCallback(async () => {
     if (rec.listening) return rec.finish();
@@ -286,47 +300,52 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
   const voiceOn = tapOnly === null;
   const busy = working !== false || rec.listening;
 
-  const header = (withBack: boolean) => (
-    <header className="fa-header">
-      {withBack ? (
-        <button type="button" className="fa-btn fa-btn-line fa-btn-back" onClick={home} aria-label="वापस शुरू में">
-          <BackGlyph />
-          वापस
-        </button>
-      ) : (
-        <span className="fa-wordmark">बोलकर बेचें</span>
-      )}
-      <button
-        type="button"
-        className="fa-btn fa-btn-line"
-        onClick={() => {
-          buzz();
-          stopAudio();
-          setView({ name: "story" });
-        }}
-      >
-        ▶ कैसे चलता है
-      </button>
-    </header>
+  // One status word for what the agent is doing (docs/03 "States", docs/13).
+  const status = rec.listening
+    ? "सुन रही है"
+    : working === "tap"
+      ? "भाव देख रही है…"
+      : working === "voice"
+        ? "सुन लिया…"
+        : speaking
+          ? "बोल रही है"
+          : message === PHRASES.networkError
+            ? "नेटवर्क नहीं मिल रहा"
+            : "तैयार है";
+
+  const openStory = () => {
+    buzz();
+    stopAudio();
+    setView({ name: "story" });
+  };
+
+  const helpButton = (
+    <button type="button" className="fa-headbtn" onClick={help}>
+      मदद
+    </button>
+  );
+  const backButton = (
+    <button type="button" className="fa-headbtn" onClick={home} aria-label="वापस शुरू में">
+      <BackGlyph />
+      वापस
+    </button>
   );
 
-  const mic = (sides?: { before?: React.ReactNode; after?: React.ReactNode }) =>
-    voiceOn && (
-      <MicDock
-        state={micState}
-        level={rec.level}
-        pulse={pulseMic}
-        hint={rec.listening ? EXAMPLE : micState === "idle" ? micHint : null}
-        workingLabel={working === "tap" ? "भाव देख रहे हैं…" : "सुन लिया…"}
-        onTap={() => void tapMic()}
-        onCancel={rec.cancel}
-        before={sides?.before}
-        after={sides?.after}
-      />
-    );
+  const head = (right: React.ReactNode) => <CallHead status={status} listening={rec.listening} right={right} />;
+
+  const replayControl = <SideControl icon={<ReplayGlyph />} word="फिर सुनें" onPress={replay} testId="replay" />;
+  const storyControl = <SideControl icon={<PlayGlyph />} word="कैसे?" onPress={openStory} testId="how" />;
+  const cancelControl = <SideControl icon={<CloseGlyph />} word="बंद" onPress={rec.cancel} testId="cancel" />;
+
+  const mic = voiceOn ? <MicDock state={micState} level={rec.level} pulse={pulseMic} onTap={() => void tapMic()} /> : null;
+
+  /** The bottom row; while listening, the right control cancels instead. */
+  const controls = (right: React.ReactNode) => (
+    <CallControls left={rec.listening ? null : replayControl} mid={mic} right={rec.listening ? cancelControl : right} />
+  );
 
   const tiles = (list: Crop[], pulse = false) => (
-    <div className="fa-tiles" data-count={list.length} data-pulse={pulse ? "true" : "false"}>
+    <div className="fa-chips" data-count={list.length} data-pulse={pulse ? "true" : "false"}>
       {list.map((c) => (
         <CropTile key={c.slug} slug={c.slug} nameHi={c.nameHi} onPick={(s) => void pickCrop(s)} disabled={busy} />
       ))}
@@ -334,30 +353,26 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
   );
 
   const mood = message ? moodOf(message) : null;
-  const band = message && (
-    <p className="fa-message" role="status" data-testid="message" data-mood={mood ?? "none"}>
-      {mood && <StateArt mood={mood} className="fa-message-art" />}
-      <span>{message}</span>
-    </p>
+  const messageCard = message && (
+    <Said who="agent" glyph={mood ? MOOD_GLYPH[mood] : undefined} testId="message" live>
+      {message}
+    </Said>
+  );
+  const hintCard = micHint && micState === "idle" && <Said who="agent">{micHint}</Said>;
+  const askingCard = asking && (
+    <Said who="you" className="fa-said-asking">
+      {asking}
+    </Said>
   );
 
-  const replayButton = (
-    <button type="button" className="fa-btn fa-btn-line fa-btn-stack" onClick={replay}>
-      <ReplayGlyph />
-      दोबारा सुनिए
-    </button>
-  );
-
-  const bottomBar = (
-    <nav className="fa-bar" aria-label="और">
-      <button type="button" className="fa-btn fa-btn-line" onClick={replay}>
-        <ReplayGlyph />
-        दोबारा सुनिए
-      </button>
-      <button type="button" className="fa-btn fa-btn-line" onClick={help}>
-        मदद
-      </button>
-    </nav>
+  /** While listening, every screen shows the same two cards: the farmer speaking, and how to ask. */
+  const listeningFeed = (
+    <div className="fa-feed fa-feed-listening">
+      <Said who="you" className="fa-said-live">
+        आप बोल रहे हैं…
+      </Said>
+      <Said who="hint">{EXAMPLE}</Said>
+    </div>
   );
 
   let body: React.ReactNode;
@@ -385,79 +400,89 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
       );
       break;
     case "answer": {
-      const actions = view.nextActions.map((a) => (
-        <button
-          key={a.action}
-          type="button"
-          className="fa-btn fa-btn-line fa-btn-stack"
-          onClick={() => {
+      const offersCrops = view.nextActions.some((a) => a.action === "choose_crop");
+      const cropsControl = offersCrops ? (
+        <SideControl
+          icon={<CropsGlyph />}
+          word={ACTION_WORD.choose_crop ?? "फ़सलें"}
+          testId="other-crop"
+          onPress={() => {
             buzz();
             stopAudio();
-            if (a.action === "choose_crop") setView(voiceOn ? { name: "choose", titleHi: "फ़सल चुनिए:" } : { name: "home" });
+            setView(voiceOn ? { name: "choose", titleHi: "फ़सल चुनिए:" } : { name: "home" });
           }}
-        >
-          <MoreGlyph />
-          {a.label}
-        </button>
-      ));
+        />
+      ) : null;
       body = (
-        <div className="fa-screen fa-answer-screen">
-          {header(true)}
-          <PriceAnswer card={view.card} />
-          {band}
-          <div className="fa-band fa-answer-band" aria-hidden="true">
-            <WelcomeArt className="fa-band-art" />
-          </div>
-          <div className="fa-spacer" />
-          {voiceOn ? (
-            mic({ before: replayButton, after: <div className="fa-micside-col">{actions}</div> })
+        <div className="fa-screen fa-call fa-answer-screen">
+          {head(backButton)}
+          {rec.listening ? (
+            listeningFeed
           ) : (
-            <div className="fa-actions">
-              {replayButton}
-              {actions}
+            <div className="fa-feed">
+              {messageCard || hintCard || askingCard || (
+                <Said who="you" className="fa-said-asked">
+                  {view.asked}
+                </Said>
+              )}
+              <PriceAnswer card={view.card} speaking={speaking} />
             </div>
           )}
+          {voiceOn ? controls(cropsControl) : <CallControls left={replayControl} right={cropsControl} />}
         </div>
       );
       break;
     }
     case "choose":
       body = (
-        <div className="fa-screen fa-choose">
-          {header(true)}
-          <div className="fa-title-row">
-            {view.missed && <StateArt mood="puzzled" className="fa-title-art" />}
-            <h2 className="fa-title">{view.titleHi}</h2>
-          </div>
-          {tiles(crops)}
-          {band}
-          <div className="fa-spacer" />
-          {mic()}
+        <div className="fa-screen fa-call fa-choose">
+          {head(backButton)}
+          {rec.listening ? (
+            listeningFeed
+          ) : (
+            <div className="fa-feed">
+              <Said who="agent" glyph={view.missed ? <AskAgainGlyph /> : undefined}>
+                {view.titleHi}
+              </Said>
+              {messageCard || askingCard}
+            </div>
+          )}
+          {!rec.listening && <div className="fa-crops">{tiles(crops)}</div>}
+          {controls(storyControl)}
         </div>
       );
       break;
     case "home":
       body = voiceOn ? (
-        <div className="fa-screen fa-home">
-          {header(false)}
-          {band}
-          <div className="fa-spacer" />
-          <p className="fa-prompt">फ़सल का भाव पूछिए</p>
-          {mic()}
-          {tiles(crops.slice(0, HOME_TILES), pulseTiles)}
-          <div className="fa-spacer" />
-          {bottomBar}
+        <div className="fa-screen fa-call fa-home">
+          {head(helpButton)}
+          {rec.listening ? (
+            listeningFeed
+          ) : (
+            <div className="fa-feed">
+              {messageCard || hintCard || <Said who="agent">{PHRASES.greeting}</Said>}
+              {askingCard}
+            </div>
+          )}
+          {!rec.listening && (
+            <div className="fa-crops">
+              {/* Under the greeting only: a message or hint above already says what to do. */}
+              {!message && !(micHint && micState === "idle") && <p className="fa-lead">या फ़सल की फ़ोटो दबाइए:</p>}
+              {tiles(crops.slice(0, HOME_TILES), pulseTiles)}
+            </div>
+          )}
+          {controls(storyControl)}
         </div>
       ) : (
-        // Screen 12: tap-only, the same cards with every crop.
-        <div className="fa-screen fa-home fa-taponly" data-testid="tap-only">
-          {header(false)}
-          {band}
-          <h2 className="fa-title">फ़सल की फ़ोटो दबाइए:</h2>
-          {tiles(crops, pulseTiles)}
-          {working && <p className="fa-prompt fa-sample">भाव देख रहे हैं…</p>}
-          <div className="fa-spacer" />
-          {bottomBar}
+        // Screen 12: tap-only, every crop as a chip.
+        <div className="fa-screen fa-call fa-home fa-taponly" data-testid="tap-only">
+          {head(helpButton)}
+          <div className="fa-feed">
+            {messageCard || <Said who="agent">फ़सल की फ़ोटो दबाइए, भाव सुनाई देगा।</Said>}
+            {askingCard}
+          </div>
+          <div className="fa-crops">{tiles(crops, pulseTiles)}</div>
+          <CallControls left={replayControl} right={storyControl} />
         </div>
       );
       break;
@@ -465,8 +490,7 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
 
   return (
     <div className="farmer" lang="hi" data-view={view.name}>
-      <ArtDefs />
-      <WidePane view={view.name} />
+      <WidePane status={view.name === "welcome" || view.name === "story" ? "बोल रही है" : status} />
       <main className="fa-frame" key={view.name}>
         {body}
       </main>
@@ -474,28 +498,26 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
   );
 }
 
-/** Which drawing goes with a message: a miss, photos only, or no network (docs/03 error states). */
-function moodOf(text: string): StateMood | null {
+const noSubscribe = () => () => undefined;
+
+function inAppChromeUrl(): string | null {
+  const ua = navigator.userAgent;
+  return isAndroid(ua) && isInAppBrowser(ua) ? chromeIntentUrl(window.location) : null;
+}
+
+type Mood = "puzzled" | "nomic" | "nosignal";
+
+const MOOD_GLYPH: Record<Mood, React.ReactNode> = {
+  puzzled: <AskAgainGlyph />,
+  nomic: <NoMicGlyph />,
+  nosignal: <NoSignalGlyph />,
+};
+
+/** Which mark goes with a message: a miss, photos only, or no network (docs/03 error states). */
+function moodOf(text: string): Mood | null {
   if (text === PHRASES.noSpeech) return "puzzled";
   if (text === PHRASES.micBlocked || text === PHRASES.voiceDown) return "nomic";
   if (text === PHRASES.tapAPhoto || text === PHRASES.help || text === PHRASES.greeting) return null;
   // Everything else is a failed turn: the server could not be reached or could not answer.
   return "nosignal";
-}
-
-function BackGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" className="fa-glyph" aria-hidden="true">
-      <path d="M15 5l-7 7 7 7" />
-    </svg>
-  );
-}
-
-/** "दूसरी फ़सल": three crop leaves, drawn (no emoji). */
-function MoreGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" className="fa-glyph" aria-hidden="true">
-      <path d="M12 21V9M12 13C8 13 5 10 5 6c4 0 7 3 7 7zM12 11c4 0 7-3 7-7-4 0-7 3-7 7z" />
-    </svg>
-  );
 }

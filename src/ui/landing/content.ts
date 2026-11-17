@@ -133,16 +133,16 @@ export const CROP_EN: Record<string, string> = {
 export const UNIT_EN = { kg: "a kg", quintal: "a quintal" } as const;
 export const SOURCE_EN = { agmarknet: "Agmarknet", field_report: "Reported from the field" } as const;
 
-/** The story lines the voice speaks (src/ui/content/story.ts), in English, line by line. */
+/** The story lines the voice speaks (src/ui/content/story.ts, D47), in English, line by line (docs/13). */
 export const STORY_EN = [
-  "Hello! No more trips to the mandi just to learn the price.",
-  "I will tell you the mandi price every day.",
-  "Just press the red button and ask,",
-  "What is the price of parwal today?",
-  "I will tell you the price, with the mandi's name and the date.",
-  "Soon you will sell by speaking too; buyers will call you themselves.",
-  "It is free, and it will not harm your phone.",
-  "We never ask for an OTP, bank or Aadhaar details.",
+  "Hello! I'm your AI agent. Just ask out loud.",
+  "What's the price of cauliflower today?",
+  "Let me tell you the price at every mandi near you.",
+  "I'll connect you to the buyer right here. Settle the price together.",
+  "All right, it's a deal.",
+  "Now a truck will collect the crop from your home.",
+  "For now, ask for prices. Selling will appear right here as soon as it reaches your area.",
+  "It costs nothing. We never ask for an OTP, bank details or Aadhaar.",
 ] as const;
 
 export const PRIVACY =

@@ -1,32 +1,24 @@
-"use client";
-
-import { lazy, Suspense, useEffect, useState } from "react";
-import type { PaneView } from "./PaneArt";
-
-const PaneArt = lazy(() => import("./PaneArt"));
-const WIDE = "(min-width: 1024px)";
+import { AgentAvatar } from "../call/Avatar";
 
 /**
- * The left pane on a desktop. Its drawings are a separate chunk fetched only when the window is
- * 1024 px or wider, so nothing added for wide screens loads on a phone (docs/03 "Responsiveness").
- * Decorative: hidden from assistive technology; every word in it is also in the app column.
+ * The left pane on a desktop (docs/03 "Responsiveness", D47): the tarp with "बोलकर बेचें" in grain
+ * and the agent's face, large, with the same status word as the call head. A few elements and no
+ * images, hidden by CSS below 1024 px, so nothing heavy loads on a phone. Decorative: hidden from
+ * assistive technology; every word in it is also in the app column.
  */
-export function WidePane({ view }: { view: PaneView }) {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia(WIDE);
-    const update = () => setWide(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+export function WidePane({ status }: { status: string }) {
   return (
     <aside className="fa-pane" aria-hidden="true">
-      {wide && (
-        <Suspense fallback={null}>
-          <PaneArt view={view} />
-        </Suspense>
-      )}
+      <div className="fa-pane-inner">
+        <p className="fa-pane-name">
+          <span className="fa-grain">बोलकर बेचें</span>
+        </p>
+        <p className="fa-pane-line">AI एजेंट से बोलकर आज का मंडी भाव पूछिए।</p>
+        <div className="fa-pane-agent">
+          <AgentAvatar size="lg" rings />
+          <span className="fa-pane-status">{status}</span>
+        </div>
+      </div>
     </aside>
   );
 }

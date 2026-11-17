@@ -82,7 +82,7 @@ function setUp(root: HTMLElement, story: StoryAudio | null): () => void {
   }
 
   // ---- voice ----
-  const voice = createVoice(story ?? { url: "", cues: [], envelope: false });
+  const voice = createVoice(story ?? { url: "", cues: [], envelope: false, segment: [0, 0] });
   const mic = root.querySelector<HTMLButtonElement>("[data-voice]");
   const sub = root.querySelector<HTMLElement>("[data-voice-sub]");
   let raf = 0;

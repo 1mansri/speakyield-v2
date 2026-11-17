@@ -12,7 +12,7 @@ import { expect, test, type Page } from "@playwright/test";
 async function skipStory(page: Page) {
   const next = page.getByTestId("story-next");
   await expect(next).toBeVisible({ timeout: 10_000 });
-  for (let i = 0; i < 4 && (await next.isVisible().catch(() => false)); i += 1) await next.click();
+  for (let i = 0; i < 5 && (await next.isVisible().catch(() => false)); i += 1) await next.click();
   await expect(page.getByTestId("story")).toHaveCount(0);
 }
 
@@ -20,10 +20,10 @@ async function expectAnswer(page: Page) {
   const answer = page.getByTestId("answer");
   await expect(answer).toBeVisible({ timeout: 15_000 });
   if (await page.getByTestId("price").count()) {
-    await expect(page.getByTestId("price")).toHaveAttribute("aria-label", /^₹\d+(\.\d+)? (किलो|क्विंटल)$/);
+    await expect(page.getByTestId("price")).toHaveText(/^₹[\d,]+(\.\d+)? (किलो|क्विंटल)$/);
     const meta = page.getByTestId("price-meta");
     await expect(meta).toContainText("मंडी");
-    await expect(meta).toContainText(/कब(आज|कल|\d+ दिन पहले) \(\d{2}\.\d{2}\.\d{4}\)/);
+    await expect(meta).toContainText(/कब\d{1,2} \S+ \((आज|कल|\d+ दिन पहले)\)/);
     await expect(meta).toContainText(/स्रोत(सरकारी मंडी रिपोर्ट|टीम द्वारा दर्ज भाव)/);
   } else {
     await expect(page.getByTestId("no-price")).toHaveText("भाव अभी उपलब्ध नहीं");
@@ -44,7 +44,7 @@ test("first visit: story, then a price by one tap with market, date and source; 
   await page.getByTestId("start").click();
   await expect(page.getByTestId("story")).toBeVisible();
   await skipStory(page);
-  await expect(page.getByTestId("message")).toHaveText("किसी फ़सल की फ़ोटो दबाइए.");
+  await expect(page.getByTestId("message")).toHaveText("किसी फ़सल की फ़ोटो दबाइए।");
   await page.locator("button[data-crop]").first().click();
   await expectAnswer(page);
   expect(micAsked).toBe(false);

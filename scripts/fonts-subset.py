@@ -1,10 +1,9 @@
 """
-Subsets the two shared typefaces (Yatra One, Mukta 400/500/700; D40, docs/12 §5) to the Hindi the
-product can show, so /app and / self-host them within 90 KB together; the public pages' grain faces
-(Bakbak One, Akshar 500/700; D44) have their own 100 KB budget.
+Subsets the site's two typefaces (Bakbak One, Akshar 500/700; D44, on /app since D47) to the Hindi
+the product can show, so every page self-hosts them within 90 KB together (docs/12 §5).
 
 Why shaping, not a character range: the whole Devanagari block keeps ~1,300 conjunct glyphs per
-face (276 KB for the four files). This script shapes every Hindi word in the code and reference
+face (far over the budget). This script shapes every Hindi word in the code and reference
 data with HarfBuzz, keeps every glyph any shaping stage touches (so multi-step conjuncts still
 form), plus printable ASCII, the rupee sign and a few marks, and then checks that every word shapes
 identically in the subset and in the full font.
@@ -35,25 +34,17 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "ui" / "brand" / "fonts"
 CACHE = ROOT / ".cache" / "fonts"
 GOOGLE_FONTS = "https://github.com/google/fonts/raw/main/ofl"
+# Bakbak One for display and the grain words, Akshar for text. Akshar ships as one variable font;
+# static instances at the two weights used are smaller.
 FACES = {
-    "YatraOne-Regular": "yatraone/YatraOne-Regular.ttf",
-    "Mukta-Regular": "mukta/Mukta-Regular.ttf",
-    "Mukta-Medium": "mukta/Mukta-Medium.ttf",
-    "Mukta-Bold": "mukta/Mukta-Bold.ttf",
-}
-# The grain identity of the public pages (D44): Bakbak One for display and the grain words, Akshar
-# for text. Akshar ships as one variable font; static instances at the two weights used are smaller.
-SITE_FACES = {
     "BakbakOne-Regular": ("bakbakone/BakbakOne-Regular.ttf", None),
     "Akshar-Medium": ("akshar/Akshar[CTRS,wght].ttf", {"wght": 500, "CTRS": None}),
     "Akshar-Bold": ("akshar/Akshar[CTRS,wght].ttf", {"wght": 700, "CTRS": None}),
 }
-LICENCES = {"OFL-YatraOne.txt": "yatraone/OFL.txt", "OFL-Mukta.txt": "mukta/OFL.txt",
-            "OFL-BakbakOne.txt": "bakbakone/OFL.txt", "OFL-Akshar.txt": "akshar/OFL.txt"}
+LICENCES = {"OFL-BakbakOne.txt": "bakbakone/OFL.txt", "OFL-Akshar.txt": "akshar/OFL.txt"}
 EXTRA = "".join(chr(c) for c in range(0x20, 0x7F)) + " –—‘’“”…₹◌"
 FEATURES = "akhn,rphf,blwf,half,pstf,vatu,cjct,pres,abvs,blws,psts,haln,ccmp,locl,nukt,rkrf,abvm,blwm,mark,mkmk,dist,kern"
 BUDGET = 90 * 1024
-SITE_BUDGET = 100 * 1024
 WORD = re.compile(r"[ऀ-ॿ]+")
 
 
@@ -148,14 +139,13 @@ def subset(name: str, src: Path, words: list[str]) -> int:
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     words = corpus_words()
-    total = sum(subset(name, fetch(rel), words) for name, rel in FACES.items())
-    site = sum(subset(name, instance(fetch(rel), axes) if axes else fetch(rel), words) for name, (rel, axes) in SITE_FACES.items())
+    total = sum(subset(name, instance(fetch(rel), axes) if axes else fetch(rel), words) for name, (rel, axes) in FACES.items())
     for out, rel in LICENCES.items():
         (OUT / out).write_bytes(fetch(rel).read_bytes())
     digest = hashlib.sha256("\n".join(words).encode("utf8")).hexdigest()
-    (OUT / "subset.json").write_text(json.dumps({"corpusSha256": digest, "words": len(words), "totalBytes": total, "siteBytes": site}, indent=2) + "\n", encoding="utf8")
-    print(f"app faces {total / 1024:.1f} KB (budget {BUDGET // 1024} KB), site faces {site / 1024:.1f} KB (budget {SITE_BUDGET // 1024} KB)")
-    if total > BUDGET or site > SITE_BUDGET:
+    (OUT / "subset.json").write_text(json.dumps({"corpusSha256": digest, "words": len(words), "totalBytes": total}, indent=2) + "\n", encoding="utf8")
+    print(f"faces {total / 1024:.1f} KB (budget {BUDGET // 1024} KB)")
+    if total > BUDGET:
         raise SystemExit("over the font budget")
 
 

@@ -1,12 +1,13 @@
 import { STORY_ENVELOPE } from "./storyEnvelope.generated";
 
 export type StoryCue = { a: number; b: number; who: "phone" | "farmer"; hi: string; en: string };
-export type StoryAudio = { url: string; cues: StoryCue[]; envelope: boolean };
+/** `segment`: the seconds of the story the mic plays, from the recording's own cue times. */
+export type StoryAudio = { url: string; cues: StoryCue[]; envelope: boolean; segment: [number, number] };
 export type VoiceState = "play" | "pause" | "end";
 
 /**
- * The app's real story voice on the landing page (D44): a tap on the mic plays the part where the
- * farmer asks for a price and the phone answers. Sound starts only on that tap. Gives the grain the
+ * The app's real story voice on the landing page (D44, D47): a tap on the mic plays the story's
+ * scenes 2–3, where the farmer asks for a price, the agent answers and a buyer joins the call. Sound starts only on that tap. Gives the grain the
  * loudness of the recording at each moment, and the line being spoken for the subtitle.
  */
 export interface Voice {
@@ -19,10 +20,8 @@ export interface Voice {
   onChange(listener: (state: VoiceState) => void): () => void;
 }
 
-/** From the phone's "just press the red button and ask" to the answer's first line. */
-const SEGMENT: [number, number] = [5.7, 12.7];
-
 export function createVoice(story: StoryAudio): Voice {
+  const SEGMENT = story.segment;
   let audio: HTMLAudioElement | null = null;
   let playing = false;
   let watch = 0;

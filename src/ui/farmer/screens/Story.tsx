@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { StoryCue } from "@/ui/content/fixedAudio";
 import { FIXED_AUDIO } from "@/ui/content/fixedAudio.generated";
-import { STORY, STORY_LINES, type StorySpeaker } from "@/ui/content/story";
+import { STORY, STORY_LINES } from "@/ui/content/story";
 import { audioPositionMs, playAudio, seekAudio, stopAudio } from "../audio/useAudioQueue";
-import { PHONE_SIDE, SCENES } from "../story/scenes";
+import { CallHead } from "../call/CallHead";
+import { Said } from "../call/Said";
+import { SCENE_HEADS, SCENES, ThreeFaces } from "../story/scenes";
 
 /** Without a story recording, each line stays this long. */
 const SILENT_LINE_MS = 2_600;
@@ -16,22 +18,24 @@ function silentCues(): StoryCue[] {
   return STORY_LINES.map((l, i) => ({ scene: l.scene, startMs: i * SILENT_LINE_MS, endMs: (i + 1) * SILENT_LINE_MS - 400 }));
 }
 
-const SPEAKERS: readonly StorySpeaker[] = ["phone", "farmer"];
 /** Index of each scene's first line in STORY_LINES. */
 const SCENE_BASE = STORY.map((_, s) => STORY.slice(0, s).reduce((n, lines) => n + lines.length, 0));
 
 /**
- * Screen 13 (docs/03 "Story rules", D40): one tall road of four scenes. It plays by itself: the
- * narration's clock picks the line, each line appears in its speaker's bubble, and a new scene's
+ * Screen 13 (docs/13 "The story", D47): one tall road of five call screens. It plays by itself: the
+ * narration's clock picks the line, each line appears as its speaker's card, and a new scene's
  * first line scrolls the road up to that scene. It can be scrolled by hand (CSS scroll snap, one
  * scene per screen): where a hand scroll settles, the narration jumps to that scene's first line.
- * "आगे ▶" is always there. The end of the narration, or "आगे" on the last scene, goes to the crops.
+ * "आगे ▶" is always there; on the last scene it reads "भाव पूछिए ▶". The end of the narration, or
+ * that button, goes to the crops.
  * Under reduced motion the scenes are stacked and still, and change by cross-fade.
  * Loaded as its own chunk while the welcome screen shows.
  */
 export default function Story({ onDone }: { onDone: () => void }) {
-  const story = FIXED_AUDIO.story;
-  const cues = story && story.lines.length === STORY_LINES.length ? story.lines : silentCues();
+  // A recording made for other lines is never played under these ones: the story then runs silently.
+  const recorded = FIXED_AUDIO.story;
+  const story = recorded && recorded.lines.map((l) => l.scene).join() === STORY_LINES.map((l) => l.scene).join() ? recorded : null;
+  const cues = story ? story.lines : silentCues();
   const totalMs = story ? story.totalMs : cues.at(-1)!.endMs + 400;
   const firstCueOf = (scene: number) => Math.max(0, cues.findIndex((c) => c.scene === scene));
 
@@ -159,42 +163,38 @@ export default function Story({ onDone }: { onDone: () => void }) {
   };
 
   const cueScene = cues[cue]!.scene;
+  const last = scene === SCENES.length - 1;
   return (
     <div className="fa-screen fa-story" data-testid="story" data-still={still ? "true" : "false"}>
+      <div className="fa-hem" aria-hidden="true" />
       <div className="fa-pips" aria-hidden="true">
         {SCENES.map((_, i) => (
           <i key={i} data-done={i <= scene ? "true" : "false"} />
         ))}
       </div>
-      <div className="fa-story-road" ref={road} tabIndex={0} aria-label="कहानी: बोलकर बेचें कैसे चलता है">
+      <div className="fa-story-road" ref={road} tabIndex={0} aria-label="कहानी: SpeakYield कैसे चलता है">
         {STORY.map((lines, s) => {
           const base = SCENE_BASE[s]!;
           // Lines of this scene already spoken: all of them for a scene behind, up to the cue for this one.
           const spoken = s < cueScene ? lines.length : s === cueScene ? cue - base + 1 : 0;
-          const Art = SCENES[s]!;
-          const step = s === cueScene ? cue - base : s < cueScene ? lines.length : -1;
-          const cls = ["fa-scene", step >= 0 ? "c0" : "", step >= 1 ? "c1" : "", step >= 2 ? "c2" : ""].join(" ").trim();
+          const active = s === cueScene ? cue - base : -1;
+          const Scene = SCENES[s]!;
+          const cls = ["fa-scene", spoken >= 1 ? "c0" : "", spoken >= 2 ? "c1" : ""].join(" ").trim();
+          const listening = lines[Math.max(0, active)]?.who === "farmer";
+          const cards = lines.map((l, k) => (
+            <Said key={k} who={l.who === "phone" ? "agent" : "you"} shown={k < spoken} on={k === active}>
+              {l.text}
+            </Said>
+          ));
           return (
             <section key={s} className={cls} data-current={s === scene ? "true" : "false"} aria-hidden={s !== scene}>
-              <div className="fa-bubbles">
-                {SPEAKERS.map((who) => {
-                  const mine = lines.map((l, k) => ({ ...l, k })).filter((l) => l.who === who);
-                  if (mine.length === 0) return null;
-                  const said = mine.filter((l) => l.k < spoken);
-                  const active = said.at(-1)?.k ?? -1;
-                  return (
-                    <p key={who} className="fa-bubble" data-who={who} data-side={who === "phone" ? PHONE_SIDE[s] : "left"} data-shown={said.length > 0 ? "true" : "false"}>
-                      {mine.map((l) => (
-                        <span key={l.k} data-on={l.k === active ? "true" : "false"}>
-                          {l.text}
-                        </span>
-                      ))}
-                    </p>
-                  );
-                })}
-              </div>
-              <div className="fa-scene-art">
-                <Art />
+              {SCENE_HEADS[s]!.kind === "three" ? (
+                <CallHead hem={false} faces={<ThreeFaces />} name="आप, AI एजेंट और ख़रीदार" status="जाँचा-परखा ख़रीदार ✓" />
+              ) : (
+                <CallHead hem={false} status={listening ? "सुन रही है" : "बोल रही है"} listening={listening} />
+              )}
+              <div className="fa-scene-body">
+                <Scene cards={cards} />
               </div>
             </section>
           );
@@ -204,8 +204,8 @@ export default function Story({ onDone }: { onDone: () => void }) {
         {STORY_LINES[cue]?.text}
       </p>
       <div className="fa-story-foot">
-        <button type="button" className="fa-btn fa-btn-neel fa-btn-tall" onClick={next} data-testid="story-next">
-          आगे ▶
+        <button type="button" className={last ? "fa-btn fa-btn-main" : "fa-btn fa-btn-next"} onClick={next} data-testid="story-next">
+          {last ? "भाव पूछिए ▶" : "आगे ▶"}
         </button>
       </div>
     </div>

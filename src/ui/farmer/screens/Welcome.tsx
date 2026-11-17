@@ -1,37 +1,33 @@
 "use client";
 
-import { WelcomeArt } from "../art/WelcomeArt";
-import { MicGlyph } from "../components/MicDock";
+import { AgentAvatar } from "../call/Avatar";
 
 /**
- * Screen 1. The tap on "शुरू करें", or on the big red mic (a farmer taps what looks tappable), only
- * unlocks sound; it never asks for the microphone (docs/03 "First visit", step 2). Inside an in-app
- * browser on Android, one big button reopens the page in Chrome.
+ * Screen 1 (D47), like an incoming call: the agent's face with dotted maize rings, "बोलकर बेचें" in
+ * grain, one line, and "शुरू करें". A tap on the button, or on the face (a farmer taps what looks
+ * tappable), only unlocks sound; it never asks for the microphone (docs/03 "First visit", step 2).
+ * Inside an in-app browser on Android, one big button reopens the page in Chrome.
  */
 export function Welcome(props: { onStart: () => void; chromeUrl: string | null }) {
   return (
     <div className="fa-screen fa-welcome">
-      <header className="fa-welcome-head">
-        <h1 className="fa-welcome-name">बोलकर बेचें</h1>
-        <p className="fa-welcome-line">सब्ज़ी का आज का मंडी भाव, बोलकर पूछिए.</p>
-      </header>
-      <div className="fa-band">
-        <WelcomeArt className="fa-band-art" />
-      </div>
-      <div className="fa-welcome-mic">
-        <button type="button" className="fa-mic" onClick={props.onStart} aria-label="शुरू करें" data-testid="start-mic">
-          <MicGlyph />
-        </button>
-      </div>
+      <div className="fa-hem" aria-hidden="true" />
+      <button type="button" className="fa-welcome-face" onClick={props.onStart} aria-label="शुरू करें" data-testid="start-mic">
+        <AgentAvatar size="lg" rings />
+      </button>
+      <h1 className="fa-welcome-name">
+        <span className="fa-grain">बोलकर बेचें</span>
+      </h1>
+      <p className="fa-welcome-line">AI एजेंट से बोलकर आज का मंडी भाव पूछिए।</p>
       <div className="fa-welcome-actions">
         {props.chromeUrl && (
-          <a className="fa-btn fa-btn-neel fa-btn-tall" href={props.chromeUrl} data-testid="open-in-chrome">
+          <a className="fa-btn fa-btn-main" href={props.chromeUrl} data-testid="open-in-chrome">
             Chrome में खोलिए
           </a>
         )}
         <button
           type="button"
-          className={props.chromeUrl ? "fa-btn fa-btn-tall" : "fa-btn fa-btn-neel fa-btn-tall"}
+          className={props.chromeUrl ? "fa-btn fa-btn-line" : "fa-btn fa-btn-main"}
           onClick={props.onStart}
           data-testid="start"
         >

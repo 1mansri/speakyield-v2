@@ -2,7 +2,7 @@ import { container } from "@/composition/container";
 import { config } from "@/composition/config";
 import type { MandiComparison } from "@/core/usecases/compareMandis";
 import { CROP_EN, PAGE, type Both } from "./content";
-import { dateEn, dateHi } from "./LiveStep";
+import { dateEn, dateHi } from "@/ui/content/dates";
 import { T, Words } from "./T";
 
 /**

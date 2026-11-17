@@ -1,25 +1,24 @@
 /*
- * The one identity for the landing page and the farmer app (D40, docs/03 "Identity", docs/10):
- * natural pigments of Mithila painting. Both routes import this file; nothing else defines colours.
- * Contrast: text is kajal on haldi/chuna, or haldi/chuna on kajal/neel. Never sindoor text on haldi.
+ * The farmer app's colours (D47, docs/13 "Look"): the landing page's tarp, maize, navy and chilli.
+ * Contrast: white on tarp 6.2:1; navy on maize 8.3:1; navy on white about 13:1; maize on tarp 3.9:1,
+ * so maize text on the tarp is for large text only. Chilli red is never text; it means voice.
  */
 :root {
-  --kajal: #1b1712; /* lampblack: line work, text, the price slate */
-  --haldi: #e5a823; /* turmeric: page ground, milestone caps */
-  --sindoor: #c8321b; /* vermilion: the mic, the best option */
-  --neel: #24356f; /* indigo: the main action on a screen */
-  --patta: #2f7a3e; /* bean-leaf green: yes, verified, plants */
-  --chuna: #f3eedd; /* lime wash: answer cards, frieze ground */
-  --gobar: #c9b07a; /* dung-washed earth: road and ground in drawings */
+  /* D47: the landing page's grain identity (D44), now on /app too. */
+  --tarp: #1657d9; /* the blue mandi tarpaulin: the ground of every screen */
+  --tarp-shade: #0e3fa8;
+  --tarp-light: #2b6bea;
+  --navy: #0a2a73; /* text on white and maize */
+  --maize: #ffc42e; /* the farmer's own cards, crop rings, the start button, the listening ring */
+  --maize-deep: #f28c1b;
+  --maize-tip: #fff3d1;
+  --chilli: #e8372c; /* voice only: the mic, the voice bars, the listening dot */
+  --paper: #ffffff; /* the agent's cards */
+  --ink-soft: #3b4a6b; /* small labels on white */
+  --on-tarp-soft: #d6e2ff; /* small text on the tarp: 4.8:1 at its lightest */
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-
-
-  /* The landing page's ornaments, as CSS images. */
-  --tri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='18'%3E%3Crect width='40' height='18' fill='%23F3EEDD'/%3E%3Cpath d='M1 17 L10 2 L19 17Z' fill='%23C8321B' stroke='%231B1712' stroke-width='1.5'/%3E%3Cpath d='M21 17 L30 2 L39 17Z' fill='%232F7A3E' stroke='%231B1712' stroke-width='1.5'/%3E%3C/svg%3E");
-  --tri-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='40'%3E%3Crect width='18' height='40' fill='%23F3EEDD'/%3E%3Cpath d='M17 1 L2 10 L17 19Z' fill='%23C8321B' stroke='%231B1712' stroke-width='1.5'/%3E%3Cpath d='M17 21 L2 30 L17 39Z' fill='%232F7A3E' stroke='%231B1712' stroke-width='1.5'/%3E%3C/svg%3E");
-  --diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Crect width='14' height='14' fill='%23F3EEDD'/%3E%3Cpath d='M7 1.5 L12.5 7 L7 12.5 L1.5 7Z' fill='%23C8321B' stroke='%231B1712' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 /*
@@ -28,6 +27,6 @@
  * invalid where it is declared, and a `font:` shorthand using it would then be dropped entirely.
  */
 .brand {
-  --font-display: var(--font-yatra), "Mukta", system-ui, sans-serif;
-  --font-body: var(--font-mukta), system-ui, "Noto Sans Devanagari", sans-serif;
+  --font-display: var(--font-bakbak), "Akshar", system-ui, sans-serif;
+  --font-body: var(--font-akshar), system-ui, "Noto Sans Devanagari", sans-serif;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { FIXED_AUDIO } from "@/ui/content/fixedAudio.generated";
-import { STORY_LINES } from "@/ui/content/story";
+import { LANDING_SCENES, STORY_LINES } from "@/ui/content/story";
 import { MAILTO, PAGE, SITE, STORY_EN } from "./content";
 import { EarlyAccessForm } from "./EarlyAccessForm";
 import { GrainClient, type StoryCue } from "./grain/GrainClient";
@@ -56,9 +56,13 @@ const mic = (lang: PageLang) => (
 export function Landing({ lang }: { lang: PageLang }) {
   const story = FIXED_AUDIO.story;
   // The story audio is made by `pnpm tts:pregenerate`; without it the page has no mic, nothing else changes.
-  const audio = story
+  // The mic's clip: the story's scenes 2–3 (D47), from just before their first line to just after their last.
+  const clip = story?.lines.filter((l) => LANDING_SCENES.includes(l.scene)) ?? [];
+  const audio =
+    story && clip.length > 0
     ? {
         url: story.url,
+        segment: [Math.max(0, clip[0]!.startMs - 150) / 1000, (clip.at(-1)!.endMs + 300) / 1000] as [number, number],
         envelope: story.hash === STORY_ENVELOPE.storyHash,
         cues: story.lines.map(
           (l, i): StoryCue => ({

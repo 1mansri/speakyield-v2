@@ -1,119 +1,134 @@
 /**
- * The four story drawings (docs/03 "Story rules", D40), in the landing page's art: the same farmer,
- * hut, sun and mandi gate, and the buyer. Each scene has one clear action, started by CSS when the
- * scene's cue arrives (farmer.css, `.fa-scene[data-cue]`): the farmer lifts his phone; the thumb
- * presses the red button and the farmer speaks; the price appears as empty digit boxes (a drawing
- * never shows a made-up price, CLAUDE.md rule 4) while he thinks of the mandi he need not walk to;
- * the buyer lifts his phone and the farmer's phone rings. Transform and opacity only.
+ * The story's five scenes as call screens (docs/13 "The story", D47). Each scene gets its lines as
+ * cards (already marked shown or not by the narration's clock) and places them around its one
+ * picture: the agent's face, every nearby mandi's price as empty digit boxes (a picture never shows a
+ * made-up price or mandi, CLAUDE.md rule 4), the deal stamp, the pickup truck, the crops. Motion is
+ * CSS started by the scene's cue classes (`.c0`, `.c1`): transform and opacity only.
  */
-import { Basket, Buyer, CHUNA, Farmer, Gate, GOBAR, HALDI, Hut, KAJAL, PATTA, Plant, SINDOOR, Sun, Svg } from "../art/parts";
+import type { ReactNode } from "react";
+import { cropPhoto } from "@/ui/content/credits";
+import { AgentAvatar, Face } from "../call/Avatar";
+import { PinGlyph, TickGlyph } from "../call/glyphs";
 
-const VIEW = "0 0 360 320";
+type Scene = (props: { cards: ReactNode[] }) => ReactNode;
 
-function Ground() {
-  return <ellipse cx="180" cy="312" rx="176" ry="14" fill={GOBAR} />;
-}
+/** The head of each scene: the agent alone, or the three on the call in the deal scene. */
+export type SceneHead = { kind: "agent" } | { kind: "three" };
 
-/** Scene 1: at his door, the farmer lifts his phone; the phone greets him. */
-export function SceneHello() {
+/** Scene 1: the agent introduces itself, like an incoming call. */
+function Hello({ cards }: { cards: ReactNode[] }) {
   return (
-    <Svg viewBox={VIEW} label="किसान अपने घर के पास फ़ोन उठाता है, पास में परवल की टोकरी">
-      <Ground />
-      <Sun x={306} y={58} s={0.5} />
-      <Hut x={14} y={308} s={0.6} />
-      <Farmer x={196} y={308} arm="phone" armClass="fa-act-lift" />
-      <Basket x={312} y={308} s={0.85} />
-    </Svg>
+    <>
+      <div className="fa-scene-pic fa-scene-hello">
+        <AgentAvatar size="lg" rings />
+      </div>
+      {cards}
+    </>
   );
 }
 
-/** Scene 2: the thumb presses the red button, the ring pulses, the farmer asks aloud. */
-export function SceneAsk() {
+/** Scene 2: the farmer asks; the agent answers with every nearby mandi, digits not yet filled. */
+function Prices({ cards }: { cards: ReactNode[] }) {
   return (
-    <Svg viewBox={VIEW} label="अंगूठा फ़ोन का लाल बटन दबाता है, किसान बोलकर पूछता है">
-      <Ground />
-      <Farmer x={74} y={372} s={1.3} mouthClass="fa-act-mouth" />
-      <g className="fa-act-waves" transform="translate(118 118)">
-        <path d="M0 -10C6 -4 6 6 0 12" />
-        <path d="M10 -18C20 -8 20 10 10 20" />
-        <path d="M20 -26C34 -12 34 14 20 28" />
-      </g>
-      <g transform="translate(196 28)">
-        <rect x="0" y="0" width="136" height="252" rx="14" fill={KAJAL} />
-        <rect x="10" y="22" width="116" height="206" fill={CHUNA} />
-        <circle className="fa-act-ring" cx="68" cy="104" r="36" stroke={SINDOOR} strokeWidth="4" />
-        <circle cx="68" cy="104" r="30" fill={SINDOOR} />
-        <rect x="62" y="88" width="12" height="22" rx="6" fill={CHUNA} stroke="none" />
-        <path d="M56 104a12 12 0 0 0 24 0M68 116v8" stroke={CHUNA} />
-        {[18, 46, 74, 102].map((x) => (
-          <rect key={x} x={x} y="176" width="20" height="20" fill={PATTA} strokeWidth="2" />
+    <>
+      {cards[0]}
+      {cards[1]}
+      <div className="fa-scene-pic fa-mandis" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="fa-mandi-row" style={{ ["--i" as string]: i }}>
+            <PinGlyph />
+            <i className="fa-mandi-name" />
+            <span className="fa-digits">
+              ₹<b />
+              <b />
+            </span>
+          </div>
         ))}
-      </g>
-      <g className="fa-act-press">
-        <path d="M360 300C330 280 300 236 284 196C278 180 266 152 268 140C270 128 284 128 290 140L306 180L318 168C334 176 352 196 360 214Z" fill={CHUNA} />
-        <path d="M270 140C272 134 280 134 284 140" strokeWidth="2" />
-      </g>
-    </Svg>
+      </div>
+    </>
   );
 }
 
-/** Scene 3: the phone shows where the price goes, with its market and date; he need not walk to the mandi. */
-export function ScenePrice() {
+/** Scene 3: the buyer joins the call; the farmer agrees, and the deal is stamped. */
+function Deal({ cards }: { cards: ReactNode[] }) {
   return (
-    <Svg viewBox={VIEW} label="फ़ोन पर भाव, मंडी और तारीख़ की जगह; किसान सोचता है कि मंडी जाना नहीं पड़ेगा">
-      <Ground />
-      <g className="fa-act-think">
-        <circle cx="112" cy="104" r="5" fill={CHUNA} />
-        <circle cx="124" cy="88" r="8" fill={CHUNA} />
-        <path d="M18 56C10 30 40 10 66 20C82 2 122 4 134 22C160 16 178 40 166 60C176 80 150 96 130 86C112 100 74 98 64 86C40 96 10 82 18 56Z" fill={CHUNA} />
-        <Gate x={36} y={78} s={0.19} />
-      </g>
-      <Farmer x={86} y={316} arm="phone" />
-      <g transform="translate(196 34)">
-        <rect x="0" y="0" width="140" height="252" rx="14" fill={KAJAL} />
-        <rect x="10" y="22" width="120" height="208" fill={CHUNA} />
-        <g className="fa-act-rise">
-          <rect x="20" y="36" width="100" height="70" fill={KAJAL} />
-          <text x="30" y="88" fontSize="40" fill={HALDI} stroke="none" fontFamily="var(--font-display)">
-            ₹
-          </text>
-          <rect x="60" y="54" width="22" height="36" stroke={HALDI} strokeWidth="2.5" strokeDasharray="5 4" />
-          <rect x="88" y="54" width="22" height="36" stroke={HALDI} strokeWidth="2.5" strokeDasharray="5 4" />
-        </g>
-        <g className="fa-act-rows" fontSize="15" fill={KAJAL} stroke="none" fontFamily="var(--font-body)" fontWeight="700">
-          <text x="20" y="140">मंडी</text>
-          <path d="M66 142H120" stroke={KAJAL} strokeWidth="2" />
-          <text x="20" y="178">तारीख़</text>
-          <path d="M72 180H120" stroke={KAJAL} strokeWidth="2" />
-        </g>
-      </g>
-    </Svg>
+    <>
+      {cards[0]}
+      <div className="fa-deal">
+        {cards[1]}
+        <span className="fa-deal-stamp" aria-hidden="true">
+          <TickGlyph />
+          सौदा पक्का
+        </span>
+      </div>
+    </>
   );
 }
 
-/** Scene 4: the buyer lifts his phone, the call crosses, the farmer's phone rings. */
-export function SceneBuyer() {
+/** Scene 4: the truck leaves the farmer's house with the crop. */
+function Pickup({ cards }: { cards: ReactNode[] }) {
   return (
-    <Svg viewBox={VIEW} label="ख़रीदार फ़ोन करता है और किसान का फ़ोन बजता है">
-      <Ground />
-      <Plant x={176} y={306} s={0.7} />
-      <g className="fa-act-call" fill={SINDOOR} stroke="none">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <circle key={i} cx={238 - i * 30} cy={110 - Math.sin((i / 4) * Math.PI) * 26} r="5" style={{ ["--i" as string]: i }} />
-        ))}
-      </g>
-      <Farmer x={70} y={308} arm="ear" armClass="fa-act-shake" />
-      <g className="fa-act-ringwaves" transform="translate(104 128)">
-        <path d="M0 -12C8 -6 8 6 0 12" />
-        <path d="M10 -20C22 -10 22 10 10 20" />
-      </g>
-      <Buyer x={286} y={308} armClass="fa-act-lift" />
-      <Basket x={340} y={308} s={0.6} />
-    </Svg>
+    <>
+      <div className="fa-scene-pic fa-pickup" aria-hidden="true">
+        <svg viewBox="0 0 320 150">
+          <path d="M0 132H320" stroke="#0e3fa8" strokeWidth="10" />
+          <path d="M8 132V78L48 50L88 78V132Z" fill="#fff3d1" stroke="#0a2a73" strokeWidth="4" strokeLinejoin="round" />
+          <path d="M2 82L48 44L94 82" fill="none" stroke="#f28c1b" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="38" y="98" width="20" height="34" fill="#0a2a73" />
+          <g className="fa-truck">
+            <rect x="120" y="70" width="104" height="46" rx="4" fill="#ffffff" stroke="#0a2a73" strokeWidth="4" />
+            <circle cx="140" cy="76" r="9" fill="#9fc46a" />
+            <circle cx="160" cy="74" r="10" fill="#f6f1e4" stroke="#9fc46a" strokeWidth="3" />
+            <circle cx="182" cy="76" r="9" fill="#9fc46a" />
+            <circle cx="202" cy="75" r="9" fill="#f6f1e4" stroke="#9fc46a" strokeWidth="3" />
+            <path d="M224 82H252L272 100V116H224Z" fill="#ffc42e" stroke="#0a2a73" strokeWidth="4" strokeLinejoin="round" />
+            <path d="M232 88H250L262 100H232Z" fill="#d6e2ff" />
+            <circle cx="146" cy="120" r="13" fill="#0a2a73" />
+            <circle cx="146" cy="120" r="5" fill="#ffffff" />
+            <circle cx="248" cy="120" r="13" fill="#0a2a73" />
+            <circle cx="248" cy="120" r="5" fill="#ffffff" />
+          </g>
+        </svg>
+      </div>
+      {cards}
+    </>
   );
 }
 
-export const SCENES = [SceneHello, SceneAsk, ScenePrice, SceneBuyer] as const;
+const STORY_CROPS = ["phool-gobhi", "parwal", "bhindi", "aloo"];
 
-/** Which side of each scene the farmer's phone is on: the app's voice bubble points there. */
-export const PHONE_SIDE = ["right", "right", "right", "left"] as const;
+/** Scene 5: what works today; the crops come up, ready for the first tap. */
+function Today({ cards }: { cards: ReactNode[] }) {
+  return (
+    <>
+      {cards[0]}
+      <div className="fa-scene-pic fa-scene-crops" aria-hidden="true">
+        {STORY_CROPS.map((slug, i) => {
+          const photo = cropPhoto(slug);
+          return (
+            <span key={slug} className="fa-chip-photo" style={{ ["--i" as string]: i }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {photo && <img src={photo} alt="" width={96} height={96} decoding="async" />}
+            </span>
+          );
+        })}
+      </div>
+      {cards[1]}
+    </>
+  );
+}
+
+export const SCENES: readonly Scene[] = [Hello, Prices, Deal, Pickup, Today];
+
+export const SCENE_HEADS: readonly SceneHead[] = [{ kind: "agent" }, { kind: "agent" }, { kind: "three" }, { kind: "agent" }, { kind: "agent" }];
+
+/** The three on the call, for the deal scene's head. */
+export function ThreeFaces() {
+  return (
+    <span className="fa-three" aria-hidden="true">
+      <Face who="farmer" />
+      <AgentAvatar size="sm" />
+      <Face who="buyer" />
+    </span>
+  );
+}

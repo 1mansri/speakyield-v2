@@ -1,36 +1,11 @@
 import localFont from "next/font/local";
 
 /**
- * The shared typefaces (D40): Yatra One for headings, prices and spoken lines; Mukta for body and
- * buttons. Self-hosted, subset to the product's Hindi plus ASCII and "₹" by scripts/fonts-subset.py
- * (75 KB for all four files), `display: swap` so the first screen shows in the system font and
- * never waits. Only Yatra One is preloaded: it sets the first screen's heading; the Mukta weights
- * arrive with the CSS and swap in.
- */
-export const yatra = localFont({
-  src: "./fonts/YatraOne-Regular.woff2",
-  weight: "400",
-  display: "swap",
-  variable: "--font-yatra",
-  fallback: ["Mukta", "system-ui", "sans-serif"],
-});
-
-export const mukta = localFont({
-  src: [
-    { path: "./fonts/Mukta-Regular.woff2", weight: "400" },
-    { path: "./fonts/Mukta-Medium.woff2", weight: "500" },
-    { path: "./fonts/Mukta-Bold.woff2", weight: "700" },
-  ],
-  display: "swap",
-  variable: "--font-mukta",
-  preload: false,
-  fallback: ["system-ui", "Noto Sans Devanagari", "sans-serif"],
-});
-
-/**
- * The public pages' grain identity (D44): Bakbak One for display text and for the words the maize
- * grain draws, Akshar (500, 700) for text and controls. Same subsetting, their own 100 KB budget.
- * Bakbak One is preloaded: the hero's grain word waits for it.
+ * The site's two typefaces (D44, and on /app since D47): Bakbak One for display text, the price and
+ * the words the maize grain draws; Akshar (500, 700) for text and controls. Self-hosted, subset to
+ * the product's Hindi plus ASCII and "₹" by scripts/fonts-subset.py (90 KB budget, docs/12 §5),
+ * `display: swap` so the first screen shows in the system font and never waits. Bakbak One is
+ * preloaded: the landing hero's grain word and the app's start word wait for it.
  */
 export const bakbak = localFont({
   src: "./fonts/BakbakOne-Regular.woff2",
