@@ -22,6 +22,7 @@ const offer: VillageOffer = {
   validUntil: "2026-11-21T13:00:00.000Z",
   status: "live",
   setVia: "web",
+  setCallInteractionId: null,
 };
 
 describe("clock times", () => {

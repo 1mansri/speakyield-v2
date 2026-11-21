@@ -58,6 +58,9 @@
 | `INNGEST_SIGNING_KEY` | verifying Inngest's calls | deployed copies only; not needed with the local dev server |
 | `GEMINI_API_KEY` | second speech vendor in the evaluation script | no (Phase 4 evaluation only) |
 | `RESEND_API_KEY` | the landing page's early-access form emails each request to support@speakyield.tech (D44); the domain must be verified in Resend | no (without it the form says it cannot send and shows the address) |
+| `SARVAM_AGENT_API_KEY` | the phone agent's outbound calls (Sarvam Voice Agents key, `X-API-Key`; separate from the speech key, D49 g) | no (without it, website registration says the call cannot be placed) |
+| `SARVAM_AGENT_TOOL_TOKEN` | the bearer token Sarvam sends to `/api/v1/agent/…`; made by us, stored in Sarvam's Secrets | no (without it every agent tool answers 503) |
+| `SARVAM_WEBHOOK_SECRET` | verifying Sarvam's signed post-call webhook (`whsec_…`) | no (without it the webhook answers 503) |
 
 Rules:
 1. **No variable for anything that is not a secret or a per-deployment address.** Feature switches, the active speech vendor, limits, model IDs, the site's public address and Clerk's page paths are constants in code (`src/composition/config.ts`).

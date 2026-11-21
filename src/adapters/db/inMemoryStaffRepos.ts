@@ -29,6 +29,12 @@ class InMemoryStaffStore<S extends Base, W extends { id: string; userId: string;
     return row ? structuredClone(row.stored) : null;
   }
 
+  /** For the caller-directory fake: who holds this number. */
+  heldBy(phoneHash: string): S | null {
+    const row = [...this.rows.values()].find((r) => r.phoneHash === phoneHash);
+    return row ? structuredClone(row.stored) : null;
+  }
+
   async userIdForPhone(phoneHash: string): Promise<string | null> {
     return [...this.rows.values()].find((r) => r.phoneHash === phoneHash)?.stored.userId ?? null;
   }

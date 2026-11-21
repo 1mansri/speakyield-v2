@@ -38,6 +38,17 @@ const no = [phrase("नहीं", "नही", "ना", "न", "गलत", "�
 const any = (patterns: RegExp[]) => (s: string) => patterns.some((p) => p.test(s));
 const SHORT_REPLY = 4;
 
+/**
+ * A yes or a no in a whole reply (the agent's confirmations, D49 b), not only in a short one. A
+ * reply holding both ("हाँ… नहीं") is neither: the agent asks again.
+ */
+export function answerOf(text: string): "yes" | "no" | null {
+  const s = normalise(text);
+  const y = any(yes)(s);
+  const n = any(no)(s);
+  return y === n ? null : y ? "yes" : "no";
+}
+
 /** Kinds that a crop name alone would also make: these rules sit above the crop fallback. */
 export const CONTENT_RULES: Rule[] = [
   { kind: "WHERE_TO_SELL", test: any(whereToSell) },

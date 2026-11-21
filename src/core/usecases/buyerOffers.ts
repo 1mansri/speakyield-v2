@@ -65,6 +65,7 @@ export async function saveOffer(deps: BuyerOfferDeps, input: OfferInput): Promis
         buyerId: gate.buyer.id,
         validUntil: validUntil(now, validFor).toISOString(),
         setVia: "web",
+        setCallInteractionId: null,
         createdAt: now.toISOString(),
       });
     });

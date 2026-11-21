@@ -183,4 +183,58 @@ export const config = {
     poolMax: 5,
     statementTimeoutMs: 5_000,
   },
+  /**
+   * The Sarvam phone agent (D49, docs/07 B3). Sarvam's docs read on 21 Nov 2026 are recorded in
+   * agent/sarvam/README.md.
+   */
+  agent: {
+    /** Voice Agents API (outbound calls), not the speech API. */
+    baseUrl: "https://apps.sarvam.ai",
+    /**
+     * The organisation, workspace, agent (app) and number ids (not secrets, D49 g). Null until the
+     * Sarvam account, the rented number and the agent exist; until then the website says the
+     * confirmation call cannot be placed.
+     */
+    ids: null as null | {
+      orgId: string;
+      workspaceId: string;
+      appId: string;
+      appVersion: number;
+      connectionId: string;
+      agentPhoneNumber: string;
+    },
+    /** Sarvam's published egress addresses (/build/tools/https-tool), logged when a tool call comes from elsewhere. */
+    egressIps: ["4.213.167.70", "35.154.84.150"],
+    /** What a tool should take (D49 f); a slower answer is logged. Past the hard limit it gives its failure line. */
+    toolBudgetMs: 1_500,
+    toolTimeoutMs: 4_000,
+    toolBodyMaxBytes: 8_192,
+    /** Tool calls per minute: for one caller's number, and for everyone (docs/06 Part B). */
+    toolCallsPerCallerPerMinute: 30,
+    toolCallsPerMinute: 600,
+    outboundTimeoutMs: 6_000,
+    /** A buyer's spoken change is read back and must be confirmed within this time (D49 b). */
+    offerConfirmTtlMs: 5 * 60_000,
+    /** The largest offer change by call at once: 20% (D49 b). */
+    maxChangeBps: 2_000,
+    /** A website farmer's number must be confirmed on the agent's call within this time. */
+    phoneConfirmTtlMs: 5 * 60_000,
+    /** Confirmation calls to one number per hour, and all outbound calls per day (docs/06 Part B: spend). */
+    confirmCallsPerNumberPerHour: 3,
+    outboundCallsPerDay: 100,
+    /** Transcripts and tool replies are kept this long (docs/04 Part B); consents are kept. */
+    transcriptKeepDays: 30,
+    purgeCron: "TZ=Asia/Kolkata 30 3 * * *",
+    /** Calls the admin's list shows at once. */
+    callsListLimit: 50,
+    webhookPath: "/api/v1/agent/webhooks/sarvam",
+    outboundWebhookPath: "/api/v1/agent/webhooks/sarvam-outbound",
+  },
+  /** A website farmer's cookie, set after the agent's confirmation call (D48 c). */
+  farmer: {
+    cookieName: "sy_farmer",
+    /** Holds the registration's id, so only the browser that asked can collect the farmer cookie. */
+    registrationCookieName: "sy_farmer_reg",
+    cookieMaxAgeS: 60 * 60 * 24 * 180,
+  },
 } as const;

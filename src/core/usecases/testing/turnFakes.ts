@@ -78,6 +78,9 @@ export function setupTurns(
       },
       withdraw: async () => false,
       liveForVillage: async (slug) => structuredClone(opts.offers?.[slug] ?? []),
+      latestForBuyerCrop: async () => null,
+      disown: async () => false,
+      disowned: async () => [],
       expire: async () => 0,
     },
     quotes: {

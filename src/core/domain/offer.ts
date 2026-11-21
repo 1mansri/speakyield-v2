@@ -31,6 +31,8 @@ export interface Offer {
   validUntil: string;
   status: OfferStatus;
   setVia: "web" | "call";
+  /** The call it was set on (D49 b), shown to the buyer with a "not me" button; null when set on the website. */
+  setCallInteractionId: string | null;
   createdAt: string;
 }
 

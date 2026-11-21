@@ -12,7 +12,10 @@ export type ErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "PHONE_TAKEN"
-  | "OTHER_ROLE";
+  | "OTHER_ROLE"
+  // Farmer registration on the website (D48 c, B3):
+  | "TOO_MANY"
+  | "CALL_FAILED";
 
 const MESSAGES_HI: Record<ErrorCode, string> = {
   BAD_REQUEST: "कुछ गड़बड़ हुई. फ़सल की तस्वीर फिर से दबाइए.",
@@ -25,6 +28,8 @@ const MESSAGES_HI: Record<ErrorCode, string> = {
   NOT_FOUND: "यह खाता नहीं मिला.",
   PHONE_TAKEN: "यह नंबर किसी और खाते में दर्ज है.",
   OTHER_ROLE: "यह खाता दूसरी भूमिका में दर्ज है.",
+  TOO_MANY: "इस नंबर पर अभी बहुत बार कॉल हो चुकी है. थोड़ी देर बाद फिर कोशिश कीजिए.",
+  CALL_FAILED: "अभी कॉल नहीं लग पाई. थोड़ी देर बाद फिर कोशिश कीजिए. भाव आप अभी भी सुन सकते हैं.",
 };
 
 const STATUS: Record<ErrorCode, number> = {
@@ -38,6 +43,8 @@ const STATUS: Record<ErrorCode, number> = {
   NOT_FOUND: 404,
   PHONE_TAKEN: 409,
   OTHER_ROLE: 409,
+  TOO_MANY: 429,
+  CALL_FAILED: 503,
 };
 
 const API_HEADERS = { "X-Robots-Tag": "noindex", "Cache-Control": "no-store" };

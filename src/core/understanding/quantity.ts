@@ -60,7 +60,7 @@ function wordValue(token: string): number | null {
 }
 
 /** Reads one number starting at `start`; returns its value and the index after it, or null. */
-function readNumber(t: string[], start: number): { value: number; next: number } | null {
+export function readNumber(t: string[], start: number): { value: number; next: number } | null {
   let i = start;
   // "दो हज़ार तीन सौ पचास": thousands (and up) in `total`, hundreds in `hundreds`, the rest in `unit`.
   let total = 0;

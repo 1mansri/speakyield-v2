@@ -51,6 +51,7 @@ const offer = (ref: Ref, buyerId: string, change: Partial<OfferWrite> = {}): Off
   buyerCollects: false,
   validUntil: "2026-11-21T10:00:00.000Z",
   setVia: "web",
+  setCallInteractionId: null,
   createdAt: NOW,
   ...change,
 });
@@ -109,6 +110,33 @@ describe.each(Object.entries(harnesses))("OfferRepo contract: %s", (_name, make)
     expect(await h.offers.expire("2026-11-21T09:00:00.000Z")).toBe(0);
     expect(await h.offers.expire("2026-11-21T10:00:00.000Z")).toBe(1);
     expect(await h.offers.liveForBuyer(b2.id, NOW)).toEqual([]);
+  });
+
+  it("gives the buyer's newest offer for a crop in any status, as the base for a change by call", async () => {
+    const h = await make();
+    const b = await approvedBuyer(h, 1);
+    expect(await h.offers.latestForBuyerCrop(b.id, h.ref.cropA)).toBeNull();
+    await h.offers.insert(offer(h.ref, b.id, { createdAt: "2026-11-20T06:00:00.000Z" }));
+    await h.offers.expire("2026-11-21T10:00:00.000Z");
+    expect(await h.offers.latestForBuyerCrop(b.id, h.ref.cropA)).toMatchObject({ id: "00000000-0000-4000-8000-0000000000a1", status: "expired" });
+    expect(await h.offers.latestForBuyerCrop(b.id, h.ref.cropB)).toBeNull();
+  });
+
+  it("lets a buyer disown an offer set by call: withdrawn, listed for an admin, not a base any more; safe to repeat", async () => {
+    const h = await make();
+    const b = await approvedBuyer(h, 1);
+    await h.offers.insert(offer(h.ref, b.id, { createdAt: "2026-11-21T05:00:00.000Z" }));
+    await h.offers.retireLive(b.id, h.ref.cropA);
+    const byCall = { id: "00000000-0000-4000-8000-0000000000a2", setVia: "call" as const, setCallInteractionId: "call-1", pricePaisePerQtl: 250_000 };
+    await h.offers.insert(offer(h.ref, b.id, byCall));
+
+    expect(await h.offers.disown(b.id, "00000000-0000-4000-8000-0000000000a1", NOW)).toBe(false);
+    expect(await h.offers.disown(b.id, byCall.id, NOW)).toBe(true);
+    expect(await h.offers.disown(b.id, byCall.id, "2026-11-21T07:00:00.000Z")).toBe(true);
+    expect(await h.offers.liveForBuyer(b.id, NOW)).toEqual([]);
+    expect((await h.offers.latestForBuyerCrop(b.id, h.ref.cropA))?.id).toBe("00000000-0000-4000-8000-0000000000a1");
+    const listed = await h.offers.disowned(10);
+    expect(listed.map((o) => [o.id, o.buyerName, o.disownedAt, o.setCallInteractionId, o.status])).toEqual([[byCall.id, "Traders 1", NOW, "call-1", "withdrawn"]]);
   });
 
   it("reads a village's offers in one statement", async () => {

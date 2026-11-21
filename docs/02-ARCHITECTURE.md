@@ -167,7 +167,7 @@ The website and the agent share every use case; the agent is one more channel, a
 - **GitHub Actions `deploy-standby.yml`, on `main` after CI passes:** build the Docker image, push it to GitHub Container Registry, call the Dokploy deploy webhook. Dokploy on the Lightsail instance pulls the image and restarts the app behind its own HTTPS proxy.
 - **Docker image:** multi-stage build, Next.js `output: 'standalone'`, runs as a non-root user, no secrets baked in (Dokploy injects env at run time).
 - **Standby rules:** it uses the same Neon database and blob store, so both copies show the same prices and listings. Inngest is registered against the Vercel URL only, so jobs run once. Clerk needs the standby's domain added as an allowed origin. The app knows it is the standby by the absence of Vercel's built-in `VERCEL` variable, so no extra variable is needed.
-- **Environment variables:** the full list is `.env.example` (nine required, one optional). Rules for adding one are in `06`.
+- **Environment variables:** the full list is `.env.example` (nine required; the rest optional, each feature degrading without its key). Rules for adding one are in `06`.
 - **Background jobs (Inngest), served at `/api/inngest` and verified by Inngest's signing key:**
   - `prices-refresh-daily`: cron at 19:00 IST → `refreshPrices` (last 3 days), then `pregeneratePriceSpeech` (retries with backoff when data.gov.in is slow).
   - `prices-refresh-hourly`: cron at half past each hour, 09:30–21:30 IST → the same two use cases for today only, so a price is heard soon after the mandi uploads it (D45).

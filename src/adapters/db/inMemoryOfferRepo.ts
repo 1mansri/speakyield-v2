@@ -1,11 +1,12 @@
 import type { Offer } from "@/core/domain/offer";
-import { OfferClashError, type OfferRepo, type OfferWrite, type VillageOffer } from "@/core/ports/offerRepo";
+import { OfferClashError, type OfferRepo, type DisownedOffer, type OfferWrite, type VillageOffer } from "@/core/ports/offerRepo";
 import type { InMemoryBuyerRepo } from "./inMemoryStaffRepos";
 import type { Snapshottable } from "./inMemoryUnitOfWork";
 
 /** Offers in memory; passes the same contract test as DrizzleOfferRepo. */
 export class InMemoryOfferRepo implements OfferRepo, Snapshottable {
   private rows: Offer[] = [];
+  private disownedAt = new Map<string, string>();
 
   constructor(
     private readonly buyers: InMemoryBuyerRepo,
@@ -14,8 +15,10 @@ export class InMemoryOfferRepo implements OfferRepo, Snapshottable {
 
   snapshot(): () => void {
     const copy = structuredClone(this.rows);
+    const disowned = new Map(this.disownedAt);
     return () => {
       this.rows = copy;
+      this.disownedAt = disowned;
     };
   }
 
@@ -64,5 +67,31 @@ export class InMemoryOfferRepo implements OfferRepo, Snapshottable {
       }
     }
     return n;
+  }
+
+  async latestForBuyerCrop(buyerId: string, cropId: number): Promise<Offer | null> {
+    const found = this.rows
+      .filter((o) => o.buyerId === buyerId && o.cropId === cropId && !this.disownedAt.has(o.id))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+    return found ? structuredClone(found) : null;
+  }
+
+  async disown(buyerId: string, offerId: string, at: string): Promise<boolean> {
+    const o = this.rows.find((x) => x.id === offerId && x.buyerId === buyerId && x.setVia === "call");
+    if (!o) return false;
+    if (o.status === "live") o.status = "withdrawn";
+    if (!this.disownedAt.has(o.id)) this.disownedAt.set(o.id, at);
+    return true;
+  }
+
+  async disowned(limit: number): Promise<DisownedOffer[]> {
+    return this.rows
+      .flatMap((o) => {
+        const at = this.disownedAt.get(o.id);
+        const buyer = this.buyers.byId(o.buyerId);
+        return at && buyer ? [{ ...structuredClone(o), buyerName: buyer.businessName, disownedAt: at }] : [];
+      })
+      .sort((a, b) => b.disownedAt.localeCompare(a.disownedAt))
+      .slice(0, limit);
   }
 }

@@ -64,6 +64,7 @@ describe("handleTapTurn: ask_price", () => {
       validUntil: "2026-11-15T13:00:00.000Z",
       status: "live" as const,
       setVia: "web" as const,
+      setCallInteractionId: null,
     };
     const { tap, recorded } = setupTurns({ offers: { parwal: [offer] } });
     const result = await handleTapTurn(tap, ask);

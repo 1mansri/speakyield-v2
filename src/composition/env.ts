@@ -32,6 +32,11 @@ export const secretsSchema = z.object({
   INNGEST_SIGNING_KEY: optional(token),
   GEMINI_API_KEY: optional(token),
   RESEND_API_KEY: optional(z.string().startsWith("re_", "must start with re_")),
+  // The Sarvam phone agent (D49, B3): the Voice Agents key for outbound calls, the bearer token
+  // Sarvam sends to our tools, and the signing secret of Sarvam's post-call webhook.
+  SARVAM_AGENT_API_KEY: optional(token),
+  SARVAM_AGENT_TOOL_TOKEN: optional(z.string().min(32, "must be at least 32 random characters (openssl rand -base64 32)")),
+  SARVAM_WEBHOOK_SECRET: optional(z.string().startsWith("whsec_", "must start with whsec_ (Sarvam shows it once, when the webhook is created)")),
 });
 
 /** Variables the host sets itself; read here but not listed in .env.example (docs/06 rule 5). */

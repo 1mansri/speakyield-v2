@@ -1,6 +1,6 @@
-import { and, desc, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import type { Offer, OfferStatus } from "@/core/domain/offer";
-import { OfferClashError, type OfferRepo, type OfferWrite, type VillageOffer } from "@/core/ports/offerRepo";
+import { OfferClashError, type OfferRepo, type DisownedOffer, type OfferWrite, type VillageOffer } from "@/core/ports/offerRepo";
 import { buyers, crops, offers } from "./schema";
 import type { Db } from "./types";
 
@@ -28,6 +28,7 @@ const toOffer = (r: Row): Offer => ({
   validUntil: r.validUntil.toISOString(),
   status: r.status as OfferStatus,
   setVia: r.setVia === "call" ? "call" : "web",
+  setCallInteractionId: r.setCallInteractionId,
   createdAt: r.createdAt.toISOString(),
 });
 
@@ -74,6 +75,7 @@ export class DrizzleOfferRepo implements OfferRepo {
         buyerCollects: o.buyerCollects,
         validUntil: new Date(o.validUntil),
         setVia: o.setVia,
+        setCallInteractionId: o.setCallInteractionId,
         createdAt: new Date(o.createdAt),
       })
       .returning();
@@ -114,5 +116,35 @@ export class DrizzleOfferRepo implements OfferRepo {
       .where(and(eq(offers.status, "live"), lte(offers.validUntil, new Date(now))))
       .returning({ id: offers.id });
     return rows.length;
+  }
+
+  async latestForBuyerCrop(buyerId: string, cropId: number): Promise<Offer | null> {
+    const [row] = await this.db
+      .select()
+      .from(offers)
+      .where(and(eq(offers.buyerId, buyerId), eq(offers.cropId, cropId), isNull(offers.disownedAt)))
+      .orderBy(desc(offers.createdAt))
+      .limit(1);
+    return row ? toOffer(row) : null;
+  }
+
+  async disown(buyerId: string, offerId: string, at: string): Promise<boolean> {
+    const rows = await this.db
+      .update(offers)
+      .set({ status: sql`case when ${offers.status} = 'live' then 'withdrawn'::offer_status else ${offers.status} end`, disownedAt: sql`coalesce(${offers.disownedAt}, ${new Date(at)})` })
+      .where(and(eq(offers.id, offerId), eq(offers.buyerId, buyerId), eq(offers.setVia, "call")))
+      .returning({ id: offers.id });
+    return rows.length > 0;
+  }
+
+  async disowned(limit: number): Promise<DisownedOffer[]> {
+    const rows = await this.db
+      .select({ offer: offers, buyerName: buyers.name })
+      .from(offers)
+      .innerJoin(buyers, eq(buyers.id, offers.buyerId))
+      .where(isNotNull(offers.disownedAt))
+      .orderBy(desc(offers.disownedAt))
+      .limit(limit);
+    return rows.map((r) => ({ ...toOffer(r.offer), buyerName: r.buyerName, disownedAt: r.offer.disownedAt!.toISOString() }));
   }
 }

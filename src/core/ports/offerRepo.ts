@@ -25,7 +25,21 @@ export interface OfferRepo {
   liveForVillage(cropSlug: string, villageId: number, now: string): Promise<VillageOffer[]>;
   /** Marks every live offer that ran out before `now` as expired; returns how many. Housekeeping only. */
   expire(now: string): Promise<number>;
+  /**
+   * The buyer's newest offer for the crop in any status but disowned: the base a price change by
+   * call starts from, live or not (an offer ends at midnight, and a buyer calls the next morning).
+   */
+  latestForBuyerCrop(buyerId: string, cropId: number): Promise<Offer | null>;
+  /**
+   * The buyer says an offer set by call was not them (docs/06 Part B): withdrawn and marked for an
+   * admin. True also when already disowned; false when it is not their offer set by call.
+   */
+  disown(buyerId: string, offerId: string, at: string): Promise<boolean>;
+  /** The newest disowned offers, with the buyer's name, for `/admin`. */
+  disowned(limit: number): Promise<DisownedOffer[]>;
 }
+
+export type DisownedOffer = Offer & { buyerName: string; disownedAt: string };
 
 /** Thrown by `insert` when another live offer for the same buyer and crop was saved at the same moment. */
 export class OfferClashError extends Error {

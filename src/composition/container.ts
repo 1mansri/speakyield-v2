@@ -52,6 +52,20 @@ import type { PhoneVault } from "@/core/ports/phoneVault";
 import type { StaffIdentity } from "@/core/ports/staffIdentity";
 import { decideStaff, listStaffByStatus } from "@/core/usecases/reviewStaff";
 import { myStaffProfile, saveBuyerProfile, savePartnerProfile, type StaffProfileDeps, type StaffTx } from "@/core/usecases/staffProfiles";
+import { agentCallsPurge } from "@/adapters/jobs/functions/agentCallsPurge";
+import { outboundKey } from "@/adapters/agent/sarvamWebhook";
+import { SarvamCallPlacer, unconfiguredCallPlacer } from "@/adapters/agent/sarvamCallPlacer";
+import { HmacFarmerTokens } from "@/adapters/crypto/hmacFarmerTokens";
+import { DrizzleAgentCallRepo } from "@/adapters/db/agentCallRepo";
+import { DrizzleConfirmationRepo, DrizzlePhoneConfirmationRepo } from "@/adapters/db/confirmationRepos";
+import { DrizzleCallerDirectory, DrizzleFarmerRepo } from "@/adapters/db/farmerRepo";
+import type { CallPlacer } from "@/core/ports/callPlacer";
+import type { ToolCallLog } from "@/core/ports/agentCallRepo";
+import { agentPrice, allowToolCall, callerContext, type AgentCall, type AgentReadDeps } from "@/core/usecases/agentCaller";
+import { disownOffer, listAgentCalls, logToolCall, purgeAgentCalls, recordCallReport, type CallReport } from "@/core/usecases/agentCalls";
+import { confirmOfferChange, proposeOfferChange, setAvailabilityByCall, type BuyerByCallDeps, type BuyerCallTx } from "@/core/usecases/buyerByCall";
+import { registerFarmerByCall, type FarmerTx } from "@/core/usecases/farmerByCall";
+import { confirmPhoneByCall, startWebRegistration, webRegistrationStatus, type FarmerByWebDeps, type StartInput, type WebFarmerTx } from "@/core/usecases/farmerByWeb";
 import { config } from "./config";
 import { EnvError, readEnv, requireEnv } from "./env";
 
@@ -189,6 +203,9 @@ const jobs = lazy(() => {
       ),
       earlyAccessDeliver(inngest, config.jobs.earlyAccessCron, () => deliverEarlyAccessNow()),
       offersExpire(inngest, config.jobs.offersExpireCron, () => expireOffers({ offers: new DrizzleOfferRepo(db()), clock })),
+      agentCallsPurge(inngest, config.agent.purgeCron, async () => ({
+        purged: await purgeAgentCalls({ calls: new DrizzleAgentCallRepo(db()), clock }, config.agent.transcriptKeepDays),
+      })),
     ],
   };
 });
@@ -310,12 +327,114 @@ const staff = {
   saveOffer: (input: OfferInput) => saveOffer(offerDeps(), input),
   withdrawOffer: (offerId: string) => withdrawOffer(offerDeps(), offerId),
   setAvailability: (available: boolean) => setAvailability(offerDeps(), available),
+  disownOffer: (offerId: string) => disownOffer({ identity: staffIdentity, buyers: new DrizzleBuyerRepo(db()), offers: new DrizzleOfferRepo(db()), clock }, offerId),
   myProfile: () => myStaffProfile(staffDeps()),
   saveBuyer: (input: BuyerProfileInput) => saveBuyerProfile(staffDeps(), input),
   savePartner: (input: PartnerProfileInput) => savePartnerProfile(staffDeps(), input),
   choices: () => new DrizzleProfileChoicesRepo(db()).lists(),
   listByStatus: (status: StaffStatus, kinds?: readonly StaffKind[]) => listStaffByStatus(reviewDeps(), status, kinds),
   decide: (input: Parameters<typeof decideStaff>[1]) => decideStaff(reviewDeps(), input),
+};
+
+/**
+ * The Sarvam phone agent (D49, docs/07 B3). Its tools and webhooks are routes under
+ * /api/v1/agent; website farmer registration is the same use cases' web side. Without the agent's
+ * keys or ids the tools answer 503 and the website says the call cannot be placed (rule 5).
+ */
+const farmerTokens = lazy(() => new HmacFarmerTokens(requireEnv("PHONE_ENCRYPTION_KEY")));
+const callPlacer = lazy((): CallPlacer => {
+  const env = readEnv();
+  const ids = config.agent.ids;
+  const token = env.SARVAM_AGENT_TOOL_TOKEN;
+  if (!ids || !env.SARVAM_AGENT_API_KEY || !token) return unconfiguredCallPlacer;
+  return new SarvamCallPlacer({
+    apiKey: env.SARVAM_AGENT_API_KEY,
+    baseUrl: config.agent.baseUrl,
+    ids,
+    timeoutMs: config.agent.outboundTimeoutMs,
+    webhook: (vars) => {
+      const confirmationId = vars.confirmation_id ?? "";
+      return { url: `${config.site.primaryUrl}${config.agent.outboundWebhookPath}`, metadata: { confirmation_id: confirmationId, key: outboundKey(token, confirmationId) } };
+    },
+  });
+});
+const agentRead = (): AgentReadDeps => ({
+  vault: phoneVault(),
+  callers: new DrizzleCallerDirectory(db()),
+  choices: new DrizzleProfileChoicesRepo(db()),
+  lexicon: lexicon(),
+  clock,
+});
+const buyerByCallDeps = (): BuyerByCallDeps => ({
+  ...agentRead(),
+  offers: new DrizzleOfferRepo(db()),
+  confirmations: new DrizzleConfirmationRepo(db()),
+  buyers: new DrizzleBuyerRepo(db()),
+  uow: new DrizzleUnitOfWork<BuyerCallTx>(db(), (tx) => ({ offers: new DrizzleOfferRepo(tx), confirmations: new DrizzleConfirmationRepo(tx) })),
+  ids: cryptoIds,
+  confirmTtlMs: config.agent.offerConfirmTtlMs,
+  maxChangeBps: config.agent.maxChangeBps,
+});
+const farmerByWebDeps = (): FarmerByWebDeps => ({
+  vault: phoneVault(),
+  callers: new DrizzleCallerDirectory(db()),
+  choices: new DrizzleProfileChoicesRepo(db()),
+  confirmations: new DrizzlePhoneConfirmationRepo(db()),
+  calls: callPlacer(),
+  limiter: new DrizzleRateLimiter(db()),
+  tokens: farmerTokens(),
+  uow: new DrizzleUnitOfWork<WebFarmerTx>(db(), (tx) => ({
+    farmers: new DrizzleFarmerRepo(tx),
+    consents: new DrizzleConsentRepo(tx),
+    confirmations: new DrizzlePhoneConfirmationRepo(tx),
+  })),
+  ids: cryptoIds,
+  clock,
+  logger,
+  confirmTtlMs: config.agent.phoneConfirmTtlMs,
+  perNumberPerHour: config.agent.confirmCallsPerNumberPerHour,
+  outboundPerDay: config.agent.outboundCallsPerDay,
+  cookieMaxAgeS: config.farmer.cookieMaxAgeS,
+});
+const agentCalls = () => new DrizzleAgentCallRepo(db());
+const agent = {
+  /** The bearer token Sarvam sends; null when the agent is not set up (the tools answer 503). */
+  toolToken: () => readEnv().SARVAM_AGENT_TOOL_TOKEN ?? null,
+  webhookSecret: () => readEnv().SARVAM_WEBHOOK_SECRET ?? null,
+  allow: (call: AgentCall) =>
+    allowToolCall(
+      { limiter: new DrizzleRateLimiter(db()), vault: phoneVault(), clock, perCallerPerMinute: config.agent.toolCallsPerCallerPerMinute, perMinute: config.agent.toolCallsPerMinute },
+      call,
+    ),
+  callerContext: (call: AgentCall) => callerContext(agentRead(), call),
+  price: (call: AgentCall, words: { crop: string; village?: string }) =>
+    agentPrice({ ...agentRead(), quotes: new DrizzlePriceQuoteRepo(db()), offers: new DrizzleOfferRepo(db()), staleAfterDays: config.staleAfterDays }, call, words),
+  registerFarmer: (call: AgentCall, words: Parameters<typeof registerFarmerByCall>[2]) =>
+    registerFarmerByCall(
+      {
+        ...agentRead(),
+        vault: phoneVault(),
+        uow: new DrizzleUnitOfWork<FarmerTx>(db(), (tx) => ({ farmers: new DrizzleFarmerRepo(tx), consents: new DrizzleConsentRepo(tx) })),
+        ids: cryptoIds,
+      },
+      call,
+      words,
+    ),
+  proposeOfferChange: (call: AgentCall, words: { crop: string; change: string; validity?: string }) => proposeOfferChange(buyerByCallDeps(), call, words),
+  confirmOfferChange: (call: AgentCall, input: { token: string; answer: string }) => confirmOfferChange(buyerByCallDeps(), call, input),
+  setAvailability: (call: AgentCall, input: { state: "on" | "off" }) => setAvailabilityByCall(buyerByCallDeps(), call, input),
+  confirmPhone: (call: AgentCall, input: { confirmationId: string; answer: string }) => confirmPhoneByCall(farmerByWebDeps(), call, input),
+  logTool: (entry: ToolCallLog) => logToolCall({ calls: agentCalls() }, entry),
+  recordReport: (report: CallReport) =>
+    recordCallReport({ calls: agentCalls(), callers: new DrizzleCallerDirectory(db()), vault: phoneVault(), confirmations: new DrizzlePhoneConfirmationRepo(db()), ids: cryptoIds, clock }, report),
+  listCalls: (before: string | null) => listAgentCalls({ identity: staffIdentity, calls: agentCalls(), offers: new DrizzleOfferRepo(db()), limit: config.agent.callsListLimit }, before),
+};
+
+/** A farmer on the website (D48 c): registration confirmed by the agent's call, then the cookie. */
+const farmerWeb = {
+  start: (input: StartInput) => startWebRegistration(farmerByWebDeps(), input),
+  status: (id: string) =>
+    webRegistrationStatus({ confirmations: new DrizzlePhoneConfirmationRepo(db()), tokens: farmerTokens(), clock, cookieMaxAgeS: config.farmer.cookieMaxAgeS }, id),
 };
 
 /** A missing DATABASE_URL reports the database as unreachable instead of throwing. */
@@ -353,4 +472,6 @@ export const container = {
   replySpeech,
   fixedAudio,
   staff,
+  agent,
+  farmerWeb,
 };

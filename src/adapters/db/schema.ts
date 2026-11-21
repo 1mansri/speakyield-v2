@@ -229,6 +229,8 @@ export const offers = pgTable(
     status: offerStatus().notNull().default("live"),
     setVia: text().notNull(),
     setCallInteractionId: text(),
+    /** Set when the buyer said a change by call was not them ("not me", docs/06 Part B): withdrawn and shown to an admin. */
+    disownedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [
@@ -286,18 +288,111 @@ export const consents = pgTable(
   (t) => [unique("consents_subject_notice").on(t.subjectKind, t.subjectId, t.noticeVersion)],
 );
 
-export const farmers = pgTable("farmers", {
-  id: uuid().primaryKey(),
-  /** AES-GCM ciphertext (docs/06); never logged, never sent to a model. */
-  phone: text().notNull(),
-  /** Keyed hash of the number, for lookup without decrypting. */
-  phoneHash: text().notNull().unique(),
-  villageId: smallint().references(() => villages.id),
-  phoneVerified: boolean().notNull().default(false),
-  consentNoticeVersion: text().notNull(),
-  consentAt: timestamp({ withTimezone: true }).notNull(),
-  createdAt: createdAt(),
-});
+export const farmers = pgTable(
+  "farmers",
+  {
+    id: uuid().primaryKey(),
+    /** AES-GCM ciphertext (docs/06); never logged, never sent to a model. */
+    phone: text().notNull(),
+    /** Keyed hash of the number, for lookup without decrypting. */
+    phoneHash: text().notNull().unique(),
+    villageId: smallint()
+      .notNull()
+      .references(() => villages.id),
+    cropIds: smallint().array().notNull().default(sql`'{}'::smallint[]`),
+    /** The name as the farmer said it, for a buyer to greet them by (D48 c); optional. */
+    nameSpoken: text(),
+    /** True once the number is known to be theirs: the network's caller id, or the agent's confirmation call. */
+    phoneVerified: boolean().notNull().default(false),
+    createdVia: text().notNull(),
+    verifiedVia: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("farmers_created_via", sql`${t.createdVia} in ('call', 'web')`),
+    check("farmers_verified_via", sql`${t.verifiedVia} is null or ${t.verifiedVia} in ('caller_id', 'agent_call')`),
+  ],
+);
+
+/** A website farmer's number, confirmed by the agent calling it (D48 c, B3). */
+export const phoneConfirmations = pgTable(
+  "phone_confirmations",
+  {
+    /** Random UUID: the browser polls with it, and only that browser holds it (with its cookie). */
+    id: uuid().primaryKey(),
+    phone: text().notNull(),
+    phoneHash: text().notNull(),
+    /** What the farmer filled in, saved as their record once the number is confirmed. */
+    registration: jsonb().$type<{ villageId: number; cropIds: number[]; noticeVersion: string }>().notNull(),
+    /** Sarvam's outbound attempt id. */
+    attemptId: text().unique(),
+    status: text().notNull().default("calling"),
+    farmerId: uuid().references(() => farmers.id),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    confirmedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("phone_confirmations_hash_created_idx").on(t.phoneHash, t.createdAt.desc()),
+    check("phone_confirmations_status", sql`${t.status} in ('calling', 'confirmed', 'failed', 'expired')`),
+  ],
+);
+
+/** The read-back token of D49 b: a computed change, saved only when the token comes back after a yes. */
+export const pendingConfirmations = pgTable(
+  "pending_confirmations",
+  {
+    token: text().primaryKey(),
+    kind: text().notNull(),
+    actorKind: text().notNull(),
+    actorId: uuid().notNull(),
+    payload: jsonb().$type<Record<string, unknown>>().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    usedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [check("pending_confirmations_kind", sql`${t.kind} in ('offer_change')`)],
+);
+
+/** One phone-agent call, from Sarvam's signed post-call webhook (D49 c). Transcripts purged after 30 days. */
+export const agentCalls = pgTable(
+  "agent_calls",
+  {
+    id: uuid().primaryKey(),
+    interactionId: text().notNull().unique(),
+    direction: text().notNull(),
+    role: text().notNull(),
+    actorId: uuid(),
+    startedAt: timestamp({ withTimezone: true }).notNull(),
+    durationS: integer().notNull(),
+    transcript: jsonb().$type<{ role: "agent" | "user"; text: string }[]>(),
+    numberCheck: text().notNull().default("not_checked"),
+    mismatches: jsonb().$type<{ value: number; line: string }[]>().notNull().default([]),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("agent_calls_started_idx").on(t.startedAt.desc()),
+    check("agent_calls_direction", sql`${t.direction} in ('inbound', 'outbound')`),
+    check("agent_calls_role", sql`${t.role} in ('farmer', 'buyer', 'partner', 'unknown')`),
+    check("agent_calls_number_check", sql`${t.numberCheck} in ('ok', 'mismatch', 'not_checked')`),
+  ],
+);
+
+/** Every tool call the agent made, with the exact reply (its `say`): what the number check compares against. */
+export const agentToolCalls = pgTable(
+  "agent_tool_calls",
+  {
+    id: uuid().primaryKey(),
+    interactionId: text().notNull(),
+    tool: text().notNull(),
+    /** The request without the caller's number. */
+    request: jsonb().$type<Record<string, unknown>>().notNull(),
+    reply: jsonb().$type<{ ok: boolean; say: string; data: Record<string, unknown> }>().notNull(),
+    ms: integer().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("agent_tool_calls_interaction_idx").on(t.interactionId, t.createdAt)],
+);
 
 // --- Sessions, listings, turns ---------------------------------------------------------------
 

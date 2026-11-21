@@ -43,6 +43,20 @@
       "when": 1795267816650,
       "tag": "0005_buyer_offers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795285040874,
+      "tag": "0006_agent_trial",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795285068857,
+      "tag": "0007_farmer_consent_in_consents",
+      "breakpoints": true
     }
   ]
 }
