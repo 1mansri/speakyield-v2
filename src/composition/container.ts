@@ -354,7 +354,7 @@ const callPlacer = lazy((): CallPlacer => {
     timeoutMs: config.agent.outboundTimeoutMs,
     webhook: (vars) => {
       const confirmationId = vars.confirmation_id ?? "";
-      return { url: `${config.site.primaryUrl}${config.agent.outboundWebhookPath}`, metadata: { confirmation_id: confirmationId, key: outboundKey(token, confirmationId) } };
+      return { url: `${env.AGENT_WEBHOOK_BASE_URL ?? config.site.primaryUrl}${config.agent.outboundWebhookPath}`, metadata: { confirmation_id: confirmationId, key: outboundKey(token, confirmationId) } };
     },
   });
 });

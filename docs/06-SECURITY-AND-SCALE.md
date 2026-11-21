@@ -61,6 +61,7 @@
 | `SARVAM_AGENT_API_KEY` | the phone agent's outbound calls (Sarvam Voice Agents key, `X-API-Key`; separate from the speech key, D49 g) | no (without it, website registration says the call cannot be placed) |
 | `SARVAM_AGENT_TOOL_TOKEN` | the bearer token Sarvam sends to `/api/v1/agent/…`; made by us, stored in Sarvam's Secrets | no (without it every agent tool answers 503) |
 | `SARVAM_WEBHOOK_SECRET` | verifying Sarvam's signed post-call webhook (`whsec_…`) | no (without it the webhook answers 503) |
+| `AGENT_WEBHOOK_BASE_URL` | a per-deployment address, not a secret: the `https://host` Sarvam sends an outbound call's result to | no (unset, the site's primary address is used; set it only on a preview being tested) |
 
 Rules:
 1. **No variable for anything that is not a secret or a per-deployment address.** Feature switches, the active speech vendor, limits, model IDs, the site's public address and Clerk's page paths are constants in code (`src/composition/config.ts`).

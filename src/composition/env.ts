@@ -37,6 +37,9 @@ export const secretsSchema = z.object({
   SARVAM_AGENT_API_KEY: optional(token),
   SARVAM_AGENT_TOOL_TOKEN: optional(z.string().min(32, "must be at least 32 random characters (openssl rand -base64 32)")),
   SARVAM_WEBHOOK_SECRET: optional(z.string().startsWith("whsec_", "must start with whsec_ (Sarvam shows it once, when the webhook is created)")),
+  // A per-deployment address, not a secret: where Sarvam sends an outbound call's result. Unset on
+  // production (the site's primary address is used); set on a preview that is being tested.
+  AGENT_WEBHOOK_BASE_URL: optional(z.string().regex(/^https:\/\/[^/\s]+$/, "must be https://host with no path or trailing slash")),
 });
 
 /** Variables the host sets itself; read here but not listed in .env.example (docs/06 rule 5). */
