@@ -19,16 +19,22 @@ import { json } from "../../_lib/http";
  *
  * Every tool body carries `interaction_id` (Sarvam's "Interaction ID") and, on inbound calls,
  * `caller` ("User Identifier"), inserted with @ in the tool's body (agent/sarvam/tools.json).
+ * Either may arrive empty or null: User Identifier is not set on outbound calls, and the builder's
+ * Send button has no call at all (seen 22 Nov 2026). A missing interaction id gets a fresh one, so
+ * nothing on that request can lean on an earlier reply (a yes is never taken as consent to a notice).
  */
 
+const blankToNull = (v: unknown) => (v === undefined || (typeof v === "string" && v.trim() === "") ? null : v);
+
 const envelope = z.object({
-  interaction_id: z.string().trim().min(1).max(200),
-  caller: z.string().max(40).optional(),
+  interaction_id: z.preprocess(blankToNull, z.string().trim().max(200).nullable()),
+  caller: z.preprocess(blankToNull, z.string().max(40).nullable()),
 });
 
 /** Words as the caller said them: never a number the model worked out (D49 b). */
 export const words = z.string().max(500);
-export const optionalWords = words.optional();
+/** Left empty by the agent: absent, null or "". */
+export const optionalWords = z.preprocess((v) => (v === null ? undefined : v), words.optional());
 
 function bearerMatches(header: string | null, token: string): boolean {
   if (!header?.startsWith("Bearer ")) return false;
@@ -56,9 +62,16 @@ export function agentTool<S extends z.ZodObject>(tool: string, schema: S, run: (
     const raw = await boundedJson(request, config.agent.toolBodyMaxBytes);
     const head = envelope.safeParse(raw);
     const body = schema.safeParse(raw);
-    if (!head.success || !body.success) return json({ error: { code: "BAD_REQUEST" } }, { status: 400 });
+    if (!head.success || !body.success) {
+      // Field names only, never values: a body can carry a phone number.
+      const fields = [...(head.error?.issues ?? []), ...(body.error?.issues ?? [])].map((i) => i.path.join("."));
+      container.logger.warn("agent tool request refused", { tool, fields: [...new Set(fields)].join(",") });
+      return json({ error: { code: "BAD_REQUEST" } }, { status: 400 });
+    }
 
-    const call: AgentCall = { interactionId: head.data.interaction_id, caller: parseIndianMobile(head.data.caller ?? "") };
+    if (!head.data.interaction_id) container.logger.warn("agent tool called without an interaction id", { tool });
+    const interactionId = head.data.interaction_id ?? `none:${container.ids.uuid()}`;
+    const call: AgentCall = { interactionId, caller: parseIndianMobile(head.data.caller ?? "") };
     let reply: AgentReply;
     try {
       reply = (await container.agent.allow(call)) ? await withinMs(run(call, body.data), config.agent.toolTimeoutMs) : failed("rate_limited");
