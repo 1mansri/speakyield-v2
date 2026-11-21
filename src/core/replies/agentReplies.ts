@@ -41,8 +41,10 @@ export const agentSay = {
   changeNotUnderstood: () => "नया भाव, या कितने रुपये बढ़ाने या घटाने हैं, रुपये में बोलिए.",
   changeTooBig: () => "एक बार में बीस प्रतिशत से ज़्यादा बदलाव फ़ोन पर नहीं होता. यह बदलाव वेबसाइट पर कीजिए.",
   changeInvalid: () => "इस भाव पर कटौती के बाद किसान को कुछ नहीं बचेगा, या भाव सीमा से बाहर है. वेबसाइट पर देखिए.",
-  readBack: (p: { cropName: string; unit: Unit; newPaise: number; oldPaise: number; validUntil: string }) =>
-    `${p.cropName} का नया भाव ${rupeesExactSpoken(p.newPaise)} ${UNIT_HI[p.unit]}, ${clockSpoken(p.validUntil)} तक. अभी ${rupeesExactSpoken(p.oldPaise)} है. क्या यह सही है?`,
+  readBack: (p: { cropName: string; unit: Unit; newPaise: number; oldPaise: number; oldLive: boolean; validUntil: string }) =>
+    `${p.cropName} का नया भाव ${rupeesExactSpoken(p.newPaise)} ${UNIT_HI[p.unit]}, ${clockSpoken(p.validUntil)} तक. ${
+      p.oldLive ? `अभी ${rupeesExactSpoken(p.oldPaise)} है.` : `पिछला भाव ${rupeesExactSpoken(p.oldPaise)} था, जो अब चालू नहीं है.`
+    } क्या यह सही है?`,
   changeSaved: (p: { cropName: string; unit: Unit; newPaise: number; validUntil: string }) =>
     `हो गया. ${p.cropName} का भाव ${rupeesExactSpoken(p.newPaise)} ${UNIT_HI[p.unit]} कर दिया, ${clockSpoken(p.validUntil)} तक. वेबसाइट पर भी दिख रहा है.`,
   changeCancelled: () => "ठीक है, भाव नहीं बदला.",

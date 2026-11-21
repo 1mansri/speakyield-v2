@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { config } from "@/composition/config";
 import { container } from "@/composition/container";
 import { boundedJson } from "../../_lib/boundedJson";
@@ -14,7 +15,9 @@ export async function POST(request: Request) {
   const body = farmerRegisterBody.safeParse(await boundedJson(request, 2_048));
   if (!body.success) return apiError("BAD_REQUEST");
   try {
-    const result = await container.farmerWeb.start(body.data);
+    // The sender's address only as a hash, for the per-sender cap; never stored as it is.
+    const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
+    const result = await container.farmerWeb.start(body.data, { key: createHash("sha256").update(`farmer-register:${address}`).digest("base64url").slice(0, 22) });
     switch (result.kind) {
       case "invalid":
         return json({ error: { code: "INVALID", messageHi: "कुछ जानकारी ठीक नहीं है.", fields: result.fields } }, { status: 422 });

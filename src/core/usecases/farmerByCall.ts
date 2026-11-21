@@ -1,5 +1,5 @@
-import { FARMER_NOTICE_VERSION, cleanSpokenName } from "../domain/farmer";
-import type { AgentReply } from "../ports/agentCallRepo";
+import { FARMER_CALL_NOTICE_HI, FARMER_NOTICE_VERSION, cleanSpokenName } from "../domain/farmer";
+import type { AgentCallRepo, AgentReply } from "../ports/agentCallRepo";
 import type { ConsentRepo } from "../ports/consentRepo";
 import type { FarmerRepo } from "../ports/farmerRepo";
 import type { IdGenerator } from "../ports/idGenerator";
@@ -22,6 +22,8 @@ export interface FarmerByCallDeps extends AgentReadDeps {
   vault: PhoneVault;
   uow: UnitOfWork<FarmerTx>;
   ids: IdGenerator;
+  /** This call's earlier tool replies: the yes counts only once the notice was given on this call. */
+  calls: Pick<AgentCallRepo, "saysFor">;
 }
 
 export async function registerFarmerByCall(
@@ -41,8 +43,10 @@ export async function registerFarmerByCall(
 
   const answer = answerOf(words.consent ?? "");
   if (answer === "no") return { ok: false, say: agentSay.noConsent(), data: { reason: "no_consent" } };
-  // No yes yet: this reply carries the notice; the agent reads it, asks, and calls again with the answer.
-  if (answer !== "yes") return { ok: false, say: agentSay.askConsent(), data: { reason: "needs_consent" } };
+  // No yes yet, or a yes to something else: this reply carries the notice; the agent reads it, asks,
+  // and calls again with the answer. What was agreed to is then the versioned text this call gave.
+  const noticeGiven = answer === "yes" && (await deps.calls.saysFor(call.interactionId)).some((say) => say.includes(FARMER_CALL_NOTICE_HI));
+  if (!noticeGiven) return { ok: false, say: agentSay.askConsent(), data: { reason: "needs_consent" } };
 
   const now = deps.clock.now().toISOString();
   const sealed = deps.vault.seal(phone);

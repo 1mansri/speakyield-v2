@@ -1,5 +1,5 @@
 import type { IntentKind } from "./intent";
-import { normalise } from "./normalise";
+import { normalise, tokens } from "./normalise";
 
 /**
  * Keyword rules (docs/05 §3 step 3), tried in order; the first that fires decides the kind.
@@ -38,15 +38,22 @@ const no = [phrase("नहीं", "नही", "ना", "न", "गलत", "�
 const any = (patterns: RegExp[]) => (s: string) => patterns.some((p) => p.test(s));
 const SHORT_REPLY = 4;
 
+/** Turning a read-back down: a no, or putting it off. */
+const decline = [...no, phrase("रहने दो", "रहने दीजिए", "रहने दें", "छोड़ो", "छोड़िए", "रद्द", "कैंसल", "बाद में", "cancel")];
+/** A question back is not a yes, even with "जी" in it ("जी, कितना बताया?"). */
+const question = [phrase("कितना", "कितने", "क्या", "कौन", "कब", "क्यों", "कैसे", "दोबारा", "फिर से")];
+const ANSWER_MAX_WORDS = 6;
+
 /**
- * A yes or a no in a whole reply (the agent's confirmations, D49 b), not only in a short one. A
- * reply holding both ("हाँ… नहीं") is neither: the agent asks again.
+ * Whether a reply to a read-back is a clear yes (D49 b): money changes and a number's confirmation
+ * are saved only on one. Any no or putting-off wins ("जी नहीं", "रहने दीजिए, ठीक है" are no); a yes
+ * counts only in a short reply with no question in it. Anything else is unclear: the agent asks again.
  */
 export function answerOf(text: string): "yes" | "no" | null {
   const s = normalise(text);
-  const y = any(yes)(s);
-  const n = any(no)(s);
-  return y === n ? null : y ? "yes" : "no";
+  if (any(decline)(s)) return "no";
+  const short = tokens(s).length <= ANSWER_MAX_WORDS;
+  return short && any(yes)(s) && !any(question)(s) ? "yes" : null;
 }
 
 /** Kinds that a crop name alone would also make: these rules sit above the crop fallback. */

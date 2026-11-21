@@ -45,10 +45,14 @@ export interface FarmerByWebDeps {
   /** Confirmation calls to one number per hour, and outbound calls for everyone per day (docs/06 Part B: spend). */
   perNumberPerHour: number;
   outboundPerDay: number;
+  /** Registrations one sender may start per hour, whatever the numbers. */
+  perSenderPerHour: number;
   cookieMaxAgeS: number;
 }
 
 export type StartInput = { phone: string; villageId: number; cropIds: number[]; agreed: boolean };
+/** Who is asking, as an opaque key (a hash of the address the request came from), for the per-sender cap. */
+export type Requester = { key: string };
 export type StartResult =
   | { kind: "invalid"; fields: FarmerField[] }
   | { kind: "number_is_staff" }
@@ -56,7 +60,7 @@ export type StartResult =
   | { kind: "call_failed" }
   | { kind: "calling"; id: string; expiresAt: string };
 
-export async function startWebRegistration(deps: FarmerByWebDeps, input: StartInput): Promise<StartResult> {
+export async function startWebRegistration(deps: FarmerByWebDeps, input: StartInput, from: Requester): Promise<StartResult> {
   const phone = parseIndianMobile(input.phone);
   const lists = await deps.choices.lists();
   const fields = checkFarmerChoices(input, { villageIds: new Set(lists.villages.map((v) => v.id)), cropIds: new Set(lists.crops.map((c) => c.id)) });
@@ -69,11 +73,15 @@ export async function startWebRegistration(deps: FarmerByWebDeps, input: StartIn
   if (caller.kind === "buyer" || caller.kind === "partner") return { kind: "number_is_staff" };
 
   const now = deps.clock.now();
-  const [sent, [today]] = await Promise.all([
+  const hourStart = new Date(Math.floor(now.getTime() / 3_600_000) * 3_600_000).toISOString();
+  const [sent, [bySender]] = await Promise.all([
     deps.confirmations.countSince(hash, new Date(now.getTime() - 3_600_000).toISOString()),
-    deps.limiter.hit([`agent-outbound:${istDate(now)}`], `${istDate(now)}T00:00:00.000Z`),
+    deps.limiter.hit([`farmer-register:${from.key}`], hourStart),
   ]);
-  if (sent >= deps.perNumberPerHour || (today ?? 0) > deps.outboundPerDay) return { kind: "too_many" };
+  if (sent >= deps.perNumberPerHour || (bySender ?? 0) > deps.perSenderPerHour) return { kind: "too_many" };
+  // Only a request that will place a call counts against the day's outbound budget.
+  const [today] = await deps.limiter.hit([`agent-outbound:${istDate(now)}`], `${istDate(now)}T00:00:00.000Z`);
+  if ((today ?? 0) > deps.outboundPerDay) return { kind: "too_many" };
 
   const id = deps.ids.uuid();
   const expiresAt = new Date(now.getTime() + deps.confirmTtlMs).toISOString();
@@ -121,9 +129,11 @@ export async function confirmPhoneByCall(
 ): Promise<AgentReply> {
   const now = deps.clock.now().toISOString();
   const row = await deps.confirmations.byId(input.confirmationId, now);
-  if (!row || row.status !== "calling") return { ok: false, say: agentSay.phoneConfirmationGone(), data: { reason: "not_calling" } };
   // Bound to the number being confirmed: a call that carries another caller number cannot confirm it.
-  if (call.caller && deps.vault.hash(call.caller) !== row.phoneHash) return { ok: false, say: agentSay.phoneConfirmationGone(), data: { reason: "other_number" } };
+  if (row && call.caller && deps.vault.hash(call.caller) !== row.phoneHash) return { ok: false, say: agentSay.phoneConfirmationGone(), data: { reason: "other_number" } };
+  // Asked again after a yes that was saved (a repeat, or a reply that came back late): the same answer.
+  if (row?.status === "confirmed" && answerOf(input.answer) === "yes") return { ok: true, say: agentSay.phoneConfirmed(), data: { confirmed: true } };
+  if (!row || row.status !== "calling") return { ok: false, say: agentSay.phoneConfirmationGone(), data: { reason: "not_calling" } };
 
   const answer = answerOf(input.answer);
   if (answer === null) return { ok: false, say: agentSay.answerUnclear(), data: { reason: "answer_unclear" } };

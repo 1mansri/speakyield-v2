@@ -26,15 +26,15 @@ export interface CallReport {
   durationS: number;
   /** `hindi`: the words as spoken; false when only a translation was given, which the check cannot read. */
   transcript: { role: "agent" | "user"; text: string; hindi: boolean }[];
-  /** An outbound call's result, by Sarvam's attempt id. */
-  outbound: { attemptId: string; connected: boolean } | null;
+  /** An outbound call's result: Sarvam's attempt id, and our confirmation id from its metadata when it carries one. */
+  outbound: { attemptId: string; connected: boolean; confirmationId: string | null } | null;
 }
 
 export interface AgentCallDeps {
   calls: AgentCallRepo;
   callers: CallerDirectory;
   vault: Pick<PhoneVault, "hash">;
-  confirmations: Pick<PhoneConfirmationRepo, "failAttempt">;
+  confirmations: Pick<PhoneConfirmationRepo, "failAttempt" | "fail">;
   ids: IdGenerator;
   clock: Clock;
 }
@@ -46,17 +46,23 @@ export function logToolCall(deps: Pick<AgentCallDeps, "calls">, entry: ToolCallL
 export type ReportResult = { kind: "saved" | "repeat"; numberCheck: "ok" | "mismatch" | "not_checked"; mismatches: number };
 
 export async function recordCallReport(deps: AgentCallDeps, report: CallReport): Promise<ReportResult> {
-  // A confirmation call nobody answered: the website stops waiting at once.
-  if (report.outbound && !report.outbound.connected) await deps.confirmations.failAttempt(report.outbound.attemptId);
+  // The confirmation call is over. If it is still waiting (no answer, or the farmer hung up without a
+  // yes), it failed: the website stops waiting at once. A confirmed one is not touched.
+  if (report.outbound) {
+    if (report.outbound.confirmationId) await deps.confirmations.fail(report.outbound.confirmationId);
+    else await deps.confirmations.failAttempt(report.outbound.attemptId);
+  }
 
   const [caller, says] = await Promise.all([
     report.caller ? deps.callers.byPhoneHash(deps.vault.hash(report.caller)) : Promise.resolve({ kind: "unknown" as const }),
     deps.calls.saysFor(report.interactionId),
   ]);
+  // Every agent turn is checked: digits in any, number words in the Hindi ones. A turn given only
+  // as an English translation may hide a number in words, so a clean call with one is "not checked".
   const agentTurns = report.transcript.filter((t) => t.role === "agent");
-  const readable = agentTurns.length > 0 && agentTurns.every((t) => t.hindi);
-  const mismatches = readable ? unbackedNumbers(agentTurns.map((t) => t.text), says) : [];
-  const numberCheck = !readable ? "not_checked" : mismatches.length ? "mismatch" : "ok";
+  const mismatches = unbackedNumbers(agentTurns.map((t) => t.text), says);
+  const allReadable = agentTurns.length > 0 && agentTurns.every((t) => t.hindi);
+  const numberCheck = mismatches.length ? "mismatch" : allReadable ? "ok" : "not_checked";
 
   const role = caller.kind === "unknown" ? "unknown" : caller.kind;
   const actorId = caller.kind === "farmer" ? caller.farmer.id : caller.kind === "buyer" ? caller.buyer.id : caller.kind === "partner" ? caller.partner.id : null;

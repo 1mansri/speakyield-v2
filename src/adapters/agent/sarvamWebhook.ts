@@ -104,7 +104,7 @@ export function parseOutboundReport(body: unknown, nowIso: string): { report: Ca
       startedAt: new Date(Date.parse(nowIso) - durationS * 1000).toISOString(),
       durationS,
       transcript: transcriptOf(p.data.interaction_transcript),
-      outbound: { attemptId: p.data.attempt_id, connected: p.data.status === "connected" },
+      outbound: { attemptId: p.data.attempt_id, connected: p.data.status === "connected", confirmationId: typeof meta.confirmation_id === "string" ? meta.confirmation_id : null },
     },
     confirmationId: typeof meta.confirmation_id === "string" ? meta.confirmation_id : null,
     key: typeof meta.key === "string" ? meta.key : null,

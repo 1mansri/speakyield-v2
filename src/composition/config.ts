@@ -221,6 +221,8 @@ export const config = {
     phoneConfirmTtlMs: 5 * 60_000,
     /** Confirmation calls to one number per hour, and all outbound calls per day (docs/06 Part B: spend). */
     confirmCallsPerNumberPerHour: 3,
+    /** Registrations one sender (by address) may start per hour, so one sender cannot use up the day's calls. */
+    confirmCallsPerSenderPerHour: 6,
     outboundCallsPerDay: 100,
     /** Transcripts and tool replies are kept this long (docs/04 Part B); consents are kept. */
     transcriptKeepDays: 30,

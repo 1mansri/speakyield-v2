@@ -19,6 +19,8 @@ const UNIT = new Map<string, "kg" | "quintal">([
 ]);
 const UP = ["बढ़", "बढा", "ज़्यादा", "जादा", "ऊपर", "badha", "increase"].map(n);
 const DOWN = ["घट", "कम", "नीचे", "ghata", "kam", "decrease"].map(n);
+const SET = ["कर", "रख"].map(n);
+const AMBIGUOUS = new Set(["एक", "दो"].map(n));
 
 const startsWithAny = (tok: string, stems: string[]) => stems.some((s) => tok.startsWith(s));
 
@@ -37,8 +39,11 @@ export function parsePriceChange(text: string): PriceChange | null {
     const hasRupee = RUPEE.has(t[next] ?? "");
     const hasPaiseOnly = PAISE.has(t[next] ?? "");
     const beforeDirection = startsWithAny(t[next] ?? "", [...UP, ...DOWN]);
-    // A number in words counts only with a money word or a direction after it: "दो" is also "give".
-    if (!digits && !hasRupee && !hasPaiseOnly && !beforeDirection) continue;
+    // "चौबीस सौ कर दो", "पच्चीस सौ रख दीजिए": a number before "कर" or "रख" sets the price.
+    const lone = t.slice(i, next);
+    const beforeSet = startsWithAny(t[next] ?? "", SET) && !(lone.length === 1 && AMBIGUOUS.has(lone[0]!));
+    // A number in words counts only with a money word, a direction or a "set" after it: "दो" is also "give".
+    if (!digits && !hasRupee && !hasPaiseOnly && !beforeDirection && !beforeSet) continue;
 
     let paise = hasPaiseOnly ? Math.round(rupees.value) : Math.round(rupees.value * 100);
     if (hasRupee || hasPaiseOnly) next += 1;

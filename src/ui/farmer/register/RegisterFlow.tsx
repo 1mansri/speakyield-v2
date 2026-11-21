@@ -66,6 +66,8 @@ export function RegisterFlow({ choices }: { choices: RegisterChoices }) {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const regId = useRef<string | null>(null);
+  /** When the server stops waiting for the call; the page stops a little after. */
+  const waitUntil = useRef(0);
   const soundOn = useRef(false);
   const tickBox = useRef<HTMLInputElement>(null);
 
@@ -101,9 +103,13 @@ export function RegisterFlow({ choices }: { choices: RegisterChoices }) {
     const timer = setInterval(async () => {
       const res = await fetch(`/api/v1/farmers/register/${id}`, { cache: "no-store" }).catch(() => null);
       const data = (await res?.json().catch(() => null)) as { status?: string } | null;
-      if (stopped || !data?.status || data.status === "calling") return;
+      if (stopped) return;
+      // A network blip is retried; a refused or forgotten registration, or one past its time, has failed.
+      const gone = res !== null && (res.status === 404 || res.status === 400);
+      const late = Date.now() > waitUntil.current;
+      if (!gone && !late && (!data?.status || data.status === "calling")) return;
       clearInterval(timer);
-      go(data.status === "confirmed" ? "done" : "failed");
+      go(data?.status === "confirmed" ? "done" : "failed");
     }, POLL_MS);
     return () => {
       stopped = true;
@@ -123,9 +129,10 @@ export function RegisterFlow({ choices }: { choices: RegisterChoices }) {
       body: JSON.stringify({ phone: digits, villageId, cropIds, agreed }),
     }).catch(() => null);
     setBusy(false);
-    const data = (await res?.json().catch(() => null)) as ({ id?: string } & ApiError) | null;
+    const data = (await res?.json().catch(() => null)) as ({ id?: string; expiresAt?: string } & ApiError) | null;
     if (res?.status === 202 && data?.id) {
       regId.current = data.id;
+      waitUntil.current = (data.expiresAt ? Date.parse(data.expiresAt) : Date.now() + 300_000) + 30_000;
       go("calling");
       return;
     }

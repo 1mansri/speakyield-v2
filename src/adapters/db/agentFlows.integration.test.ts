@@ -148,7 +148,15 @@ const BUYER = parseIndianMobile("9123456780")!;
 const call = (caller: typeof FARMER | null, interactionId = "call-1"): AgentCall => ({ interactionId, caller });
 
 const read = (w: World): AgentReadDeps => ({ vault: w.vault, callers: w.callers, choices: w.choices, lexicon: w.lexicon, clock });
-const farmerDeps = (w: World) => ({ ...read(w), vault: w.vault, uow: w.farmerUow, ids });
+const farmerDeps = (w: World) => ({ ...read(w), vault: w.vault, uow: w.farmerUow, ids, calls: w.calls });
+const FROM = { key: "sender-1" };
+
+/** The notice is given on this call (as the route logs every tool reply), so a yes after it counts. */
+async function giveNotice(w: World, caller: typeof FARMER, interactionId: string) {
+  const reply = await registerFarmerByCall(farmerDeps(w), call(caller, interactionId), { village: "गाँव अ", crops: "फ़सल अ" });
+  expect(reply.data).toEqual({ reason: "needs_consent" });
+  await logToolCall({ calls: w.calls }, { id: ids.uuid(), interactionId, tool: "register_farmer", request: {}, reply, ms: 1, createdAt: nowIso });
+}
 const buyerDeps = (w: World): BuyerByCallDeps => ({ ...read(w), offers: w.offers, confirmations: w.confirmations, buyers: w.buyers, uow: w.buyerUow, ids, confirmTtlMs: 300_000, maxChangeBps: 2_000 });
 const webDeps = (w: World, calls = new FakeCallPlacer()): FarmerByWebDeps & { calls: FakeCallPlacer } => ({
   vault: w.vault,
@@ -165,6 +173,7 @@ const webDeps = (w: World, calls = new FakeCallPlacer()): FarmerByWebDeps & { ca
   confirmTtlMs: 300_000,
   perNumberPerHour: 3,
   outboundPerDay: 100,
+  perSenderPerHour: 6,
   cookieMaxAgeS: 3_600,
 });
 
@@ -196,6 +205,7 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     nowIso = "2026-11-21T06:00:00.000Z";
     const w = await make();
     expect(await callerContext(read(w), call(FARMER))).toEqual({ ok: true, say: expect.stringContaining("किस फ़सल का भाव") as unknown as string, data: { role: "farmer", registered: false } });
+    await giveNotice(w, FARMER, "call-1");
     await registerFarmerByCall(farmerDeps(w), call(FARMER), { village: "गाँव अ", crops: "फ़सल ब", name: "रामू", consent: "हाँ" });
     const known = await callerContext(read(w), call(FARMER));
     expect(known.say).toContain("रामू जी");
@@ -210,6 +220,9 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     expect((await registerFarmerByCall(farmerDeps(w), call(FARMER), { village: "गाँव अ", crops: "फ़सल अ", consent: "नहीं" })).data).toEqual({ reason: "no_consent" });
     expect(await w.farmers.byPhoneHash(w.vault.hash(FARMER))).toBeNull();
 
+    // A yes on a call that was never given the notice is not consent to it: the notice comes back instead.
+    expect((await registerFarmerByCall(farmerDeps(w), call(FARMER, "call-7"), { village: "गाँव अ", crops: "फ़सल अ", consent: "हाँ" })).data).toEqual({ reason: "needs_consent" });
+    await giveNotice(w, FARMER, "call-7");
     const done = await registerFarmerByCall(farmerDeps(w), call(FARMER, "call-7"), { village: "गाँव अ", crops: "फ़सल अ और फ़सल ब", consent: "हाँ जी" });
     expect(done).toEqual({ ok: true, say: "धन्यवाद. आप गाँव अ गाँव से फ़सल अ और फ़सल ब के किसान के रूप में दर्ज हो गए.", data: { registered: true, role: "farmer" } });
     await registerFarmerByCall(farmerDeps(w), call(FARMER, "call-7"), { village: "गाँव अ", crops: "फ़सल अ और फ़सल ब", consent: "हाँ जी" });
@@ -267,6 +280,7 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     const later = await proposeOfferChange(d, call(BUYER), { crop: "फ़सल ब", change: "बीस रुपये कम करो" });
     nowIso = "2026-11-21T06:06:00.000Z";
     expect((await confirmOfferChange(d, call(BUYER), { token: String(later.data.token), answer: "हाँ" })).data).toEqual({ reason: "expired" });
+    expect((await confirmOfferChange(d, call(BUYER), { token: String(later.data.token), answer: "हाँ" })).data).toEqual({ reason: "expired" });
     expect((await confirmOfferChange(d, call(BUYER), { token: String(later.data.token), answer: "नहीं" })).data).toEqual({ saved: false });
     expect((await confirmOfferChange(d, call(FARMER), { token, answer: "हाँ" })).data).toEqual({ reason: "not_approved_buyer" });
   });
@@ -279,8 +293,23 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     await w.offers.insert(baseOffer(w, buyer.id, { validUntil: "2026-11-20T18:30:00.000Z", createdAt: "2026-11-20T05:00:00.000Z" }));
     const proposed = await proposeOfferChange(buyerDeps(w), call(BUYER), { crop: "फ़सल ब", change: "भाव 2450 कर दो", validity: "दो घंटे" });
     expect(proposed.say).toContain("दोपहर एक बजकर तीस मिनट तक");
+    // Yesterday's offer is said as the last price, never as the current one (rule 4).
+    expect(proposed.say).toContain("पिछला भाव दो हज़ार चार सौ रुपये था, जो अब चालू नहीं है.");
     expect((await confirmOfferChange(buyerDeps(w), call(BUYER), { token: String(proposed.data.token), answer: "हाँ" })).ok).toBe(true);
     expect((await w.offers.liveForBuyer(buyer.id, nowIso))[0]?.validUntil).toBe("2026-11-21T08:00:00.000Z");
+  });
+
+  it("a yes that comes after the offer's own time saves nothing, and saying it again never claims it was saved", async () => {
+    nowIso = "2026-11-21T06:00:00.000Z";
+    const w = await make();
+    const buyer = await approvedBuyer(w);
+    await w.offers.insert(baseOffer(w, buyer.id, { validUntil: "2026-11-21T06:04:00.000Z" }));
+    const proposed = await proposeOfferChange(buyerDeps(w), call(BUYER), { crop: "फ़सल ब", change: "पचास रुपये बढ़ाओ" });
+    nowIso = "2026-11-21T06:04:30.000Z";
+    const token = String(proposed.data.token);
+    expect((await confirmOfferChange(buyerDeps(w), call(BUYER), { token, answer: "हाँ" })).data).toEqual({ reason: "expired" });
+    expect((await confirmOfferChange(buyerDeps(w), call(BUYER), { token, answer: "हाँ" })).data).toEqual({ reason: "expired" });
+    expect((await w.offers.latestForBuyerCrop(buyer.id, w.ref.cropB))?.pricePaisePerQtl).toBe(240_000);
   });
 
   it("switches a buyer's availability by voice, and only an approved buyer's", async () => {
@@ -296,9 +325,9 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     nowIso = "2026-11-21T06:00:00.000Z";
     const w = await make();
     const d = webDeps(w);
-    expect(await startWebRegistration(d, { phone: "12345", villageId: 99, cropIds: [], agreed: false })).toEqual({ kind: "invalid", fields: ["phone", "villageId", "cropIds", "agreed"] });
+    expect(await startWebRegistration(d, { phone: "12345", villageId: 99, cropIds: [], agreed: false }, FROM)).toEqual({ kind: "invalid", fields: ["phone", "villageId", "cropIds", "agreed"] });
 
-    const started = await startWebRegistration(d, { phone: "98765 43210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true });
+    const started = await startWebRegistration(d, { phone: "98765 43210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true }, FROM);
     expect(started).toMatchObject({ kind: "calling", expiresAt: "2026-11-21T06:05:00.000Z" });
     const id = started.kind === "calling" ? started.id : "";
     expect(d.calls.placed).toEqual([{ to: FARMER, purpose: "confirm_phone", vars: { confirmation_id: id }, attemptId: "attempt-1" }]);
@@ -315,8 +344,9 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     const farmer = await w.farmers.byPhoneHash(w.vault.hash(FARMER));
     expect(status.kind === "confirmed" && d.tokens.verify(status.cookie, nowIso)).toBe(farmer?.id);
 
-    // Said again on the same call: nothing more happens.
-    expect((await confirmPhoneByCall(d, call(null, "out-1"), { confirmationId: id, answer: "हाँ" })).data).toEqual({ reason: "not_calling" });
+    // Said again on the same call (a repeat, or our reply came back late): the same answer, nothing more saved.
+    expect((await confirmPhoneByCall(d, call(null, "out-1"), { confirmationId: id, answer: "हाँ" })).data).toEqual({ confirmed: true });
+    expect(await w.consentsGiven()).toHaveLength(1);
   });
 
   it("a website registration whose call cannot be placed, or is refused, or keeps being asked for, ends cleanly", async () => {
@@ -324,18 +354,18 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     const w = await make();
     const down = new FakeCallPlacer();
     down.fail = true;
-    expect(await startWebRegistration(webDeps(w, down), { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true })).toEqual({ kind: "call_failed" });
+    expect(await startWebRegistration(webDeps(w, down), { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true }, FROM)).toEqual({ kind: "call_failed" });
 
     const d = webDeps(w);
-    const started = await startWebRegistration(d, { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true });
+    const started = await startWebRegistration(d, { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true }, FROM);
     const id = started.kind === "calling" ? started.id : "";
     expect((await confirmPhoneByCall(d, call(null), { confirmationId: id, answer: "नहीं, मैंने नहीं" })).data).toEqual({ confirmed: false });
     expect((await webRegistrationStatus(d, id)).kind).toBe("failed");
-    await startWebRegistration(d, { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true });
-    expect(await startWebRegistration(d, { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true })).toEqual({ kind: "too_many" });
+    await startWebRegistration(d, { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true }, FROM);
+    expect(await startWebRegistration(d, { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true }, FROM)).toEqual({ kind: "too_many" });
 
     await approvedBuyer(w);
-    expect(await startWebRegistration(d, { phone: "9123456780", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true })).toEqual({ kind: "number_is_staff" });
+    expect(await startWebRegistration(d, { phone: "9123456780", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true }, FROM)).toEqual({ kind: "number_is_staff" });
   });
 
   it("checks every number the agent said against the call's tool replies, once per call; an unanswered confirmation call fails at once", async () => {
@@ -361,11 +391,23 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     expect(saved?.mismatches).toEqual([{ value: 2_500, line: "फ़सल ब ₹2,400 क्विंटल, यानी पच्चीस सौ के आसपास" }]);
     expect(saved?.tools.map((t) => t.tool)).toEqual(["get_price"]);
 
+    // One turn given only in English does not switch the check off for the Hindi turns.
+    const mixed = { ...report("भाव पच्चीस सौ"), interactionId: "call-2", transcript: [{ role: "agent" as const, text: "OK", hindi: false }, { role: "agent" as const, text: "भाव पच्चीस सौ", hindi: true }] };
+    expect(await recordCallReport(deps, mixed)).toEqual({ kind: "saved", numberCheck: "mismatch", mismatches: 1 });
+    const clean = { ...mixed, interactionId: "call-3", transcript: [{ role: "agent" as const, text: "OK", hindi: false }] };
+    expect((await recordCallReport(deps, clean)).numberCheck).toBe("not_checked");
+
     const d = webDeps(w);
-    const started = await startWebRegistration(d, { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true });
+    const started = await startWebRegistration(d, { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true }, FROM);
     const id = started.kind === "calling" ? started.id : "";
-    await recordCallReport(deps, { interactionId: "attempt:attempt-1", direction: "outbound", caller: null, startedAt: nowIso, durationS: 0, transcript: [], outbound: { attemptId: "attempt-1", connected: false } });
+    await recordCallReport(deps, { interactionId: "attempt:attempt-1", direction: "outbound", caller: null, startedAt: nowIso, durationS: 0, transcript: [], outbound: { attemptId: "attempt-1", connected: false, confirmationId: null } });
     expect((await webRegistrationStatus(d, id)).kind).toBe("failed");
+
+    // Answered, but the farmer hung up without a yes: the website stops waiting too.
+    const again = await startWebRegistration(d, { phone: "9876543210", villageId: w.ref.village, cropIds: [w.ref.cropA], agreed: true }, FROM);
+    const againId = again.kind === "calling" ? again.id : "";
+    await recordCallReport(deps, { interactionId: "out-2", direction: "outbound", caller: null, startedAt: nowIso, durationS: 20, transcript: [], outbound: { attemptId: "attempt-2", connected: true, confirmationId: againId } });
+    expect((await webRegistrationStatus(d, againId)).kind).toBe("failed");
   });
 
   it("lets the buyer disown an offer set by call: withdrawn and listed for an admin", async () => {

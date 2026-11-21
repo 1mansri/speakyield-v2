@@ -33,6 +33,9 @@ export interface BuyerByCallDeps extends AgentReadDeps {
 }
 
 type Terms = Omit<CheckedOffer, "validFor">;
+
+/** Thrown inside the transaction so a read-back that ran out is rolled back and its token stays unused. */
+class RanOutError extends Error {}
 type ChangePayload = { terms: Terms; validUntil: string; oldPaisePerQtl: number; cropNameHi: string; unit: "kg" | "quintal" };
 
 const perUnit = (paisePerQtl: number, unit: "kg" | "quintal") => (unit === "kg" ? Math.round(paisePerQtl / 100) : paisePerQtl);
@@ -84,6 +87,8 @@ export async function proposeOfferChange(deps: BuyerByCallDeps, call: AgentCall,
 
   const { validFor: _validFor, ...terms } = checked.value;
   const payload: ChangePayload = { terms, validUntil: until.toISOString(), oldPaisePerQtl: old, cropNameHi: crop.nameHi, unit: crop.unitDisplay };
+  // An offer that ran out or was taken down is said as the last price, never as the current one (rule 4).
+  const baseLive = base.status === "live" && base.validUntil > now.toISOString();
   const token = deps.ids.secureId();
   await deps.confirmations.create({
     token,
@@ -95,7 +100,7 @@ export async function proposeOfferChange(deps: BuyerByCallDeps, call: AgentCall,
   });
   return {
     ok: true,
-    say: agentSay.readBack({ cropName: crop.nameHi, unit: crop.unitDisplay, newPaise: perUnit(price, crop.unitDisplay), oldPaise: perUnit(old, crop.unitDisplay), validUntil: payload.validUntil }),
+    say: agentSay.readBack({ cropName: crop.nameHi, unit: crop.unitDisplay, newPaise: perUnit(price, crop.unitDisplay), oldPaise: perUnit(old, crop.unitDisplay), oldLive: baseLive, validUntil: payload.validUntil }),
     data: { token, crop: crop.slug },
   };
 }
@@ -115,17 +120,22 @@ export async function confirmOfferChange(deps: BuyerByCallDeps, call: AgentCall,
       if (used.status !== "fresh" && used.status !== "used") return null;
       const p = used.payload as unknown as ChangePayload;
       if (used.status === "fresh") {
-        if (p.validUntil <= now) return null;
+        if (p.validUntil <= now) throw new RanOutError();
         await tx.offers.retireLive(buyer.id, p.terms.cropId);
         await tx.offers.insert({ ...p.terms, id: deps.ids.uuid(), buyerId: buyer.id, validUntil: p.validUntil, setVia: "call", setCallInteractionId: call.interactionId, createdAt: now });
       }
       return p;
     });
   // A website save of the same crop at the same moment: once more retires it (as on the website).
-  const saved = await write().catch((error: unknown) => {
-    if (error instanceof OfferClashError) return write();
-    throw error;
-  });
+  const saved = await write()
+    .catch((error: unknown) => {
+      if (error instanceof OfferClashError) return write();
+      throw error;
+    })
+    .catch((error: unknown) => {
+      if (error instanceof RanOutError) return null;
+      throw error;
+    });
   if (!saved) return { ok: false, say: agentSay.confirmationExpired(), data: { reason: "expired" } };
   return {
     ok: true,

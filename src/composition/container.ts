@@ -65,7 +65,7 @@ import { agentPrice, allowToolCall, callerContext, type AgentCall, type AgentRea
 import { disownOffer, listAgentCalls, logToolCall, purgeAgentCalls, recordCallReport, type CallReport } from "@/core/usecases/agentCalls";
 import { confirmOfferChange, proposeOfferChange, setAvailabilityByCall, type BuyerByCallDeps, type BuyerCallTx } from "@/core/usecases/buyerByCall";
 import { registerFarmerByCall, type FarmerTx } from "@/core/usecases/farmerByCall";
-import { confirmPhoneByCall, startWebRegistration, webRegistrationStatus, type FarmerByWebDeps, type StartInput, type WebFarmerTx } from "@/core/usecases/farmerByWeb";
+import { confirmPhoneByCall, startWebRegistration, webRegistrationStatus, type FarmerByWebDeps, type Requester, type StartInput, type WebFarmerTx } from "@/core/usecases/farmerByWeb";
 import { config } from "./config";
 import { EnvError, readEnv, requireEnv } from "./env";
 
@@ -394,6 +394,7 @@ const farmerByWebDeps = (): FarmerByWebDeps => ({
   confirmTtlMs: config.agent.phoneConfirmTtlMs,
   perNumberPerHour: config.agent.confirmCallsPerNumberPerHour,
   outboundPerDay: config.agent.outboundCallsPerDay,
+  perSenderPerHour: config.agent.confirmCallsPerSenderPerHour,
   cookieMaxAgeS: config.farmer.cookieMaxAgeS,
 });
 const agentCalls = () => new DrizzleAgentCallRepo(db());
@@ -416,6 +417,7 @@ const agent = {
         vault: phoneVault(),
         uow: new DrizzleUnitOfWork<FarmerTx>(db(), (tx) => ({ farmers: new DrizzleFarmerRepo(tx), consents: new DrizzleConsentRepo(tx) })),
         ids: cryptoIds,
+        calls: agentCalls(),
       },
       call,
       words,
@@ -434,7 +436,7 @@ const agent = {
 const farmerWeb = {
   /** Villages and crops to tap, from the reference data (one statement). */
   choices: () => new DrizzleProfileChoicesRepo(db()).lists(),
-  start: (input: StartInput) => startWebRegistration(farmerByWebDeps(), input),
+  start: (input: StartInput, from: Requester) => startWebRegistration(farmerByWebDeps(), input, from),
   status: (id: string) =>
     webRegistrationStatus({ confirmations: new DrizzlePhoneConfirmationRepo(db()), tokens: farmerTokens(), clock, cookieMaxAgeS: config.farmer.cookieMaxAgeS }, id),
 };

@@ -17,6 +17,8 @@ describe("parsePriceChange: a buyer's spoken change, in their own words", () => 
     ["पचास पैसे बढ़ाओ", { kind: "up", paise: 50, unit: null }],
     ["₹2,450 कर दो", { kind: "set", paise: 245_000, unit: null }],
     ["2450", { kind: "set", paise: 245_000, unit: null }],
+    ["भाव चौबीस सौ कर दो", { kind: "set", paise: 240_000, unit: null }],
+    ["पच्चीस सौ रख दीजिए", { kind: "set", paise: 250_000, unit: null }],
   ])("%s", (said, expected) => {
     expect(parsePriceChange(said)).toEqual(expected);
   });
@@ -33,8 +35,13 @@ describe("answerOf", () => {
     ["ठीक है कर दीजिए", "yes"],
     ["नहीं", "no"],
     ["नहीं, गलत है", "no"],
-    ["हाँ नहीं", null],
-    ["पता नहीं क्या", "no"],
+    ["जी", "yes"],
+    ["जी नहीं", "no"],
+    ["नहीं जी", "no"],
+    ["हाँ नहीं", "no"],
+    ["रहने दीजिए, ठीक है", "no"],
+    ["जी, कितना बताया आपने?", null],
+    ["हाँ ठीक है पर पहले यह बताइए कि कब तक चलेगा", null],
     ["आलू", null],
   ])("%s → %s", (said, answer) => {
     expect(answerOf(said)).toBe(answer);
