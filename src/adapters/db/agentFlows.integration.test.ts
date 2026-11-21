@@ -242,8 +242,9 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     await w.offers.insert(baseOffer(w, buyer.id));
 
     const anonymous = await agentPrice({ ...read(w), quotes: w.quotes, offers: w.offers, staleAfterDays: 3 }, call(FARMER), { crop: "फ़सल ब का भाव" });
-    expect(anonymous.say).toContain("अपने गाँव का नाम बताइए");
-    expect(anonymous.data).toMatchObject({ crop: "crop-b", has_offer: false, village_known: false });
+    // No village yet: it is asked for, and no price (nor "no price") is claimed before it.
+    expect(anonymous.say).toBe("फ़सल ब का भाव आपके गाँव के पास की मंडी और ख़रीदारों से बताते हैं. अपने गाँव का नाम बताइए.");
+    expect(anonymous.data).toEqual({ crop: "crop-b", needs_village: true, village_known: false });
 
     const named = await agentPrice({ ...read(w), quotes: w.quotes, offers: w.offers, staleAfterDays: 3 }, call(FARMER), { crop: "फ़सल ब", village: "गाँव अ" });
     expect(named.say.startsWith("राम ट्रेडर्स आज सुबह दस बजकर तीस मिनट से फ़सल ब")).toBe(true);

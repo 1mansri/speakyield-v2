@@ -102,11 +102,15 @@ export async function agentPrice(deps: AgentPriceDeps, call: AgentCall, words: {
     return { ok: false, say: agentSay.unknownVillage(lists.villages.map((v) => v.nameHi)), data: { reason: "unknown_village" } };
   }
   const villageId = said?.id ?? (caller.kind === "farmer" ? caller.farmer.villageId : null);
+  // Without a village there is no nearest mandi to read, and saying "no price" would be untrue.
+  if (villageId === null) {
+    return { ok: true, say: agentSay.askVillageForPrice(crop.nameHi), data: { crop: crop.slug, needs_village: true, village_known: false } };
+  }
 
   const now = deps.clock.now();
   const [found, villageOffers] = await Promise.all([
     deps.quotes.latestForVillage(crop.slug, villageId, istDate(now)),
-    villageId === null ? Promise.resolve([]) : deps.offers.liveForVillage(crop.slug, villageId, now.toISOString()),
+    deps.offers.liveForVillage(crop.slug, villageId, now.toISOString()),
   ]);
   if (!found) return { ok: false, say: agentSay.unknownCrop(lists.crops.map((c) => c.nameHi)), data: { reason: "unknown_crop" } };
 
@@ -114,8 +118,8 @@ export async function agentPrice(deps: AgentPriceDeps, call: AgentCall, words: {
   const { speech } = renderPrice({ crop: found.crop, quote: found.quote, today: istDate(now), staleAfterDays: deps.staleAfterDays, offer });
   return {
     ok: true,
-    say: villageId === null ? `${speech} ${agentSay.askVillageForOffers()}` : speech,
-    data: { crop: crop.slug, has_offer: offer !== null, has_mandi_price: found.quote !== null, village_known: villageId !== null },
+    say: speech,
+    data: { crop: crop.slug, has_offer: offer !== null, has_mandi_price: found.quote !== null, village_known: true },
   };
 }
 

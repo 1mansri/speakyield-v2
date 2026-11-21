@@ -24,8 +24,9 @@ export const agentSay = {
   greetPartner: (name: string) => `नमस्ते ${name} जी, मैं स्पीकयील्ड से बोल रहा हूँ. पिकअप का काम अभी वेबसाइट पर ही होता है.`,
   greetBlocked: () => "नमस्ते, मैं स्पीकयील्ड से बोल रहा हूँ. आपका खाता अभी बंद है, कृपया वेबसाइट पर संपर्क कीजिए.",
 
-  unknownCrop: (cropNames: string[]) => `यह फ़सल मैं पहचान नहीं पाई. मेरे पास इन फ़सलों के भाव हैं: ${listHi(cropNames)}.`,
-  askVillageForOffers: () => "ख़रीदारों के भाव जानने के लिए अपने गाँव का नाम बताइए.",
+  unknownCrop: (cropNames: string[]) => `यह फ़सल मैं पहचान नहीं पाया. मेरे पास इन फ़सलों के भाव हैं: ${listHi(cropNames)}.`,
+  /** No village yet: the price depends on the nearest mandis and the village's buyers, so nothing is claimed before it. */
+  askVillageForPrice: (cropName: string) => `${cropName} का भाव आपके गाँव के पास की मंडी और ख़रीदारों से बताते हैं. अपने गाँव का नाम बताइए.`,
   unknownVillage: (villageNames: string[]) => `यह गाँव अभी हमारी सूची में नहीं है. हम अभी इन गाँवों में काम करते हैं: ${listHi(villageNames)}.`,
 
   askCrops: (cropNames: string[]) => `आप कौन सी फ़सल बेचते हैं? जैसे ${listHi(cropNames)}.`,
