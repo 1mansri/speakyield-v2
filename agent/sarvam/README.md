@@ -74,7 +74,7 @@ Read from `docs.sarvam.ai/voice-agents` as raw Markdown, every page listed at th
    - Never paste either into chat.
 3. **Agent.** Create an empty agent named SpeakYield:
    - Starting language Hindi.
-   - Bulbul V4 with a Hindi female voice.
+   - Bulbul V4 with a Hindi male voice (chosen 22 Nov 2026; the instructions and greetings speak as a man, while the website keeps its female voice).
    - "Output numbers in Indic" on.
    - Temperature 0.1.
    - Paste `prompt.md`'s Instructions section.

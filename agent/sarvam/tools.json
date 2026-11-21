@@ -23,7 +23,7 @@
         "buyer_name": "data.buyer_name",
         "available": "data.available"
       },
-      "if_fails": "नमस्ते, मैं स्पीकयील्ड से बोल रही हूँ. किस फ़सल का भाव जानना है?",
+      "if_fails": "नमस्ते, मैं स्पीकयील्ड से बोल रहा हूँ. किस फ़सल का भाव जानना है?",
       "description": "Runs before the agent speaks. Finds who is calling from their number (farmer, buyer, delivery partner, or a new farmer)."
     },
     {
