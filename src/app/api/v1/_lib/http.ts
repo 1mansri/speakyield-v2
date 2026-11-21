@@ -1,7 +1,18 @@
 import { NextResponse } from "next/server";
 
 /** One error shape for the app API (docs/04). The client maps every code to a tap-path screen. */
-export type ErrorCode = "BAD_REQUEST" | "SESSION_REQUIRED" | "SERVICE_UNAVAILABLE" | "AUDIO_TOO_LONG" | "STT_UNAVAILABLE";
+export type ErrorCode =
+  | "BAD_REQUEST"
+  | "SESSION_REQUIRED"
+  | "SERVICE_UNAVAILABLE"
+  | "AUDIO_TOO_LONG"
+  | "STT_UNAVAILABLE"
+  // The staff side (buyers, delivery partners, admins; docs/07 B1):
+  | "SIGN_IN_REQUIRED"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "PHONE_TAKEN"
+  | "OTHER_ROLE";
 
 const MESSAGES_HI: Record<ErrorCode, string> = {
   BAD_REQUEST: "कुछ गड़बड़ हुई. फ़सल की तस्वीर फिर से दबाइए.",
@@ -9,6 +20,11 @@ const MESSAGES_HI: Record<ErrorCode, string> = {
   SERVICE_UNAVAILABLE: "अभी भाव नहीं मिल पा रहा. थोड़ी देर में फिर दबाइए.",
   AUDIO_TOO_LONG: "बात थोड़ी लंबी हो गई. छोटा करके पूछिए, या फ़सल की फ़ोटो दबाइए.",
   STT_UNAVAILABLE: "अभी बोलकर पूछना नहीं चल रहा. फ़सल की फ़ोटो दबाकर भाव सुनिए.",
+  SIGN_IN_REQUIRED: "पहले साइन इन कीजिए.",
+  FORBIDDEN: "यह काम आपके खाते से नहीं हो सकता.",
+  NOT_FOUND: "यह खाता नहीं मिला.",
+  PHONE_TAKEN: "यह नंबर किसी और खाते में दर्ज है.",
+  OTHER_ROLE: "यह खाता दूसरी भूमिका में दर्ज है.",
 };
 
 const STATUS: Record<ErrorCode, number> = {
@@ -17,6 +33,11 @@ const STATUS: Record<ErrorCode, number> = {
   SERVICE_UNAVAILABLE: 503,
   AUDIO_TOO_LONG: 400,
   STT_UNAVAILABLE: 503,
+  SIGN_IN_REQUIRED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  PHONE_TAKEN: 409,
+  OTHER_ROLE: 409,
 };
 
 const API_HEADERS = { "X-Robots-Tag": "noindex", "Cache-Control": "no-store" };

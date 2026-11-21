@@ -32,8 +32,8 @@ The plan for Part B. Each table arrives in the phase that first needs it (`07` P
 
 | Table | Change | Phase |
 |---|---|---|
-| `farmers` | add `name_spoken?` (text, as the farmer said it), `crop_ids[]`, `created_via` (`call`\|`web`), `verified_via` (`caller_id`\|`agent_call`); `phone_verified` becomes true when either applies; `village_id` required once registered; the consent columns move to `consents` | B1 |
-| `buyers` | `name` becomes the business name; add `email?`, `phone_hash` (unique) with `phone` encrypted, `receiving_market_id` (where the crop goes; a row in `markets`, so `market_distances` gives the road distance from each village), `available` (bool, default false), `available_changed_at` | B1, B2 |
+| `farmers` | add `name_spoken?` (text, as the farmer said it), `crop_ids[]`, `created_via` (`call`\|`web`), `verified_via` (`caller_id`\|`agent_call`); `phone_verified` becomes true when either applies; `village_id` required once registered; the consent columns move to `consents` | B3 |
+| `buyers` | `name` becomes the business name; in B1 add `phone_hash` (unique) with `phone` encrypted, and `receiving_market_id` (where the crop goes; a row in `markets`, so `market_distances` gives the road distance from each village); in B2 add `available` (bool, default false) and `available_changed_at`. The email for notifications is read from Clerk when B4 needs it | B1, B2 |
 | `transport_rates` | becomes the admin-set delivery rate card: one active row, edited in `/admin`, each change a new row so a deal can point to the rate it used | B5 |
 | `listings`, `listing_interests` | superseded by `deals`; left unused, then dropped in B4 after checking production holds no rows | B4 |
 

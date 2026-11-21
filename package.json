@@ -24,6 +24,7 @@
     "tts:pregenerate": "node --env-file-if-exists=.env.local --import tsx scripts/tts-pregenerate.ts"
   },
   "dependencies": {
+    "@clerk/nextjs": "7.9.26",
     "@vercel/blob": "2.8.2",
     "@vercel/functions": "^3.11.3",
     "drizzle-orm": "^0.45.4",

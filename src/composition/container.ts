@@ -37,6 +37,16 @@ import { refreshPrices } from "@/core/usecases/refreshPrices";
 import { deliverEarlyAccess } from "@/core/usecases/deliverEarlyAccess";
 import { requestEarlyAccess, type EarlyAccessInput } from "@/core/usecases/requestEarlyAccess";
 import { startSession } from "@/core/usecases/startSession";
+import { AesPhoneVault } from "@/adapters/crypto/aesPhoneVault";
+import { DrizzleConsentRepo } from "@/adapters/db/consentRepo";
+import { DrizzleProfileChoicesRepo } from "@/adapters/db/profileChoicesRepo";
+import { DrizzleBuyerRepo, DrizzlePartnerRepo } from "@/adapters/db/staffRepos";
+import { DrizzleUnitOfWork } from "@/adapters/db/unitOfWork";
+import type { BuyerProfileInput, PartnerProfileInput, StaffStatus } from "@/core/domain/staff";
+import type { PhoneVault } from "@/core/ports/phoneVault";
+import type { StaffIdentity } from "@/core/ports/staffIdentity";
+import { decideStaff, listStaffByStatus } from "@/core/usecases/reviewStaff";
+import { myStaffProfile, saveBuyerProfile, savePartnerProfile, type StaffProfileDeps, type StaffTx } from "@/core/usecases/staffProfiles";
 import { config } from "./config";
 import { EnvError, readEnv, requireEnv } from "./env";
 
@@ -243,6 +253,51 @@ const landingCompare = () =>
     { villageSlug: config.defaultVillageSlug },
   );
 
+/**
+ * The staff side (D48, docs/07 B1). Clerk is loaded only when a staff route asks who is signed in,
+ * so it never enters the farmer routes (CLAUDE.md rule 10).
+ */
+const staffIdentity: StaffIdentity = {
+  current: async () => new (await import("@/adapters/auth/clerkStaffIdentity")).ClerkStaffIdentity().current(),
+};
+const aesVault = lazy(() => new AesPhoneVault(requireEnv("PHONE_ENCRYPTION_KEY")));
+/** The key is read only when a number is sealed or read, so a signed-out visitor never needs it. */
+const phoneVault = (): PhoneVault => ({
+  seal: (phone) => aesVault().seal(phone),
+  hash: (phone) => aesVault().hash(phone),
+  open: (ciphertext) => aesVault().open(ciphertext),
+});
+const staffDeps = (): StaffProfileDeps => ({
+  identity: staffIdentity,
+  choices: new DrizzleProfileChoicesRepo(db()),
+  vault: phoneVault(),
+  buyers: new DrizzleBuyerRepo(db()),
+  partners: new DrizzlePartnerRepo(db()),
+  uow: new DrizzleUnitOfWork<StaffTx>(db(), (tx) => ({
+    buyers: new DrizzleBuyerRepo(tx),
+    partners: new DrizzlePartnerRepo(tx),
+    consents: new DrizzleConsentRepo(tx),
+  })),
+  ids: cryptoIds,
+  clock,
+});
+const reviewDeps = () => ({
+  identity: staffIdentity,
+  buyers: new DrizzleBuyerRepo(db()),
+  partners: new DrizzlePartnerRepo(db()),
+  vault: phoneVault(),
+  clock,
+  listLimit: config.staff.listLimit,
+});
+const staff = {
+  myProfile: () => myStaffProfile(staffDeps()),
+  saveBuyer: (input: BuyerProfileInput) => saveBuyerProfile(staffDeps(), input),
+  savePartner: (input: PartnerProfileInput) => savePartnerProfile(staffDeps(), input),
+  choices: () => new DrizzleProfileChoicesRepo(db()).lists(),
+  listByStatus: (status: StaffStatus) => listStaffByStatus(reviewDeps(), status),
+  decide: (input: Parameters<typeof decideStaff>[1]) => decideStaff(reviewDeps(), input),
+};
+
 /** A missing DATABASE_URL reports the database as unreachable instead of throwing. */
 const health = () => {
   let probe: DrizzleHealthProbe | null = null;
@@ -277,4 +332,5 @@ export const container = {
   speechToText,
   replySpeech,
   fixedAudio,
+  staff,
 };

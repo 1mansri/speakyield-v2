@@ -1,0 +1,433 @@
+/*
+ * The staff side: buyers, delivery partners and admins (D48, docs/07 B1). The site's grain identity
+ * (docs/10, D44) in its plainest form: the cobalt tarp, white text, maize for the one action and the
+ * chosen chips, chilli red only as the dot before an error. The same field, chip and button language
+ * as the landing page's early-access form. Everything is scoped to `.sp`, so none of it reaches /app.
+ */
+
+.sp-body {
+  margin: 0;
+  background: #1657d9;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sp {
+  --blue: #1657d9;
+  --blue-d: #0e3fa8;
+  --navy: #0a2a73;
+  --mz: #ffc42e;
+  --red: #e8372c;
+  --line: rgba(255, 255, 255, 0.8);
+  --soft: #eef3ff;
+  --pad: clamp(16px, 4vw, 48px);
+  --disp: var(--font-bakbak), "Akshar", system-ui, sans-serif;
+  --text: var(--font-akshar), "Noto Sans Devanagari", system-ui, sans-serif;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--blue);
+  color: #fff;
+  font: 500 18px/1.45 var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+.sp *,
+.sp *::before,
+.sp *::after {
+  box-sizing: border-box;
+}
+/* Base rules have no specificity (:where), so Clerk's own form inside .auth keeps its styles. */
+:where(.sp) :where(h1, h2, h3, p, ul, dl, dd, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+}
+:where(.sp) :where(ul) {
+  list-style: none;
+}
+:where(.sp) :where(fieldset) {
+  border: 0;
+  min-width: 0;
+}
+:where(.sp) :where(a) {
+  color: inherit;
+}
+:where(.sp) :where(button) {
+  font: inherit;
+  color: inherit;
+}
+.sp :not(.auth *):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.sp :is(button, a, [role="button"]) {
+  touch-action: manipulation;
+}
+
+/* ---------- frame ---------- */
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--pad) 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+.sp .sp-mark {
+  font: 400 24px/1 var(--disp);
+  color: var(--mz);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.sp-main {
+  flex: 1;
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: clamp(28px, 6vw, 56px) var(--pad) calc(48px + env(safe-area-inset-bottom, 0px));
+}
+.sp-main.wide {
+  width: min(1200px, 100%);
+}
+.sp-main.centre {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+.sp-main > h1 {
+  font: 400 clamp(32px, 5vw, 46px) / 1.2 var(--disp);
+  text-shadow: 0 2px 0 rgba(6, 29, 82, 0.4);
+  text-wrap: balance;
+}
+.sp .lead {
+  margin-top: 10px;
+  font: 500 19px/1.45 var(--text);
+  color: var(--soft);
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+/* ---------- role chooser ---------- */
+.sp .roles {
+  display: grid;
+  gap: 16px;
+  margin-top: 32px;
+}
+@media (min-width: 720px) {
+  .sp .roles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.sp .role {
+  display: grid;
+  gap: 6px;
+  min-height: 120px;
+  padding: 22px 22px 20px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  text-decoration: none;
+  transition:
+    background-color 0.18s linear,
+    transform 0.16s ease-out;
+}
+.sp .role strong {
+  font: 400 26px/1.2 var(--disp);
+  color: var(--mz);
+}
+.sp .role span {
+  color: var(--soft);
+}
+.sp .role:active {
+  transform: scale(0.985);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp .role:hover {
+    background: var(--blue-d);
+  }
+}
+
+/* ---------- status card ---------- */
+.sp .card {
+  margin-top: 28px;
+  padding: 22px;
+  border-radius: 10px;
+  background: var(--blue-d);
+  display: grid;
+  gap: 8px;
+}
+.sp .card h2 {
+  font: 700 22px/1.3 var(--text);
+  color: var(--mz);
+}
+.sp .card dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin-top: 8px;
+}
+.sp .card dt {
+  color: var(--soft);
+}
+.sp .card dd {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- form ---------- */
+.sp .f {
+  display: grid;
+  gap: 26px;
+  margin-top: 30px;
+}
+.sp .f .lb,
+.sp .f legend {
+  display: block;
+  font: 500 18px/1.3 var(--text);
+  color: var(--soft);
+  margin-bottom: 4px;
+}
+.sp .f legend {
+  margin-bottom: 10px;
+}
+.sp .f .hint {
+  font-size: 16px;
+  color: var(--soft);
+  margin-top: 6px;
+}
+.sp .f :is(input[type="text"], input[type="tel"], input[type="number"]) {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  color: #fff;
+  font: 600 22px/1.2 var(--text);
+  padding: 8px 0 10px;
+  caret-color: var(--mz);
+  transition:
+    border-color 0.2s linear,
+    box-shadow 0.2s linear;
+}
+.sp .f input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--mz);
+  box-shadow: 0 3px 0 var(--mz);
+}
+.sp .f [data-invalid] :is(input[type="text"], input[type="tel"], input[type="number"]) {
+  border-bottom-color: var(--mz);
+  border-bottom-style: dashed;
+}
+.sp .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sp .chip {
+  position: relative;
+  display: inline-flex;
+}
+.sp .chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sp .chip > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 17px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font: 600 18px/1.1 var(--text);
+  user-select: none;
+  transition:
+    background-color 0.18s linear,
+    color 0.18s linear,
+    border-color 0.18s linear,
+    transform 0.16s ease-out;
+}
+.sp .chip input:checked + span {
+  background: var(--mz);
+  border-color: var(--mz);
+  color: var(--navy);
+}
+.sp .chip input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.sp .chip input:active + span {
+  transform: scale(0.97);
+}
+.sp .agree {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+}
+.sp .agree p {
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.sp .tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+.sp .tick input {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--mz);
+  flex: none;
+}
+.sp .err {
+  font: 600 16px/1.3 var(--text);
+  margin-top: 8px;
+}
+.sp .err:not(:empty)::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 2px #fff;
+  margin-right: 9px;
+}
+
+/* ---------- buttons ---------- */
+.sp .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  background: var(--mz);
+  color: var(--navy);
+  font: 700 20px/1 var(--text);
+  text-decoration: none;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 4px 0 rgba(6, 29, 82, 0.42);
+  transition:
+    transform 0.16s ease-out,
+    box-shadow 0.16s ease-out;
+}
+.sp .btn:active {
+  transform: translateY(3px) scale(0.985);
+  box-shadow: 0 1px 0 rgba(6, 29, 82, 0.42);
+}
+.sp .btn[aria-busy="true"],
+.sp .btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.sp .f .btn {
+  justify-self: start;
+}
+.sp .btn.quiet {
+  background: transparent;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.sp .lnk {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: 600 18px/1 var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* ---------- admin ---------- */
+.sp .queues {
+  display: grid;
+  gap: 40px;
+  margin-top: 32px;
+}
+@media (min-width: 1024px) {
+  .sp .queues {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+.sp .queue h2 {
+  font: 700 22px/1.3 var(--text);
+  color: var(--mz);
+}
+.sp .queue > p {
+  margin-top: 12px;
+  color: var(--soft);
+}
+.sp .rows {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.sp .row {
+  padding: 18px;
+  border-radius: 10px;
+  background: var(--blue-d);
+  display: grid;
+  gap: 10px;
+}
+.sp .row h3 {
+  font: 700 20px/1.3 var(--text);
+  overflow-wrap: anywhere;
+}
+.sp .row dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  font-size: 16px;
+}
+.sp .row dt {
+  color: var(--soft);
+}
+.sp .row dd {
+  overflow-wrap: anywhere;
+}
+.sp .row .acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.sp .row .acts .btn {
+  min-height: 46px;
+  font-size: 18px;
+  padding: 0 20px;
+}
+
+/* ---------- Clerk's own forms ---------- */
+.sp .auth {
+  margin-top: 28px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp * {
+    transition: none !important;
+  }
+}

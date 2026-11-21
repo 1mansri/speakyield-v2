@@ -52,6 +52,19 @@ export const config = {
     batch: 20,
     maxAttempts: 8,
   },
+  /**
+   * The staff side: buyers, delivery partners and admins, signed in with Clerk (D48, docs/07 B1).
+   * Clerk's pages live at these paths; after signing in or up, everyone lands on `/join`, which
+   * sends them to their role's page or asks which role they are.
+   */
+  staff: {
+    signInPath: "/sign-in",
+    signUpPath: "/sign-up",
+    afterAuthPath: "/join",
+    afterSignOutPath: "/",
+    /** How many profiles of each kind the admin's approval list shows. */
+    listLimit: 50,
+  },
   session: {
     cookieName: "sy_session",
     maxAgeSeconds: 60 * 60 * 24 * 180,

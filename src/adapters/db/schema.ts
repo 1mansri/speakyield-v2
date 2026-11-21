@@ -172,19 +172,77 @@ export const prices = pgTable(
 
 // --- People --------------------------------------------------------------------------------
 
-export const buyers = pgTable("buyers", {
-  id: uuid().primaryKey(),
-  clerkUserId: text().notNull().unique(),
-  name: text().notNull(),
-  town: text().notNull(),
-  phone: text().notNull(),
-  crops: smallint().array().notNull().default(sql`'{}'::smallint[]`),
-  gstin: text(),
-  status: buyerStatus().notNull().default("pending"),
-  approvedBy: text(),
-  approvedAt: timestamp({ withTimezone: true }),
-  createdAt: createdAt(),
-});
+export const buyers = pgTable(
+  "buyers",
+  {
+    id: uuid().primaryKey(),
+    clerkUserId: text().notNull().unique(),
+    /** The business name (D48 d). */
+    name: text().notNull(),
+    town: text().notNull(),
+    /** AES-GCM ciphertext (docs/06); the agent calls this number (D49 e). */
+    phone: text().notNull(),
+    /** Keyed hash of the number, so a caller's number finds the buyer (D49 d). */
+    phoneHash: text().notNull().unique(),
+    crops: smallint().array().notNull().default(sql`'{}'::smallint[]`),
+    gstin: text(),
+    /** Where the crop goes; `market_distances` gives the road distance from each village (docs/04 Part B). */
+    receivingMarketId: smallint()
+      .notNull()
+      .references(() => markets.id),
+    status: buyerStatus().notNull().default("pending"),
+    approvedBy: text(),
+    approvedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("buyers_status_created_idx").on(t.status, t.createdAt)],
+);
+
+export const vehicle = pgEnum("vehicle", ["motorcycle", "e_rickshaw", "auto", "pickup", "tractor", "truck"]);
+
+/** Delivery partners (D48 h): sign up on the website, approved by an admin; none are seeded. */
+export const deliveryPartners = pgTable(
+  "delivery_partners",
+  {
+    id: uuid().primaryKey(),
+    clerkUserId: text().notNull().unique(),
+    name: text().notNull(),
+    /** AES-GCM ciphertext (docs/06). */
+    phone: text().notNull(),
+    phoneHash: text().notNull().unique(),
+    vehicle: vehicle().notNull(),
+    capacityKg: integer().notNull(),
+    serviceVillageIds: smallint().array().notNull(),
+    status: buyerStatus().notNull().default("pending"),
+    approvedBy: text(),
+    approvedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("delivery_partners_status_created_idx").on(t.status, t.createdAt),
+    check("delivery_partners_capacity_range", sql`${t.capacityKg} between 50 and 20000`),
+  ],
+);
+
+export const consentSubject = pgEnum("consent_subject", ["farmer", "buyer", "partner"]);
+
+/**
+ * Agreements to a notice (D48 c), kept apart from transcripts (purged after 30 days) so the proof
+ * of consent outlives them. One row per subject and notice version.
+ */
+export const consents = pgTable(
+  "consents",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    subjectKind: consentSubject().notNull(),
+    subjectId: uuid().notNull(),
+    noticeVersion: text().notNull(),
+    channel: channel().notNull(),
+    callInteractionId: text(),
+    givenAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [unique("consents_subject_notice").on(t.subjectKind, t.subjectId, t.noticeVersion)],
+);
 
 export const farmers = pgTable("farmers", {
   id: uuid().primaryKey(),
