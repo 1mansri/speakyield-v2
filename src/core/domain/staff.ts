@@ -39,6 +39,8 @@ export interface BuyerProfile {
   cropIds: number[];
   gstin: string | null;
   receivingMarketId: number;
+  /** Available buyers are called by the agent about a sale; unavailable ones only notified (D48 f). */
+  available: boolean;
   status: StaffStatus;
   createdAt: string;
 }
@@ -86,7 +88,7 @@ export type PartnerField = "name" | "phone" | "vehicle" | "capacityKg" | "servic
 
 export type Checked<T, F> = { ok: true; value: T } | { ok: false; fields: F[] };
 
-export type CheckedBuyer = Omit<BuyerProfile, "id" | "userId" | "status" | "createdAt">;
+export type CheckedBuyer = Omit<BuyerProfile, "id" | "userId" | "status" | "createdAt" | "available">;
 export type CheckedPartner = Omit<PartnerProfile, "id" | "userId" | "status" | "createdAt">;
 
 const isVehicle = (v: string): v is Vehicle => (VEHICLES as readonly string[]).includes(v);

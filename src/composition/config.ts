@@ -109,6 +109,8 @@ export const config = {
     pricesHourlyCron: "TZ=Asia/Kolkata 30 9-21 * * *",
     /** Early-access emails go out within ten minutes of the form being sent (D44). */
     earlyAccessCron: "*/10 * * * *",
+    /** Buyer offers past their time are marked expired (housekeeping, B2). */
+    offersExpireCron: "*/15 * * * *",
     /**
      * After the refresh, price sentences are spoken ahead for today and tomorrow: the refresh runs in
      * the evening, so tomorrow's farmers hear the same prices as "कल" until the next one.

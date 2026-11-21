@@ -28,7 +28,7 @@ describe("handleTapTurn: ask_price", () => {
     const { tap, recorded } = setupTurns();
     const result = await handleTapTurn(tap, ask);
     expect(result.status === "ok" && "trace" in result.response).toBe(false);
-    expect(recorded[0]?.trace.map((s) => s.step)).toEqual(["tap", "price lookup", "reply template", "speech", "total"]);
+    expect(recorded[0]?.trace.map((s) => s.step)).toEqual(["tap", "price lookup", "offer lookup", "reply template", "speech", "total"]);
     expect(JSON.stringify(recorded[0]?.response)).not.toContain("price lookup");
   });
 
@@ -46,6 +46,42 @@ describe("handleTapTurn: ask_price", () => {
     if (first.status === "ok" && again.status === "ok") expect(again.response).toEqual(first.response);
     expect(recorded).toHaveLength(1);
     expect(spoken).toHaveLength(1);
+  });
+
+  it("says the best live buyer offer first, beside the mandi price, and traces the lookup (B2)", async () => {
+    const offer = {
+      id: "o1",
+      buyerId: "b1",
+      buyerName: "राम ट्रेडर्स",
+      cropId: 1,
+      pricePaisePerQtl: 240_000,
+      deductions: [],
+      minKg: 100,
+      maxKg: 5_000,
+      pickupVillageIds: [1],
+      buyerCollects: false,
+      createdAt: "2026-11-15T05:12:00.000Z",
+      validUntil: "2026-11-15T13:00:00.000Z",
+      status: "live" as const,
+      setVia: "web" as const,
+    };
+    const { tap, recorded } = setupTurns({ offers: { parwal: [offer] } });
+    const result = await handleTapTurn(tap, ask);
+    if (result.status !== "ok") throw new Error("expected ok");
+    expect(result.response.speech.text.startsWith("राम ट्रेडर्स आज सुबह दस बजकर बयालीस मिनट से परवल चौबीस रुपये किलो पर ख़रीद रहे हैं.")).toBe(true);
+    expect(result.response.speech.text).toContain("समस्तीपुर मंडी में कल परवल का भाव बीस रुपये किलो");
+    expect(result.response.card).toMatchObject({ kind: "price", offer: { buyerName: "राम ट्रेडर्स", sourceLabelHi: "ख़रीदार का भाव" } });
+    expect(recorded[0]?.trace.some((s) => s.step === "offer lookup" && s.detail?.startsWith("1 live"))).toBe(true);
+  });
+
+  it("still says the mandi price when the offers cannot be read", async () => {
+    const { tap, recorded } = setupTurns();
+    tap.offers.liveForVillage = async () => {
+      throw new Error("offers table missing");
+    };
+    const result = await handleTapTurn(tap, ask);
+    expect(result.status === "ok" && result.response.card).toMatchObject({ kind: "price", market: { slug: "samastipur" } });
+    expect(recorded[0]?.trace.find((s) => s.step === "offer lookup")?.detail).toBe("failed: mandi price only");
   });
 
   it("says there is no price when no real price exists", async () => {

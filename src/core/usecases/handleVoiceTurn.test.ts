@@ -23,7 +23,7 @@ describe("handleVoiceTurn", () => {
       outcome: "price",
     });
     expect(Object.keys(recorded[0]!.timings).sort()).toEqual(["db", "parse", "stt", "total", "tts"]);
-    expect(recorded[0]!.trace.map((s) => s.step)).toEqual(["audio", "transcript", "understood", "price lookup", "reply template", "speech", "total"]);
+    expect(recorded[0]!.trace.map((s) => s.step)).toEqual(["audio", "transcript", "understood", "price lookup", "offer lookup", "reply template", "speech", "total"]);
   });
 
   it("tells the recogniser which crop names to expect", async () => {

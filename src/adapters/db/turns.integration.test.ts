@@ -10,6 +10,7 @@ import { CachedTts } from "../tts/cachedTts";
 import { InMemoryTts } from "../tts/inMemoryTts";
 import { DrizzleCropCatalog } from "./catalogRepo";
 import { CachedCropLexicon, DrizzleCropLexicon } from "./cropLexiconRepo";
+import { DrizzleOfferRepo } from "./offerRepo";
 import { DrizzlePriceQuoteRepo } from "./priceQuoteRepo";
 import type { QueryCounter } from "./queryCounter";
 import { cropAliases, prices, sessions as sessionsTable, turns } from "./schema";
@@ -26,8 +27,9 @@ import { eq } from "drizzle-orm";
  * cache lookup and (first time only) its insert, and the one statement that records the turn.
  * A voice turn adds the crop lexicon, which is cached in memory after the first read.
  */
-const TURN_STATEMENT_BUDGET = 6;
-const COLD_VOICE_TURN_BUDGET = 7;
+// 7 since B2: the buyers' offers are read beside the mandi price (one more statement, run at the same time).
+const TURN_STATEMENT_BUDGET = 7;
+const COLD_VOICE_TURN_BUDGET = 8;
 
 let db: Db;
 let counter: QueryCounter;
@@ -58,6 +60,7 @@ beforeAll(async () => {
   tap = {
     sessions,
     quotes: new DrizzlePriceQuoteRepo(db),
+    offers: new DrizzleOfferRepo(db),
     catalog: new DrizzleCropCatalog(db),
     turns: new DrizzleTurnRepo(db),
     speech: new CachedTts(new InMemoryTts(), new InMemoryAudioStore(), new DrizzleTtsCacheRepo(db)),

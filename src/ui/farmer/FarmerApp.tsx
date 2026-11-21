@@ -15,6 +15,7 @@ import { AskAgainGlyph, BackGlyph, CloseGlyph, CropsGlyph, NoMicGlyph, NoSignalG
 import { Said } from "./call/Said";
 import { CropTile } from "./components/CropTile";
 import { MicDock, type MicState } from "./components/MicDock";
+import { OfferSaid } from "./components/OfferSaid";
 import { PriceAnswer } from "./components/PriceAnswer";
 import { chromeIntentUrl, isAndroid, isInAppBrowser } from "./inAppBrowser";
 import { WidePane } from "./layout/WidePane";
@@ -420,11 +421,17 @@ export function FarmerApp({ crops, voiceAvailable }: { crops: Crop[]; voiceAvail
             listeningFeed
           ) : (
             <div className="fa-feed">
-              {messageCard || hintCard || askingCard || (
-                <Said who="you" className="fa-said-asked">
-                  {view.asked}
-                </Said>
-              )}
+              {/* A buyer's offer takes the place of "you asked": the freshest price, and the screen stays one screen. */}
+              {messageCard ||
+                hintCard ||
+                askingCard ||
+                (view.card.offer ? (
+                  <OfferSaid offer={view.card.offer} />
+                ) : (
+                  <Said who="you" className="fa-said-asked">
+                    {view.asked}
+                  </Said>
+                ))}
               <PriceAnswer card={view.card} speaking={speaking} />
             </div>
           )}

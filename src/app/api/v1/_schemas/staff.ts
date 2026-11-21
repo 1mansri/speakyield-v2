@@ -27,3 +27,19 @@ export const partnerProfileBody = z.object({
 export const staffStatusQuery = z.enum(["pending", "approved", "blocked"]).catch("pending");
 export const staffKindParam = z.enum(["buyers", "partners"]);
 export const decisionParam = z.enum(["approve", "block"]);
+
+/** A buyer's offer (B2). Money arrives as integer paise per quintal; core checks the meaning. */
+export const offerBody = z.object({
+  cropId: z.number().int().nonnegative(),
+  pricePaisePerQtl: z.number(),
+  deductions: z
+    .array(z.object({ labelHi: z.string().max(80), kind: z.enum(["paise_per_qtl", "bps"]), amount: z.number() }))
+    .max(20),
+  minKg: z.number(),
+  maxKg: z.number(),
+  pickupVillageIds: z.array(z.number().int().positive()).max(100),
+  buyerCollects: z.boolean(),
+  validFor: z.string().max(10),
+});
+
+export const availabilityBody = z.object({ available: z.boolean() });

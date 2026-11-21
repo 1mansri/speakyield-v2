@@ -37,7 +37,7 @@ Acceptance
 ## B2 · Buyer offers
 
 Tasks
-1. Migration: `offers`, `pending_confirmations`; `buyers.available`.
+1. Migration: `offers`; `buyers.available`. (`pending_confirmations` moved to B3, the first phase that uses it.)
 2. `core`: offer validation (deductions, quantity range, validity no later than midnight), `rankOffers` and money in hand (`04` Part B), table-driven tests including the deck's example still passing for mandi prices.
 3. `/buyer`: offers list, set or change an offer (price, deductions, quantity range, pickup villages, buyer collects, validity), withdraw, and the availability switch; each change a new row (`04`). Live refresh within 3 s.
 4. `/app` price reply: the best live offer for the farmer's village beside the freshest mandi price, each with its source (rule 4); new `core/replies` templates; the tap path unchanged.

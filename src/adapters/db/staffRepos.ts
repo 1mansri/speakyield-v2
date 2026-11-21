@@ -38,6 +38,7 @@ const toBuyer = (r: BuyerRow): StoredBuyer => ({
   cropIds: r.crops,
   gstin: r.gstin,
   receivingMarketId: r.receivingMarketId,
+  available: r.available,
   status: r.status as StaffStatus,
   createdAt: r.createdAt.toISOString(),
 });
@@ -56,6 +57,15 @@ const toPartner = (r: PartnerRow): StoredPartner => ({
 
 export class DrizzleBuyerRepo implements BuyerRepo {
   constructor(private readonly db: Db) {}
+
+  async setAvailability(userId: string, available: boolean, at: string): Promise<boolean> {
+    const rows = await this.db
+      .update(buyers)
+      .set({ available, availableChangedAt: new Date(at) })
+      .where(eq(buyers.clerkUserId, userId))
+      .returning({ id: buyers.id });
+    return rows.length > 0;
+  }
 
   async byUser(userId: string): Promise<StoredBuyer | null> {
     const [row] = await this.db.select().from(buyers).where(eq(buyers.clerkUserId, userId)).limit(1);

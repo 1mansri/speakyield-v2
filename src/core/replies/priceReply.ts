@@ -1,6 +1,9 @@
 import { daysBetween, type IsoDate } from "../domain/dates";
+import type { VillageOffer } from "../ports/offerRepo";
 import type { CropInfo, PriceQuote } from "../ports/priceQuoteRepo";
+import { renderOffer } from "./offerReply";
 import { daysAgoSpoken, hindiNumberWords } from "./hindiNumber";
+import { rupeesSpoken, rupeesText } from "./rupees";
 import type { Card } from "./turnResponse";
 
 /**
@@ -28,34 +31,27 @@ export function dateLabelHi(ageDays: number): string {
   return `${ageDays} दिन पहले`;
 }
 
-/**
- * Whole rupees, as a farmer says a price: 2083 paise → "21". Below one rupee the paise are kept
- * ("0.5"), so a real price never reads as zero. The exact paise stay in the card's data.
- */
-export function rupeesText(paise: number): string {
-  if (paise < 100) return String(Number((paise / 100).toFixed(2)));
-  return String(Math.round(paise / 100));
-}
-
-/** The same amount for speech: "इक्कीस रुपये", or "पचास पैसे" below one rupee. */
-export function rupeesSpoken(paise: number): string {
-  if (paise < 100) return `${hindiNumberWords(Math.round(paise))} पैसे`;
-  return `${hindiNumberWords(Math.round(paise / 100))} रुपये`;
-}
+export { rupeesSpoken, rupeesText };
 
 export function renderPrice(input: {
   crop: CropInfo;
   quote: PriceQuote | null;
   today: IsoDate;
   staleAfterDays: number;
+  /** The best live buyer offer for the village (B2): said first, because it is the freshest price. */
+  offer?: VillageOffer | null;
 }): { speech: string; card: Card } {
   const { crop, quote, today, staleAfterDays } = input;
   const cropRef = { slug: crop.slug, nameHi: crop.nameHi };
+  const offer = input.offer ? renderOffer(crop, input.offer) : null;
+  const offerFields = offer ? { offer: offer.line } : {};
 
   if (!quote) {
     return {
-      speech: `${crop.nameHi} का भाव अभी उपलब्ध नहीं है. किसी मंडी से इसका सही भाव हमारे पास नहीं आया है.`,
-      card: { kind: "no_price", crop: cropRef },
+      speech: offer
+        ? `${offer.speech} ${crop.nameHi} का मंडी भाव अभी उपलब्ध नहीं है.`
+        : `${crop.nameHi} का भाव अभी उपलब्ध नहीं है. किसी मंडी से इसका सही भाव हमारे पास नहीं आया है.`,
+      card: { kind: "no_price", crop: cropRef, ...offerFields },
     };
   }
 
@@ -71,8 +67,9 @@ export function renderPrice(input: {
   if (stale) sentences.push(`यह भाव ${hindiNumberWords(ageDays)} दिन पुराना है.`);
 
   return {
-    speech: sentences.join(" "),
+    speech: offer ? `${offer.speech} ${sentences.join(" ")}` : sentences.join(" "),
     card: {
+      ...offerFields,
       kind: "price",
       crop: cropRef,
       unit: crop.unitDisplay,

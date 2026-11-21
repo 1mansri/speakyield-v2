@@ -39,3 +39,8 @@ export function saveResponse<P, F>(result: SaveResult<P, F>) {
       return apiError("SIGN_IN_REQUIRED");
   }
 }
+
+/** The offer use cases' shared refusals: signed out, not a buyer, or not approved yet. */
+export function gateResponse(kind: "signed_out" | "not_buyer" | "not_approved") {
+  return kind === "signed_out" ? apiError("SIGN_IN_REQUIRED") : apiError("FORBIDDEN");
+}

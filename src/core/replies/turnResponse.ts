@@ -25,12 +25,41 @@ export interface PriceCard {
   staleLabelHi: string | null;
   source: PriceSourceKind;
   sourceLabelHi: string;
+  /** The best live buyer offer for this village, beside the mandi price (B2); null or absent when none. Added in v1, optional. */
+  offer?: OfferLine | null;
+}
+
+/**
+ * A buyer's live offer (D48 e). Rule 4 for an offer: the buyer's name, the time it was set and
+ * "ख़रीदार का भाव". Amounts per the crop's unit, in paise, with whole-rupee text as on the price.
+ */
+export interface OfferLine {
+  buyerName: string;
+  unit: "kg" | "quintal";
+  unitHi: string;
+  pricePaise: number;
+  priceText: string;
+  /** What the farmer keeps after the buyer's listed deductions (before any delivery charge). */
+  netPaise: number;
+  netText: string;
+  /** Each listed deduction as shown: "कमीशन" · "2%", "पल्लेदारी" · "₹5 क्विंटल". */
+  deductions: { labelHi: string; text: string }[];
+  setAt: string;
+  /** "आज सुबह 10:42 बजे". */
+  setAtLabelHi: string;
+  validUntil: string;
+  /** "शाम 6:30 बजे तक". */
+  validUntilLabelHi: string;
+  sourceLabelHi: string;
+  buyerCollects: boolean;
 }
 
 /** No real price exists: the app says so and never shows a sample (CLAUDE.md rule 4). */
 export interface NoPriceCard {
   kind: "no_price";
   crop: { slug: string; nameHi: string };
+  /** A buyer may offer a price where no mandi reports one (B2). */
+  offer?: OfferLine | null;
 }
 
 /** Why the farmer is being asked to choose a crop. */

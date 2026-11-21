@@ -190,12 +190,54 @@ export const buyers = pgTable(
     receivingMarketId: smallint()
       .notNull()
       .references(() => markets.id),
+    /** Available buyers are called by the agent about a sale; unavailable ones only notified (D48 f). */
+    available: boolean().notNull().default(false),
+    availableChangedAt: timestamp({ withTimezone: true }),
     status: buyerStatus().notNull().default("pending"),
     approvedBy: text(),
     approvedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("buyers_status_created_idx").on(t.status, t.createdAt)],
+);
+
+export const offerStatus = pgEnum("offer_status", ["live", "replaced", "withdrawn", "expired"]);
+
+export type DeductionRow = { labelHi: string; kind: "paise_per_qtl" | "bps"; amount: number };
+
+/**
+ * Buyers' offers (D48 e, docs/04 Part B). A change is a new row and the old one is marked replaced,
+ * so history is complete and a deal points to the exact terms; one live row per buyer and crop.
+ */
+export const offers = pgTable(
+  "offers",
+  {
+    id: uuid().primaryKey(),
+    buyerId: uuid()
+      .notNull()
+      .references(() => buyers.id),
+    cropId: smallint()
+      .notNull()
+      .references(() => crops.id),
+    pricePaisePerQtl: integer().notNull(),
+    deductions: jsonb().$type<DeductionRow[]>().notNull().default([]),
+    minKg: integer().notNull(),
+    maxKg: integer().notNull(),
+    pickupVillageIds: smallint().array().notNull(),
+    buyerCollects: boolean().notNull(),
+    validUntil: timestamp({ withTimezone: true }).notNull(),
+    status: offerStatus().notNull().default("live"),
+    setVia: text().notNull(),
+    setCallInteractionId: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("offers_one_live_per_buyer_crop").on(t.buyerId, t.cropId).where(sql`${t.status} = 'live'`),
+    index("offers_crop_status_valid_idx").on(t.cropId, t.status, t.validUntil),
+    check("offers_price_positive", sql`${t.pricePaisePerQtl} > 0`),
+    check("offers_quantity_range", sql`${t.minKg} > 0 and ${t.minKg} <= ${t.maxKg}`),
+    check("offers_set_via", sql`${t.setVia} in ('web', 'call')`),
+  ],
 );
 
 export const vehicle = pgEnum("vehicle", ["motorcycle", "e_rickshaw", "auto", "pickup", "tractor", "truck"]);

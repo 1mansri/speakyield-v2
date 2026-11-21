@@ -1,4 +1,5 @@
 import type { AudioClip } from "../../domain/audio";
+import type { VillageOffer } from "../../ports/offerRepo";
 import type { PriceQuote } from "../../ports/priceQuoteRepo";
 import type { ReplySpeech } from "../../ports/replySpeech";
 import type { SessionRecord } from "../../ports/sessionRepo";
@@ -44,7 +45,9 @@ export class ScriptedStt implements SpeechToText {
   }
 }
 
-export function setupTurns(opts: { quotes?: Record<string, PriceQuote | null>; speech?: ReplySpeech | null; stt?: SpeechToText | null } = {}) {
+export function setupTurns(
+  opts: { quotes?: Record<string, PriceQuote | null>; offers?: Record<string, VillageOffer[]>; speech?: ReplySpeech | null; stt?: SpeechToText | null } = {},
+) {
   const sessions = new Map<string, SessionRecord>([["s1", { id: "s1", channel: "web", villageId: 1, state: {} }]]);
   const recorded: TurnRecord[] = [];
   const lookups: string[] = [];
@@ -65,6 +68,17 @@ export function setupTurns(opts: { quotes?: Record<string, PriceQuote | null>; s
     sessions: {
       create: async () => ({ id: "x", channel: "web", villageId: null, state: {} }),
       find: async (id) => (sessions.has(id) ? structuredClone(sessions.get(id)!) : null),
+    },
+    // No buyer offers unless a test sets some (B2).
+    offers: {
+      liveForBuyer: async () => [],
+      retireLive: async () => undefined,
+      insert: async () => {
+        throw new Error("not used in turn tests");
+      },
+      withdraw: async () => false,
+      liveForVillage: async (slug) => structuredClone(opts.offers?.[slug] ?? []),
+      expire: async () => 0,
     },
     quotes: {
       latestForVillage: async (slug, _village, asOf) => {

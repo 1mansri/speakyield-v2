@@ -5,6 +5,8 @@ import { step } from "../dialogue/step";
 import type { Clock } from "../ports/clock";
 import type { CropCatalog } from "../ports/cropCatalog";
 import type { IdGenerator } from "../ports/idGenerator";
+import { bestOffer } from "../domain/offer";
+import type { OfferRepo } from "../ports/offerRepo";
 import type { PriceQuoteRepo } from "../ports/priceQuoteRepo";
 import type { ReplySpeech } from "../ports/replySpeech";
 import type { SessionRecord } from "../ports/sessionRepo";
@@ -22,6 +24,8 @@ import type { Intent } from "../understanding/intent";
 
 export interface PipelineDeps {
   quotes: PriceQuoteRepo;
+  /** Buyers' live offers (B2), said beside the mandi price. */
+  offers: OfferRepo;
   catalog: CropCatalog;
   turns: TurnRepo;
   /** Null when speech is switched off (no key): replies come back with `audioUrl: null`. */
@@ -56,10 +60,18 @@ const runners: { [K in Effect["kind"]]: Runner<K> } = {
   ShowPrice: async (effect, session, deps) => {
     const started = deps.clock.now().getTime();
     const today = istDate(deps.clock.now());
-    const found = await deps.quotes.latestForVillage(effect.crop, session.villageId, today);
+    // The mandi price and the buyers' offers at once: two statements, one round trip of waiting.
+    const [found, villageOffers] = await Promise.all([
+      deps.quotes.latestForVillage(effect.crop, session.villageId, today),
+      // Offers are extra: if they cannot be read, the farmer still hears the mandi price (rule 5).
+      session.villageId === null
+        ? Promise.resolve([])
+        : deps.offers.liveForVillage(effect.crop, session.villageId, deps.clock.now().toISOString()).catch(() => null),
+    ]);
     const dbMs = ms(deps, started);
     if (!found) return "unknown_crop";
-    const { speech, card } = renderPrice({ crop: found.crop, quote: found.quote, today, staleAfterDays: deps.staleAfterDays });
+    const offer = villageOffers ? bestOffer(villageOffers) : null;
+    const { speech, card } = renderPrice({ crop: found.crop, quote: found.quote, today, staleAfterDays: deps.staleAfterDays, offer });
     const q = found.quote;
     return {
       screen: "price",
@@ -70,6 +82,7 @@ const runners: { [K in Effect["kind"]]: Runner<K> } = {
       dbMs,
       trace: [
         { step: "price lookup", ms: dbMs, detail: q ? `${q.market.slug} · ₹${q.modalPaisePerQtl / 100}/qtl · ${q.priceDate} · ${q.source}` : `${found.crop.slug}: no real price` },
+        { step: "offer lookup", ms: dbMs, detail: !villageOffers ? "failed: mandi price only" : offer ? `${villageOffers.length} live · best ₹${offer.pricePaisePerQtl / 100}/qtl · set ${offer.createdAt}` : `${villageOffers.length} live` },
         { step: "reply template", ms: 0, detail: q ? (card.kind === "price" && card.stale ? "price (stale)" : "price") : "no price" },
       ],
     };

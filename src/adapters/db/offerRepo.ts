@@ -1,0 +1,101 @@
+import { and, desc, eq, gt, lte, sql } from "drizzle-orm";
+import type { Offer, OfferStatus } from "@/core/domain/offer";
+import type { OfferRepo, OfferWrite, VillageOffer } from "@/core/ports/offerRepo";
+import { buyers, crops, offers } from "./schema";
+import type { Db } from "./types";
+
+type Row = typeof offers.$inferSelect;
+
+const toOffer = (r: Row): Offer => ({
+  id: r.id,
+  buyerId: r.buyerId,
+  cropId: r.cropId,
+  pricePaisePerQtl: r.pricePaisePerQtl,
+  deductions: r.deductions,
+  minKg: r.minKg,
+  maxKg: r.maxKg,
+  pickupVillageIds: r.pickupVillageIds,
+  buyerCollects: r.buyerCollects,
+  validUntil: r.validUntil.toISOString(),
+  status: r.status as OfferStatus,
+  setVia: r.setVia === "call" ? "call" : "web",
+  createdAt: r.createdAt.toISOString(),
+});
+
+/** Buyers' offers (docs/04 Part B, B2); one statement per method. */
+export class DrizzleOfferRepo implements OfferRepo {
+  constructor(private readonly db: Db) {}
+
+  async liveForBuyer(buyerId: string, now: string): Promise<Offer[]> {
+    const rows = await this.db
+      .select()
+      .from(offers)
+      .where(and(eq(offers.buyerId, buyerId), eq(offers.status, "live"), gt(offers.validUntil, new Date(now))))
+      .orderBy(desc(offers.createdAt));
+    return rows.map(toOffer);
+  }
+
+  async retireLive(buyerId: string, cropId: number): Promise<void> {
+    await this.db
+      .update(offers)
+      .set({ status: "replaced" })
+      .where(and(eq(offers.buyerId, buyerId), eq(offers.cropId, cropId), eq(offers.status, "live")));
+  }
+
+  async insert(o: OfferWrite): Promise<Offer> {
+    const [row] = await this.db
+      .insert(offers)
+      .values({
+        id: o.id,
+        buyerId: o.buyerId,
+        cropId: o.cropId,
+        pricePaisePerQtl: o.pricePaisePerQtl,
+        deductions: o.deductions,
+        minKg: o.minKg,
+        maxKg: o.maxKg,
+        pickupVillageIds: o.pickupVillageIds,
+        buyerCollects: o.buyerCollects,
+        validUntil: new Date(o.validUntil),
+        setVia: o.setVia,
+        createdAt: new Date(o.createdAt),
+      })
+      .returning();
+    return toOffer(row!);
+  }
+
+  async withdraw(buyerId: string, offerId: string): Promise<boolean> {
+    const rows = await this.db
+      .update(offers)
+      .set({ status: "withdrawn" })
+      .where(and(eq(offers.id, offerId), eq(offers.buyerId, buyerId), eq(offers.status, "live")))
+      .returning({ id: offers.id });
+    return rows.length > 0;
+  }
+
+  async liveForVillage(cropSlug: string, villageId: number, now: string): Promise<VillageOffer[]> {
+    const rows = await this.db
+      .select({ offer: offers, buyerName: buyers.name })
+      .from(offers)
+      .innerJoin(buyers, eq(buyers.id, offers.buyerId))
+      .innerJoin(crops, eq(crops.id, offers.cropId))
+      .where(
+        and(
+          eq(crops.slug, cropSlug),
+          eq(offers.status, "live"),
+          gt(offers.validUntil, new Date(now)),
+          eq(buyers.status, "approved"),
+          sql`${villageId} = any(${offers.pickupVillageIds})`,
+        ),
+      );
+    return rows.map((r) => ({ ...toOffer(r.offer), buyerName: r.buyerName }));
+  }
+
+  async expire(now: string): Promise<number> {
+    const rows = await this.db
+      .update(offers)
+      .set({ status: "expired" })
+      .where(and(eq(offers.status, "live"), lte(offers.validUntil, new Date(now))))
+      .returning({ id: offers.id });
+    return rows.length;
+  }
+}

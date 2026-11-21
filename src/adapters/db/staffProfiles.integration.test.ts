@@ -52,8 +52,8 @@ const worlds: Record<string, () => Promise<World>> = {
     const consents = new InMemoryConsentRepo();
     const choices: ProfileChoicesRepo = new InMemoryProfileChoicesRepo({
       crops: [
-        { id: 1, slug: "crop-a", nameHi: "अ", nameEn: "A" },
-        { id: 2, slug: "crop-b", nameHi: "ब", nameEn: "B" },
+        { id: 1, slug: "crop-a", nameHi: "अ", nameEn: "A", unitDisplay: "kg" as const },
+        { id: 2, slug: "crop-b", nameHi: "ब", nameEn: "B", unitDisplay: "quintal" as const },
       ],
       markets: [1, 2, 3].map((id) => ({ id, nameHi: "म", nameEn: "M", district: "D" })),
       villages: [1, 2].map((id) => ({ id, nameHi: "ग", district: "D" })),

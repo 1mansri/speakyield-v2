@@ -45,8 +45,8 @@ const harnesses: Record<string, () => Promise<Harness>> = {
       consents: consentRepo,
       choices: new InMemoryProfileChoicesRepo({
         crops: [
-          { id: 1, slug: "crop-a", nameHi: "फ़सल अ", nameEn: "Crop A" },
-          { id: 2, slug: "crop-b", nameHi: "फ़सल ब", nameEn: "Crop B" },
+          { id: 1, slug: "crop-a", nameHi: "फ़सल अ", nameEn: "Crop A", unitDisplay: "kg" },
+          { id: 2, slug: "crop-b", nameHi: "फ़सल ब", nameEn: "Crop B", unitDisplay: "quintal" },
         ],
         markets: [
           { id: 1, nameHi: "पास", nameEn: "Near", district: "D1" },
@@ -102,6 +102,7 @@ describe.each(Object.entries(harnesses))("staff stores contract: %s", (_name, ma
       cropIds: [ref.cropA],
       gstin: null,
       receivingMarketId: ref.near,
+      available: false,
       status: "pending",
       createdAt: "2026-11-21T06:00:00.000Z",
     });
@@ -192,7 +193,7 @@ describe.each(Object.entries(harnesses))("staff stores contract: %s", (_name, ma
     const lists = await choices.lists();
     if (queries) expect(queries() - before).toBe(1);
     expect(lists.crops.map((c) => c.id)).toEqual([ref.cropA, ref.cropB]);
-    expect(lists.crops[0]).toEqual({ id: ref.cropA, slug: "crop-a", nameHi: "फ़सल अ", nameEn: "Crop A" });
+    expect(lists.crops[0]).toEqual({ id: ref.cropA, slug: "crop-a", nameHi: "फ़सल अ", nameEn: "Crop A", unitDisplay: "kg" });
     expect(lists.markets.map((m) => m.id)).toEqual([ref.near, ref.far, ref.haat]);
     expect(lists.markets[1]).toEqual({ id: ref.far, nameHi: "दूर (ज़िला)", nameEn: "Far", district: "D2" });
     expect(lists.villages).toEqual([

@@ -13,9 +13,9 @@ type Row<S> = { stored: S; phoneHash: string };
 class InMemoryStaffStore<S extends Base, W extends { id: string; userId: string; createdAt: string; phone: SealedPhone; status?: "pending" }>
   implements StaffRepo<S, W>, Snapshottable
 {
-  private rows = new Map<string, Row<S>>();
+  protected rows = new Map<string, Row<S>>();
 
-  constructor(private readonly toStored: (w: W, status: StaffStatus) => S) {}
+  constructor(private readonly toStored: (w: W, status: StaffStatus, existing: S | undefined) => S) {}
 
   snapshot(): () => void {
     const copy = new Map([...this.rows].map(([k, v]) => [k, structuredClone(v)]));
@@ -37,7 +37,7 @@ class InMemoryStaffStore<S extends Base, W extends { id: string; userId: string;
     const clash = [...this.rows.values()].find((r) => r.phoneHash === w.phone.hash && r.stored.userId !== w.userId);
     if (clash) throw new PhoneTakenError();
     const existing = this.rows.get(w.userId)?.stored;
-    const next = this.toStored(w, w.status ?? existing?.status ?? "pending");
+    const next = this.toStored(w, w.status ?? existing?.status ?? "pending", existing);
     const stored = existing ? { ...next, id: existing.id, createdAt: existing.createdAt } : next;
     this.rows.set(w.userId, { stored, phoneHash: w.phone.hash });
     return structuredClone(stored);
@@ -62,7 +62,19 @@ class InMemoryStaffStore<S extends Base, W extends { id: string; userId: string;
 
 export class InMemoryBuyerRepo extends InMemoryStaffStore<StoredBuyer, BuyerWrite> implements BuyerRepo {
   constructor() {
-    super(({ phone, status: _ignored, ...w }, status) => ({ ...w, phoneCiphertext: phone.ciphertext, status }));
+    super(({ phone, status: _ignored, ...w }, status, existing) => ({ ...w, phoneCiphertext: phone.ciphertext, status, available: existing?.available ?? false }));
+  }
+
+  async setAvailability(userId: string, available: boolean): Promise<boolean> {
+    const row = this.rows.get(userId);
+    if (!row) return false;
+    row.stored = { ...row.stored, available };
+    return true;
+  }
+
+  /** For the offer fake: a buyer by id, as the offers table joins it. */
+  byId(id: string): StoredBuyer | null {
+    return [...this.rows.values()].find((r) => r.stored.id === id)?.stored ?? null;
   }
 }
 

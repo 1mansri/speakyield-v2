@@ -6,7 +6,7 @@ export type StoredBuyer = Omit<BuyerProfile, "phone"> & { phoneCiphertext: strin
 export type StoredPartner = Omit<PartnerProfile, "phone"> & { phoneCiphertext: string };
 
 /** `status` on a write is applied to an existing profile too; left out, an existing profile keeps its status. */
-export type BuyerWrite = Omit<BuyerProfile, "phone" | "status"> & { phone: SealedPhone; status?: "pending" };
+export type BuyerWrite = Omit<BuyerProfile, "phone" | "status" | "available"> & { phone: SealedPhone; status?: "pending" };
 export type PartnerWrite = Omit<PartnerProfile, "phone" | "status"> & { phone: SealedPhone; status?: "pending" };
 
 /** The shared shape of the buyer and partner stores; every method is one statement. */
@@ -26,7 +26,10 @@ export interface StaffRepo<Stored, Write> {
   setStatus(id: string, status: StaffStatus, by: string, at: string): Promise<Stored | null>;
 }
 
-export type BuyerRepo = StaffRepo<StoredBuyer, BuyerWrite>;
+export interface BuyerRepo extends StaffRepo<StoredBuyer, BuyerWrite> {
+  /** Sets whether the buyer takes calls about sales; false when the buyer has no profile. One statement. */
+  setAvailability(userId: string, available: boolean, at: string): Promise<boolean>;
+}
 export type PartnerRepo = StaffRepo<StoredPartner, PartnerWrite>;
 
 /**

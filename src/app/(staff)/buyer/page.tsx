@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 import { config } from "@/composition/config";
 import { container } from "@/composition/container";
 import { formatIndianMobile } from "@/core/domain/phone";
+import { AvailabilitySwitch } from "@/ui/staff/AvailabilitySwitch";
 import { BuyerForm } from "@/ui/staff/BuyerForm";
+import { OffersPanel } from "@/ui/staff/OffersPanel";
 import { STAFF_TEXT } from "@/ui/staff/content";
 import { StaffShell } from "@/ui/staff/StaffShell";
 import { StatusCard } from "@/ui/staff/StatusCard";
@@ -10,12 +12,12 @@ import { StatusCard } from "@/ui/staff/StatusCard";
 const T = STAFF_TEXT.buyer;
 const D = STAFF_TEXT.details;
 
-/** The buyer's page (docs/07 B1): the profile form until it is saved, then where it stands. Offers arrive in B2. */
+/** The buyer's page (docs/07 B1, B2): the profile form until it is saved, then where it stands; once approved, availability and offers. */
 export default async function BuyerPage({ searchParams }: PageProps<"/buyer">) {
   const me = await container.staff.myProfile();
   if (me.kind === "signed_out") redirect(config.staff.signInPath);
   if (me.kind === "partner") redirect("/delivery");
-  const [{ crops, markets }, query] = await Promise.all([container.staff.choices(), searchParams]);
+  const [{ crops, markets, villages }, query] = await Promise.all([container.staff.choices(), searchParams]);
   const profile = me.kind === "buyer" ? me.profile : null;
   const editing = profile !== null && query.edit === "1" && profile.status !== "blocked";
 
@@ -43,6 +45,7 @@ export default async function BuyerPage({ searchParams }: PageProps<"/buyer">) {
 
   const cropNames = crops.filter((c) => profile.cropIds.includes(c.id)).map((c) => c.nameHi);
   const market = markets.find((m) => m.id === profile.receivingMarketId);
+  const offers = profile.status === "approved" ? await container.staff.myOffers() : null;
   return (
     <StaffShell>
       <h1>{profile.businessName}</h1>
@@ -58,6 +61,12 @@ export default async function BuyerPage({ searchParams }: PageProps<"/buyer">) {
           ...(profile.gstin ? ([["GSTIN", profile.gstin]] as [string, string][]) : []),
         ]}
       />
+      {offers?.kind === "listed" ? (
+        <>
+          <AvailabilitySwitch initial={offers.available} />
+          <OffersPanel offers={offers.offers} crops={crops} villages={villages} />
+        </>
+      ) : null}
     </StaffShell>
   );
 }

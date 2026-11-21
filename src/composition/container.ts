@@ -6,6 +6,7 @@ import { DrizzleRateLimiter } from "@/adapters/db/rateLimiter";
 import { CachedCropLexicon, DrizzleCropLexicon } from "@/adapters/db/cropLexiconRepo";
 import { createDb } from "@/adapters/db/client";
 import { DrizzleFeedReferenceRepo } from "@/adapters/db/feedReferenceRepo";
+import { DrizzleOfferRepo } from "@/adapters/db/offerRepo";
 import { DrizzlePriceQuoteRepo } from "@/adapters/db/priceQuoteRepo";
 import { DrizzlePriceWriter } from "@/adapters/db/priceWriter";
 import { DrizzleSessionRepo } from "@/adapters/db/sessionRepo";
@@ -15,6 +16,10 @@ import type { Db } from "@/adapters/db/types";
 import { earlyAccessDeliver } from "@/adapters/jobs/functions/earlyAccessDeliver";
 import { DrizzlePriceFreshnessRepo } from "@/adapters/db/priceFreshnessRepo";
 import { pricesRefreshDaily } from "@/adapters/jobs/functions/pricesRefreshDaily";
+import { offersExpire } from "@/adapters/jobs/functions/offersExpire";
+import { expireOffers } from "@/core/usecases/expireOffers";
+import { myOffers, saveOffer, setAvailability, withdrawOffer, type BuyerOfferDeps } from "@/core/usecases/buyerOffers";
+import type { OfferInput } from "@/core/domain/offer";
 import { createInngest } from "@/adapters/jobs/inngestClient";
 import { AgmarknetSource } from "@/adapters/prices/agmarknetSource";
 import { SarvamStt } from "@/adapters/stt/sarvamStt";
@@ -183,6 +188,7 @@ const jobs = lazy(() => {
         pregeneratePriceSpeechNow,
       ),
       earlyAccessDeliver(inngest, config.jobs.earlyAccessCron, () => deliverEarlyAccessNow()),
+      offersExpire(inngest, config.jobs.offersExpireCron, () => expireOffers({ offers: new DrizzleOfferRepo(db()), clock })),
     ],
   };
 });
@@ -197,6 +203,7 @@ const turnSpeech = lazy(() => {
 const pipeline = (): PipelineDeps & { sessions: DrizzleSessionRepo } => ({
   sessions: new DrizzleSessionRepo(db()),
   quotes: new DrizzlePriceQuoteRepo(db()),
+  offers: new DrizzleOfferRepo(db()),
   catalog: new DrizzleCropCatalog(db()),
   turns: new DrizzleTurnRepo(db()),
   speech: turnSpeech(),
@@ -289,7 +296,20 @@ const reviewDeps = () => ({
   clock,
   listLimit: config.staff.listLimit,
 });
+const offerDeps = (): BuyerOfferDeps => ({
+  identity: staffIdentity,
+  buyers: new DrizzleBuyerRepo(db()),
+  offers: new DrizzleOfferRepo(db()),
+  choices: new DrizzleProfileChoicesRepo(db()),
+  uow: new DrizzleUnitOfWork(db(), (tx) => ({ offers: new DrizzleOfferRepo(tx) })),
+  ids: cryptoIds,
+  clock,
+});
 const staff = {
+  myOffers: () => myOffers(offerDeps()),
+  saveOffer: (input: OfferInput) => saveOffer(offerDeps(), input),
+  withdrawOffer: (offerId: string) => withdrawOffer(offerDeps(), offerId),
+  setAvailability: (available: boolean) => setAvailability(offerDeps(), available),
   myProfile: () => myStaffProfile(staffDeps()),
   saveBuyer: (input: BuyerProfileInput) => saveBuyerProfile(staffDeps(), input),
   savePartner: (input: PartnerProfileInput) => savePartnerProfile(staffDeps(), input),

@@ -63,7 +63,7 @@ An N+1 is one query for a list followed by one more query per row. The rules:
 - **A repository method returns everything its caller needs in one statement.** `MarketRepo.optionsFor(village, crop)` joins markets, distances and the latest price per market (`DISTINCT ON` or a lateral join). It never loops over markets calling `latestFor`.
 - The buyer board reads listings with crop, village and interest state in one joined query.
 - No database call inside a `for`, `map` or `Promise.all` over rows. If a loop needs data, fetch it before the loop with `WHERE id IN (…)`.
-- **Query budget per request, enforced by a test:** a counting wrapper around the Drizzle logger in integration tests asserts at most 6 statements for a voice or tap turn and at most 2 for the buyer board. A new N+1 fails the build.
+- **Query budget per request, enforced by a test:** a counting wrapper around the Drizzle logger in integration tests asserts at most 7 statements for a voice or tap turn (6 until B2, which reads the buyers' live offers beside the mandi price: one statement, run at the same time as the price lookup) and at most 2 for the buyer board. A new N+1 fails the build.
 - Every `WHERE` and `ORDER BY` used on the request path has an index (list in `04`). Check new queries with `EXPLAIN` once.
 - Lists are bounded: the buyer board pages by `created_at` (keyset), never `OFFSET` on a growing table.
 
