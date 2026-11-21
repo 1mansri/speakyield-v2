@@ -26,11 +26,14 @@ export type QueueResult = { kind: "listed"; queue: StaffQueue } | { kind: "signe
 
 export type DecisionResult = { kind: "done"; status: StaffStatus } | { kind: "not_found" } | { kind: "signed_out" } | { kind: "forbidden" };
 
-export async function listStaffByStatus(deps: ReviewStaffDeps, status: StaffStatus): Promise<QueueResult> {
+export async function listStaffByStatus(deps: ReviewStaffDeps, status: StaffStatus, kinds: readonly StaffKind[] = ["buyer", "partner"]): Promise<QueueResult> {
   const actor = await deps.identity.current();
   if (!actor) return { kind: "signed_out" };
   if (!actor.isAdmin) return { kind: "forbidden" };
-  const [buyers, partners] = await Promise.all([deps.buyers.listByStatus(status, deps.listLimit), deps.partners.listByStatus(status, deps.listLimit)]);
+  const [buyers, partners] = await Promise.all([
+    kinds.includes("buyer") ? deps.buyers.listByStatus(status, deps.listLimit) : [],
+    kinds.includes("partner") ? deps.partners.listByStatus(status, deps.listLimit) : [],
+  ]);
   return {
     kind: "listed",
     queue: { buyers: buyers.map((b) => openBuyer(deps.vault, b)), partners: partners.map((p) => openPartner(deps.vault, p)) },

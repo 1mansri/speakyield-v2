@@ -162,9 +162,33 @@ describe.each(Object.entries(worlds))("staff profiles and approvals: %s", (_name
     expect(await decideStaff(reviewDeps(deps), { kind: "partner", id: "00000000-0000-4000-8000-0000000000ff", status: "blocked" })).toEqual({ kind: "not_found" });
     expect(await listStaffByStatus(reviewDeps(deps), "pending")).toMatchObject({ queue: { buyers: [], partners: [{ userId: "user_p1" }] } });
 
-    // Editing an approved profile keeps it approved.
+    // Changing the town keeps the approval; changing the number or the name asks for it again.
     identity.actor = { userId: "user_b1", isAdmin: false };
     expect(await saveBuyerProfile(deps, buyerInput(ref, { town: "New Town" }))).toMatchObject({ kind: "saved", profile: { status: "approved" } });
+    expect(await saveBuyerProfile(deps, buyerInput(ref, { town: "New Town", phone: "98765 00000" }))).toMatchObject({ kind: "saved", profile: { status: "pending" } });
+    identity.actor = { userId: "user_admin", isAdmin: true };
+    await decideStaff(reviewDeps(deps), { kind: "buyer", id, status: "approved" });
+    identity.actor = { userId: "user_b1", isAdmin: false };
+    expect(await saveBuyerProfile(deps, buyerInput(ref, { town: "New Town", phone: "98765 00000", businessName: "Other Name" }))).toMatchObject({ kind: "saved", profile: { status: "pending" } });
+  });
+
+  it("does not let a blocked person change their profile", async () => {
+    const { deps, identity, ref } = await make();
+    identity.actor = { userId: "user_p1", isAdmin: false };
+    const saved = await savePartnerProfile(deps, partnerInput(ref));
+    identity.actor = { userId: "user_admin", isAdmin: true };
+    await decideStaff(reviewDeps(deps), { kind: "partner", id: saved.kind === "saved" ? saved.profile.id : "", status: "blocked" });
+    identity.actor = { userId: "user_p1", isAdmin: false };
+    expect(await savePartnerProfile(deps, partnerInput(ref, { capacityKg: 2000 }))).toEqual({ kind: "blocked" });
+    expect(await myStaffProfile(deps)).toMatchObject({ kind: "partner", profile: { status: "blocked", capacityKg: 1000 } });
+  });
+
+  it("treats a number held in the other role as taken, so one number finds one person", async () => {
+    const { deps, identity, ref } = await make();
+    identity.actor = { userId: "user_b1", isAdmin: false };
+    await saveBuyerProfile(deps, buyerInput(ref));
+    identity.actor = { userId: "user_p1", isAdmin: false };
+    expect(await savePartnerProfile(deps, partnerInput(ref, { phone: "98765 43210" }))).toEqual({ kind: "phone_taken" });
   });
 
   it("saves a profile in a bounded number of statements", async () => {
@@ -173,7 +197,7 @@ describe.each(Object.entries(worlds))("staff profiles and approvals: %s", (_name
     identity.actor = { userId: "user_b1", isAdmin: false };
     const before = queries();
     await saveBuyerProfile(deps, buyerInput(ref));
-    // other-role read, choices, then in the transaction: begin, phone holder, existing, save, consent, commit.
-    expect(queries() - before).toBeLessThanOrEqual(8);
+    // choices, then in the transaction: begin, other role, two phone holders, existing, save, consent, commit.
+    expect(queries() - before).toBeLessThanOrEqual(9);
   });
 });

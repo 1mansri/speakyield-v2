@@ -15,7 +15,7 @@ const signedUp = (iso: string) =>
  * English, for the team.
  */
 export default async function AdminPage() {
-  const [result, lists] = await Promise.all([container.staff.listByStatus("pending"), container.staff.choices()]);
+  const result = await container.staff.listByStatus("pending");
   if (result.kind === "signed_out") redirect(config.staff.signInPath);
   if (result.kind === "forbidden") {
     return (
@@ -26,6 +26,7 @@ export default async function AdminPage() {
     );
   }
 
+  const lists = await container.staff.choices();
   const cropName = new Map(lists.crops.map((c) => [c.id, c.nameEn]));
   const marketName = new Map(lists.markets.map((m) => [m.id, m.nameEn]));
   const villageName = new Map(lists.villages.map((v) => [v.id, v.nameHi]));

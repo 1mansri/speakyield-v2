@@ -1,7 +1,21 @@
 import type { MyProfile, SaveResult } from "@/core/usecases/staffProfiles";
+import { container } from "@/composition/container";
 import { apiError, json } from "./http";
 
 /** Maps the staff use cases' results to HTTP (docs/04 Part B). Thin: no rules here. */
+
+/**
+ * Runs a staff handler; anything it throws (the database or the phone key unavailable, an unreadable
+ * stored number) becomes 503 SERVICE_UNAVAILABLE instead of an unshaped 500. Logged by name only.
+ */
+export async function guarded(handler: () => Promise<Response>): Promise<Response> {
+  try {
+    return await handler();
+  } catch (error) {
+    container.logger.error("staff request failed", { error: error instanceof Error ? error.name : "unknown" });
+    return apiError("SERVICE_UNAVAILABLE");
+  }
+}
 
 export function profileResponse(result: MyProfile) {
   if (result.kind === "signed_out") return apiError("SIGN_IN_REQUIRED");
@@ -19,6 +33,8 @@ export function saveResponse<P, F>(result: SaveResult<P, F>) {
       return apiError("PHONE_TAKEN");
     case "other_role":
       return apiError("OTHER_ROLE");
+    case "blocked":
+      return apiError("FORBIDDEN");
     case "signed_out":
       return apiError("SIGN_IN_REQUIRED");
   }

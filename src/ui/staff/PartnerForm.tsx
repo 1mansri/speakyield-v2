@@ -19,7 +19,8 @@ type Field = keyof typeof E;
 export function PartnerForm({ villages, initial, editing }: { villages: ChoiceVillage[]; initial: PartnerFormValues; editing: boolean }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
-  const [agreed, setAgreed] = useState(editing);
+  // Never pre-ticked: each save records agreement to the current notice (D48 c).
+  const [agreed, setAgreed] = useState(false);
   const [bad, setBad] = useState<Set<Field>>(new Set());
   const [formError, setFormError] = useState<string | null>(null);
   const [phoneTaken, setPhoneTaken] = useState(false);

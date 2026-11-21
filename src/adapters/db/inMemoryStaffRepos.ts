@@ -2,7 +2,7 @@ import type { StaffStatus } from "@/core/domain/staff";
 import type { ConsentRecord, ConsentRepo } from "@/core/ports/consentRepo";
 import type { SealedPhone } from "@/core/ports/phoneVault";
 import type { ProfileChoiceLists, ProfileChoicesRepo } from "@/core/ports/profileChoicesRepo";
-import type { BuyerRepo, BuyerWrite, PartnerRepo, PartnerWrite, StaffRepo, StoredBuyer, StoredPartner } from "@/core/ports/staffRepos";
+import { PhoneTakenError, type BuyerRepo, type BuyerWrite, type PartnerRepo, type PartnerWrite, type StaffRepo, type StoredBuyer, type StoredPartner } from "@/core/ports/staffRepos";
 import type { Snapshottable } from "./inMemoryUnitOfWork";
 
 /** In-memory fakes for B1's stores; they pass the same contract tests as the Drizzle ones. */
@@ -10,7 +10,7 @@ import type { Snapshottable } from "./inMemoryUnitOfWork";
 type Base = { id: string; userId: string; status: StaffStatus; createdAt: string };
 type Row<S> = { stored: S; phoneHash: string };
 
-class InMemoryStaffStore<S extends Base, W extends { id: string; userId: string; createdAt: string; phone: SealedPhone }>
+class InMemoryStaffStore<S extends Base, W extends { id: string; userId: string; createdAt: string; phone: SealedPhone; status?: "pending" }>
   implements StaffRepo<S, W>, Snapshottable
 {
   private rows = new Map<string, Row<S>>();
@@ -35,9 +35,9 @@ class InMemoryStaffStore<S extends Base, W extends { id: string; userId: string;
 
   async save(w: W): Promise<S> {
     const clash = [...this.rows.values()].find((r) => r.phoneHash === w.phone.hash && r.stored.userId !== w.userId);
-    if (clash) throw new Error("duplicate key value violates unique constraint (phone_hash)");
+    if (clash) throw new PhoneTakenError();
     const existing = this.rows.get(w.userId)?.stored;
-    const next = this.toStored(w, existing?.status ?? "pending");
+    const next = this.toStored(w, w.status ?? existing?.status ?? "pending");
     const stored = existing ? { ...next, id: existing.id, createdAt: existing.createdAt } : next;
     this.rows.set(w.userId, { stored, phoneHash: w.phone.hash });
     return structuredClone(stored);
@@ -62,13 +62,13 @@ class InMemoryStaffStore<S extends Base, W extends { id: string; userId: string;
 
 export class InMemoryBuyerRepo extends InMemoryStaffStore<StoredBuyer, BuyerWrite> implements BuyerRepo {
   constructor() {
-    super(({ phone, ...w }, status) => ({ ...w, phoneCiphertext: phone.ciphertext, status }));
+    super(({ phone, status: _ignored, ...w }, status) => ({ ...w, phoneCiphertext: phone.ciphertext, status }));
   }
 }
 
 export class InMemoryPartnerRepo extends InMemoryStaffStore<StoredPartner, PartnerWrite> implements PartnerRepo {
   constructor() {
-    super(({ phone, ...w }, status) => ({ ...w, phoneCiphertext: phone.ciphertext, status }));
+    super(({ phone, status: _ignored, ...w }, status) => ({ ...w, phoneCiphertext: phone.ciphertext, status }));
   }
 }
 

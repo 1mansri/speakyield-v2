@@ -10,7 +10,8 @@ export const buyerProfileBody = z.object({
   phone: z.string().max(40),
   cropIds: z.array(id).max(50),
   gstin: z.string().max(40).nullable().optional(),
-  receivingMarketId: id,
+  // 0 means none chosen; core then names the field (422), instead of a bare 400.
+  receivingMarketId: z.number().int().nonnegative(),
   agreed: z.boolean(),
 });
 

@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import type { StaffStatus, Vehicle } from "@/core/domain/staff";
-import type { BuyerRepo, BuyerWrite, PartnerRepo, PartnerWrite, StoredBuyer, StoredPartner } from "@/core/ports/staffRepos";
+import { PhoneTakenError, type BuyerRepo, type BuyerWrite, type PartnerRepo, type PartnerWrite, type StoredBuyer, type StoredPartner } from "@/core/ports/staffRepos";
 import { buyers, deliveryPartners } from "./schema";
 import type { Db } from "./types";
 
@@ -8,6 +8,23 @@ import type { Db } from "./types";
  * Buyers and delivery partners (docs/04 Part B, B1). Every method is one statement.
  * `approved_by` / `approved_at` record who last decided a profile's status, approve or block.
  */
+
+/** Postgres unique violation on a phone_hash constraint, however the driver wraps it. */
+function isPhoneClash(error: unknown): boolean {
+  for (let e: unknown = error; e && typeof e === "object"; e = (e as { cause?: unknown }).cause) {
+    const { code, constraint, message } = e as { code?: string; constraint?: string; message?: string };
+    if (code === "23505" && (constraint ?? message ?? "").includes("phoneHash")) return true;
+  }
+  return false;
+}
+
+async function phoneSafe<T>(work: Promise<T>): Promise<T> {
+  try {
+    return await work;
+  } catch (error) {
+    throw isPhoneClash(error) ? new PhoneTakenError() : error;
+  }
+}
 
 type BuyerRow = typeof buyers.$inferSelect;
 type PartnerRow = typeof deliveryPartners.$inferSelect;
@@ -59,12 +76,15 @@ export class DrizzleBuyerRepo implements BuyerRepo {
       crops: w.cropIds,
       gstin: w.gstin,
       receivingMarketId: w.receivingMarketId,
+      ...(w.status ? { status: w.status } : {}),
     };
-    const [row] = await this.db
+    const [row] = await phoneSafe(
+      this.db
       .insert(buyers)
       .values({ id: w.id, clerkUserId: w.userId, createdAt: new Date(w.createdAt), ...fields })
       .onConflictDoUpdate({ target: buyers.clerkUserId, set: fields })
-      .returning();
+      .returning(),
+    );
     return toBuyer(row!);
   }
 
@@ -104,12 +124,15 @@ export class DrizzlePartnerRepo implements PartnerRepo {
       vehicle: w.vehicle,
       capacityKg: w.capacityKg,
       serviceVillageIds: w.serviceVillageIds,
+      ...(w.status ? { status: w.status } : {}),
     };
-    const [row] = await this.db
+    const [row] = await phoneSafe(
+      this.db
       .insert(deliveryPartners)
       .values({ id: w.id, clerkUserId: w.userId, createdAt: new Date(w.createdAt), ...fields })
       .onConflictDoUpdate({ target: deliveryPartners.clerkUserId, set: fields })
-      .returning();
+      .returning(),
+    );
     return toPartner(row!);
   }
 

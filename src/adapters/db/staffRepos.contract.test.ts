@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ConsentRepo } from "@/core/ports/consentRepo";
 import type { ProfileChoicesRepo } from "@/core/ports/profileChoicesRepo";
-import type { BuyerRepo, BuyerWrite, PartnerRepo, PartnerWrite } from "@/core/ports/staffRepos";
+import { PhoneTakenError, type BuyerRepo, type BuyerWrite, type PartnerRepo, type PartnerWrite } from "@/core/ports/staffRepos";
 import { DrizzleConsentRepo } from "./consentRepo";
 import { InMemoryBuyerRepo, InMemoryConsentRepo, InMemoryPartnerRepo, InMemoryProfileChoicesRepo } from "./inMemoryStaffRepos";
 import { DrizzleProfileChoicesRepo } from "./profileChoicesRepo";
@@ -125,7 +125,15 @@ describe.each(Object.entries(harnesses))("staff stores contract: %s", (_name, ma
   it("refuses a second buyer with a number another buyer holds", async () => {
     const { buyers, ref } = await make();
     await buyers.save(buyer(ref));
-    await expect(buyers.save(buyer(ref, { id: "00000000-0000-4000-8000-000000000002", userId: "user_buyer_2" }))).rejects.toThrow();
+    await expect(buyers.save(buyer(ref, { id: "00000000-0000-4000-8000-000000000002", userId: "user_buyer_2" }))).rejects.toBeInstanceOf(PhoneTakenError);
+  });
+
+  it("sets a profile back to pending when a save asks for it, and otherwise keeps the status", async () => {
+    const { buyers, ref } = await make();
+    const first = await buyers.save(buyer(ref));
+    await buyers.setStatus(first.id, "approved", "user_admin", "2026-11-21T07:00:00.000Z");
+    expect((await buyers.save(buyer(ref, { town: "Elsewhere" }))).status).toBe("approved");
+    expect((await buyers.save(buyer(ref, { status: "pending" }))).status).toBe("pending");
   });
 
   it("lists by status oldest first, and approving or blocking changes the status", async () => {
@@ -157,7 +165,7 @@ describe.each(Object.entries(harnesses))("staff stores contract: %s", (_name, ma
     expect(await partners.userIdForPhone("hash-p1")).toBe("user_partner_1");
     const again = await partners.save(partner(ref, { capacityKg: 2000, serviceVillageIds: [ref.village, ref.otherVillage] }));
     expect(again).toMatchObject({ id: saved.id, capacityKg: 2000, serviceVillageIds: [ref.village, ref.otherVillage] });
-    await expect(partners.save(partner(ref, { id: "00000000-0000-4000-8000-000000000012", userId: "user_partner_2" }))).rejects.toThrow();
+    await expect(partners.save(partner(ref, { id: "00000000-0000-4000-8000-000000000012", userId: "user_partner_2" }))).rejects.toBeInstanceOf(PhoneTakenError);
     expect((await partners.setStatus(saved.id, "approved", "user_admin", "2026-11-21T07:00:00.000Z"))?.status).toBe("approved");
   });
 

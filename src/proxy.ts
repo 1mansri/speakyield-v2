@@ -1,4 +1,4 @@
-import { clerkMiddleware } from "@clerk/nextjs/server";
+import { clerkProxy } from "@/adapters/auth/clerkProxy";
 
 /**
  * Clerk reads the session on the staff side only (CLAUDE.md rule 10, docs/02 "Sign-in boundary").
@@ -6,7 +6,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
  * landing page and the farmer API never run Clerk and never make a request to it. Access is not
  * decided here: every staff page and route handler checks for itself through the StaffIdentity port.
  */
-export default clerkMiddleware();
+export default clerkProxy;
 
 export const config = {
   matcher: [

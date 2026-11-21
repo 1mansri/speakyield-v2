@@ -42,7 +42,7 @@ import { DrizzleConsentRepo } from "@/adapters/db/consentRepo";
 import { DrizzleProfileChoicesRepo } from "@/adapters/db/profileChoicesRepo";
 import { DrizzleBuyerRepo, DrizzlePartnerRepo } from "@/adapters/db/staffRepos";
 import { DrizzleUnitOfWork } from "@/adapters/db/unitOfWork";
-import type { BuyerProfileInput, PartnerProfileInput, StaffStatus } from "@/core/domain/staff";
+import type { BuyerProfileInput, PartnerProfileInput, StaffKind, StaffStatus } from "@/core/domain/staff";
 import type { PhoneVault } from "@/core/ports/phoneVault";
 import type { StaffIdentity } from "@/core/ports/staffIdentity";
 import { decideStaff, listStaffByStatus } from "@/core/usecases/reviewStaff";
@@ -294,7 +294,7 @@ const staff = {
   saveBuyer: (input: BuyerProfileInput) => saveBuyerProfile(staffDeps(), input),
   savePartner: (input: PartnerProfileInput) => savePartnerProfile(staffDeps(), input),
   choices: () => new DrizzleProfileChoicesRepo(db()).lists(),
-  listByStatus: (status: StaffStatus) => listStaffByStatus(reviewDeps(), status),
+  listByStatus: (status: StaffStatus, kinds?: readonly StaffKind[]) => listStaffByStatus(reviewDeps(), status, kinds),
   decide: (input: Parameters<typeof decideStaff>[1]) => decideStaff(reviewDeps(), input),
 };
 

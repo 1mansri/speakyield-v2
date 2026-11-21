@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { container } from "@/composition/container";
 import { apiError, json } from "../../../../_lib/http";
+import { guarded } from "../../../../_lib/staffResponses";
 import { decisionParam, staffKindParam } from "../../../../_schemas/staff";
 
 /**
@@ -8,6 +9,10 @@ import { decisionParam, staffKindParam } from "../../../../_schemas/staff";
  * Repeating it is safe: the status is set, not toggled.
  */
 export async function POST(_request: Request, ctx: RouteContext<"/api/v1/admin/[staff]/[id]/[decision]">) {
+  return guarded(() => decide(ctx));
+}
+
+async function decide(ctx: RouteContext<"/api/v1/admin/[staff]/[id]/[decision]">) {
   const params = await ctx.params;
   const kind = staffKindParam.safeParse(params.staff);
   const decision = decisionParam.safeParse(params.decision);
