@@ -6,8 +6,24 @@
 2. Farmers' phone numbers on listings.
 3. Integrity of prices and listings (a wrong price harms a real sale).
 4. Availability of the demo link.
+5. *Part B (D48–D50):* every role's phone number; payout details (UPI IDs); the integrity of offers, deals, delivery jobs and payment marks (a wrong amount or a swapped UPI ID takes a farmer's money); call transcripts; the agent's tool endpoint and our Sarvam spend.
 
-## Threats and controls
+## Part B threats and controls (each control lands in the phase that builds the feature; checked in B7)
+
+| Threat | Control |
+|---|---|
+| Someone calls `/api/v1/agent/…` directly to read data or change offers | Bearer token known only to Sarvam (a secret, rule 16), compared in constant time; Sarvam's published egress addresses noted in `config.ts` for logging; no browser cookie accepted on these routes; per-number and global rate limits; every call logged |
+| Forged post-call webhook | HMAC signature verified before parsing; unique `interaction_id`; unknown or replayed events dropped |
+| The hosted model says a wrong price or amount (D49) | `say` sentences from `core/replies`; tools take words, not numbers; read-back plus confirm token for every change to money; the transcript number check, with the trial paused on a price or amount mismatch |
+| Spoofed caller number (someone calls as a buyer and changes their offers) | Changes to money need the spoken read-back and yes; a single change is capped at ±20%; every change is recorded with its call id and shown to the buyer on the website with a "not me" button that withdraws it and alerts an admin; a buyer can turn voice changes off |
+| Payout account swapped to someone else's UPI ID | A change to a payout account is confirmed by an agent call to the owner's number, notified to the owner, and blocked for 24 h on a deal already awaiting payment; the payer's screen shows the payee's name as the UPI app will |
+| False "paid" or "received" marks | Both marks recorded with time and actor; a mismatch older than a set time goes to an admin; we never claim a payment was verified |
+| Malicious QR uploads (B6) | Images only, size cap, magic bytes, decoded in memory, preferably no image kept (D50 a); `security-review` before merging |
+| A delivery partner grabs jobs they cannot serve | Only approved partners; jobs shown only inside the partner's service area and capacity; one active job at a time in the trial; an admin can reassign |
+| Phone numbers leak between users | Shown to the other side only after a deal is confirmed, and only that deal's numbers; never in logs, traces, tool `data` or the board; passed to Sarvam only as a transfer or call target |
+| Sarvam spend runs away (a loop of outbound calls) | Outbound calls only from the dispatch function, one attempt per (deal, buyer), a daily cap on outbound calls in `config.ts`, Sarvam plan concurrency limits |
+
+## Threats and controls (Part A)
 
 | Threat | Control |
 |---|---|

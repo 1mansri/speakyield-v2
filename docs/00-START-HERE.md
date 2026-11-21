@@ -1,10 +1,10 @@
 # SpeakYield prototype — start here
 
-This folder is the complete plan for the Stage 2 prototype. Build inside `C:\code\seva-first\prototype\`. Every build session should read `../CLAUDE.md` first (it is loaded automatically), then the doc for the phase being built.
+This folder is the complete plan, from the Stage 2 prototype to the end product (D48–D50). Build inside `C:\code\seva-first\prototype\`. Every build session should read `../CLAUDE.md` first (it is loaded automatically), then the doc for the phase being built.
 
 ## What we are building, in one paragraph
 
-A Hindi voice-first web app for a Samastipur farmer on a cheap Android phone. One big "बोलिए" button. The farmer says what they want; the app (1) speaks today's price with its market, date and source, (2) speaks where they will keep the most money after transport and fees, and (3) turns one spoken sentence into a listing that a verified buyer sees and can call about. It is built as a real product, not a staged demo: buyers sign up, an admin approves them, and the admin screen shows the pipeline of every real turn with its timings (D27). The web app is the first channel: the product is meant to end up as a phone call to an AI assistant, and the core is built so that a call is one more adapter (`02`, D26).
+A Hindi voice-first selling platform for Samastipur farmers, on one database with four roles and two channels (D48). A farmer calls our phone agent (Sarvam Voice Agents for the trial, D49) or opens `/app` on a cheap Android phone, hears mandi prices and live buyer offers with their source, and sells a crop by talking: the agent finds the buyer who leaves the most money in the farmer's hand after deductions and delivery, calls that buyer, and puts the two on one call. Buyers sign up on the website, are approved by an admin, and keep their offers current by tapping or by telling the agent at any hour; they mark themselves available for calls or get notifications only. Delivery partners sign up, accept pickups and mark them delivered, at a fixed admin-set rate the farmer pays. Money moves directly between users by UPI; SpeakYield never holds it (D50). It is a real product, not a staged demo: nothing is seeded, and the admin screen shows every real turn and call (D27). The phase plan is Part B of `07`; Part A (Phases 0–4A) built the price-by-voice web app it starts from.
 
 ## Reading order
 

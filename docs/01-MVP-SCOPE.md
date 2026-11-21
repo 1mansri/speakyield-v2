@@ -1,8 +1,67 @@
-# 01 · MVP scope
+# 01 · Scope
 
-This is a real, working product, not a staged demo (D27): real prices, real buyer accounts, real listings. Nothing is seeded to look like activity. Scope is still derived from one thing: the walkthrough below, which the team performs with real accounts in the 5-minute video and at the presentation. If a feature is not needed for that walkthrough, it is not in the MVP.
+This is a real, working product, not a staged demo (D27): real prices, real accounts, real offers and deals. Nothing is seeded to look like activity. Scope is derived from walkthroughs the product must do reliably, with real accounts. If a feature is not needed for a walkthrough, it is not in scope.
 
-## The walkthrough (called "the demo script" in the other docs; the product must do exactly this, reliably)
+There are two parts. **Part B (D48–D50) is the current scope**: the end product with four roles and two channels, built in Part B of `07`. **Part A** is the Stage 2 prototype it grew from (the price-by-voice web app, Phases 0–4A); its walkthrough and definition of done are kept below because `/app` must still pass them.
+
+## Part B · The end-product walkthroughs
+
+Before they start, a team member signs up as a buyer and another as a delivery partner on the website, like anyone would, and an admin approves both. The phone agent is Sarvam Voice Agents on a rented number (D49).
+
+**B-1 · A new farmer calls.**
+
+| # | Farmer does | Agent / app does | Proves |
+|---|---|---|---|
+| 1 | Calls the number from a phone never seen before | Greets, asks nothing, and offers prices: "किस फ़सल का भाव जानना है?" | Hearing a price needs no registration |
+| 2 | "आलू का भाव?" | Says the best live buyer offer (buyer, time set, "ख़रीदार का भाव") and the freshest mandi price (market, date, source), each from a tool reply | Rule 3 on the call (D49 a); rule 4 |
+| 3 | "पाँच क्विंटल बेचना है, घर से उठवाना है" | Asks the village (by name, in conversation), explains why the number is kept, takes a spoken yes as consent, registers the farmer by the caller's number, then says the money in hand after the buyer's deductions and the delivery charge, and asks "बेचें?" | Registration by voice; net amount before agreeing |
+| 4 | "हाँ" | "मैं ख़रीदार से बात करके आपको जोड़ती हूँ" | A deal request |
+
+**B-2 · The buyer gets the request and the two are joined.**
+
+| # | Buyer does | Agent / app does | Proves |
+|---|---|---|---|
+| 1 | Is marked available | The agent calls the buyer, says crop, quantity, village and the buyer's own offer terms (from a tool reply); the buyer's website also notifies with sound | Availability; outbound call |
+| 2 | "हाँ, ले लूँगा" | The agent transfers the call to the farmer; buyer and farmer talk; the deal is confirmed and both get a notification | One call, deal done (D49 e) |
+| 2′ | (Unavailable instead) taps Accept on the notification | The agent calls the farmer to confirm | Notification-only path |
+| 3 | No answer or "नहीं" | The next buyer in rank order is tried; if all decline, the farmer is told | No dead end |
+
+**B-3 · A buyer changes a price by voice.** The buyer calls: "आलू पचास रुपये बढ़ाओ" → the agent reads back the new price and validity, computed by our code → "हाँ" → the offer changes on the website within 3 s, with the time it was set. A change of more than ±20% at once is refused and the buyer is told to use the website.
+
+**B-4 · Pickup, delivery and payment.** The pickup appears for approved delivery partners in that area → one accepts (a second acceptance is refused) → marks picked up, then delivered → the buyer's screen shows the farmer's UPI payment link and QR with the deal amount → the buyer pays in any UPI app and marks paid → the farmer says "पैसे मिल गए" to the agent (or taps it) → the farmer pays the delivery charge the same way → the deal closes.
+
+**B-5 · The same things by hand.** A farmer registers at `/app` with the digit keypad, taps and voice, and the agent calls to confirm the number. A buyer sets an offer, its deductions and its validity, and switches availability, on `/buyer`. Each walkthrough above also passes with no call at all, by website only.
+
+**B-6 · Something fails.** The Sarvam agent is down or a tool times out: the agent says its fixed failure line and the website keeps working. A transfer fails: the agent calls the farmer back to confirm. `/app` with the Sarvam key removed still degrades to tap-only (Part A, done item 4).
+
+## Part B · In scope
+
+- Phone agent on Sarvam Voice Agents for farmers and buyers: prices and offers, farmer registration, selling, buyer price changes and availability, payment confirmation (D49).
+- Website: `/app` (farmer, Hindi; adds registration and selling), `/buyer` (offers, deductions, availability, deals, payment), `/delivery` (pickups), `/admin` (approvals, rate card, calls and transcript checks, disputes).
+- Buyer offers with deductions and validity; deals ranked by money in hand; one buyer at a time; call transfer.
+- Delivery partners at a fixed admin-set rate (D48 h).
+- Direct UPI payments between users, recorded but not processed (D50).
+- Notifications: in-app sound, web push, email (D48 i).
+
+## Part B · Out of scope (say so openly)
+
+- Holding money, escrow, a payment gateway, verifying payments (D50 f).
+- SMS until DLT registration is approved; WhatsApp (Enterprise-only on Sarvam).
+- Our own call service (the exit in D49 i), Maithili/Bajjika recognition, automatic GST lookup, FPO lot pooling, price forecasts.
+- 3D graphics anywhere, and any animation library in the farmer app (D9, D15).
+
+## Part B · Definition of done
+
+1. Walkthroughs B-1 to B-6 pass three times in a row with real accounts on real phones (farmer on a basic or low-end phone; buyer and partner on Android Chrome).
+2. Every number the agent said in those calls matches a tool reply (the transcript check in `/admin` shows no mismatch).
+3. Agent tools answer within 1.5 s at the 90th percentile, measured from our logs.
+4. A repeated tool call, webhook or acceptance never creates a second offer change, deal, pickup or payment record.
+5. The `security-review` skill has been run on every change that touches uploads, auth, payout details or secrets, and its findings resolved; `06`'s checklist is ticked.
+6. Part A's definition of done still holds for `/app`.
+
+## Part A · The Stage 2 walkthrough (kept; `/app` must still pass it)
+
+Called "the demo script" in the other docs. Steps 4–6 (a listing a buyer may notice) are superseded by the deal flow of Part B; steps 1–3, 7 and 8 stand.
 
 Before it starts, a team member signs up as a buyer at `/buyer` like any buyer would, and an admin approves them.
 
@@ -19,7 +78,7 @@ Setting: a budget Android phone, Chrome, mobile data. Farmer persona: a vegetabl
 | 7 | Mumbles something unclear | After one failed attempt, shows crop photos to tap instead of looping | Error path designed first |
 | 8 | (Desktop) an admin opens `/admin` | The live trace of the turn just made: audio → transcript → intent → price lookup → net calculation → reply, with milliseconds for each step | Engineering depth, measured latency; also the team's real operations screen |
 
-## In scope
+## Part A · In scope
 
 - Landing page at `/` for the jury, buyers and FPOs: the approved बारह किलोमीटर design (`10-LANDING-PAGE.md`). The farmer app lives at `/app`.
 - Farmer web app (Hindi only): welcome, home, listening, answer card, compare card, sell flow, error/tap fallback, help.
@@ -32,7 +91,7 @@ Setting: a budget Android phone, Chrome, mobile data. Farmer persona: a vegetabl
 - Per-turn trace and timing stored for measurement.
 - Evaluation scripts: recognition accuracy on our clips, intent accuracy on a written utterance set, end-to-end latency.
 
-## Out of scope for Stage 2 (say so openly; these are the "technical gaps")
+## Part A · Out of scope for Stage 2 (the "technical gaps"; phone calls, direct payments and farmer accounts move into scope in Part B)
 
 - WhatsApp and phone-call channels (architecture keeps them one adapter away).
 - Payments or escrow (students cannot hold funds; needs a licensed aggregator).
@@ -41,7 +100,7 @@ Setting: a budget Android phone, Chrome, mobile data. Farmer persona: a vegetabl
 - OTP login for farmers, farmer accounts, FPO lot pooling, Maithili/Bajjika recognition, offline queueing beyond cached prices.
 - 3D graphics anywhere, and any animation library in the farmer app (see `09-DECISIONS.md`, D9 and D15).
 
-## Definition of done for the MVP
+## Part A · Definition of done for the MVP
 
 1. The demo script passes five times in a row on a real low-end Android phone on mobile data.
 2. Median time from end of speech to start of spoken answer is under 4 seconds; an acknowledgement sound plays within 300 ms.

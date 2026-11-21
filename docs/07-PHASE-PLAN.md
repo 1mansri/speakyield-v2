@@ -8,6 +8,120 @@ How to run each phase: open Claude Code in `C:\code\seva-first\prototype`, paste
 
 ---
 
+# Part B · The end product (D48–D50) — the current plan
+
+Part A (below) built the price-by-voice web app: Phases 0, 1, 4L and 4A are done. Part B turns it into the end product of D48: four roles, the website and a Sarvam phone agent on one database, deals, delivery and direct UPI payments. **Part A's Phase 3 is replaced by B1, B2 and B4.** From Phase 2, the compare logic stands and feeds B2; tasks 3–5 (model fallback, context carry-over, offline) move to B7. Phase 4's measurement, trace and standby work moves to B7. Phase 5 (the Stage 2 pitch) runs whenever the challenge's deadline requires, on the state `main` is in then.
+
+Scope, walkthroughs and the definition of done: `01` Part B. Tables and endpoints: `04` Part B. Security: `06` Part B. The same rules apply as in Part A: one phase at a time, nothing unlisted, every phase ends with `/code-review` and its acceptance checks, and every UI task first loads the skills in `03`'s table (`skill-router` first). Rough effort: B1 1–2 days · B2 1–2 · B3 2–3 · B4 2–3 · B5 1–2 · B6 1–2 · B7 2.
+
+## B0 · Decisions and plan (done when merged)
+
+Tasks: D48–D50 in `09`; CLAUDE.md rules 3, 4, 7, 10, 10a, 11 and 15; `00`, `01`, `02`, `04`, `06` and this Part B. No code.
+
+## B1 · Accounts and approvals
+
+**You first:** in the Clerk dashboard, enable sign-up by email and by phone, and add India to the SMS allowlist (if it cannot be added, phone sign-up waits and email is used).
+
+Tasks
+1. `(staff)` route group with `<ClerkProvider>`, `/sign-up`, `/sign-in`; a role chooser after sign-up (buyer or delivery partner); `StaffIdentity` port replacing `BuyerIdentity`, with fake and contract test. Load `clerk-nextjs-patterns` first.
+2. Migration: the `buyers` changes, `delivery_partners`, `consents`, phone encryption and hash for every role (`04` Part B).
+3. Buyer profile (`PUT /api/v1/buyers/me`, extended) and partner profile (`PUT /api/v1/partners/me`), with notice and consent.
+4. `/admin`: pending buyers and partners with Approve and Block.
+5. Pages `/buyer` and `/delivery` show the profile and "waiting for approval" until approved. `noindex`.
+
+Acceptance
+- A buyer and a partner each sign up through the normal flow (email; phone too if India is enabled), appear pending in `/admin`, and are approved; a pending one gets 403 from every approved-only endpoint.
+- `/app` makes no request to Clerk and its bundle is unchanged (size before and after).
+- Phone numbers are encrypted at rest and never appear in an API response to another user.
+
+## B2 · Buyer offers
+
+Tasks
+1. Migration: `offers`, `pending_confirmations`; `buyers.available`.
+2. `core`: offer validation (deductions, quantity range, validity no later than midnight), `rankOffers` and money in hand (`04` Part B), table-driven tests including the deck's example still passing for mandi prices.
+3. `/buyer`: offers list, set or change an offer (price, deductions, quantity range, pickup villages, buyer collects, validity), withdraw, and the availability switch; each change a new row (`04`). Live refresh within 3 s.
+4. `/app` price reply: the best live offer for the farmer's village beside the freshest mandi price, each with its source (rule 4); new `core/replies` templates; the tap path unchanged.
+5. Inngest `offers-expire` (marks nothing live past `valid_until`; reads already ignore expired rows, so this is housekeeping).
+
+Acceptance
+- An approved buyer's offer is heard and seen in `/app` for a village in its pickup area within 3 s, with the buyer's name, the time it was set and "ख़रीदार का भाव"; after `valid_until` it is not.
+- A pending buyer's offer is never shown. Money-in-hand numbers on screen equal `core/pricing` output (a test asserts it).
+
+## B3 · The Sarvam agent trial
+
+**You first:** create the Sarvam Voice Agents account, rent a number (KYC), and create an empty agent. Tell me the organisation, workspace, agent and number ids (not secrets). Make two long random strings and put them in `.env.local` and Vercel yourself as the tool bearer token and the webhook signing secret; I add their names to `env.ts`, `.env.example` and `06` in the same commit (rule 16). Confirm whether the outbound API takes the existing Sarvam key.
+
+Tasks
+1. Read Sarvam's current docs for tools, variables, webhooks, outbound and transfer (rule 8); record what was read and when in `agent/sarvam/README.md`.
+2. Migration: `agent_calls`, `agent_tool_calls`, `phone_confirmations`; `farmers` changes.
+3. `/api/v1/agent` tools for B3 (`04` Part B), each a thin route over a use case, with the `{ ok, say, data }` reply, bearer check, Zod, logging, and a 1.5 s budget; tools take words, not numbers.
+4. `agent/sarvam/prompt.md` and `tools.json`: the agent's Hindi instructions (read `say` as given, no other number, confirm by conversation, no keypad menus, the spoken consent notice) and tool definitions with their failure lines; step-by-step dashboard instructions for you.
+5. Signed webhook → `agent_calls` → the transcript number check → `/admin` calls view with mismatches.
+6. Farmer registration on the website: `/app/register` (keypad, taps, voice), the agent's confirmation call through `CallPlacer` (Sarvam instant outbound), the farmer cookie on `confirmed`.
+7. Buyer voice changes: `propose_offer_change` / `confirm_offer_change` with the ±20% cap; `set_availability`; the "not me" button on `/buyer`.
+
+Acceptance
+- From a phone never seen before: a price heard with its source, then registration by voice with a spoken yes recorded in `consents`.
+- A buyer calling changes an offer by voice and the change shows on `/buyer` within 3 s with its call id; a 30% change is refused.
+- A farmer registers on `/app/register`, the agent calls, the farmer says yes, and the cookie is set.
+- `/admin` shows every test call with its tool replies; the number check reports no mismatch on 10 test calls (or the mismatches and the instruction fixes are recorded).
+- Sarvam down or a tool failing: the agent says its failure line; the website keeps working.
+
+## B4 · Deals: request, call the buyer, join the call
+
+Tasks
+1. Migration: `deals`, `deal_attempts`, `notifications`, `push_subscriptions`; drop `listings` and `listing_interests` after checking production holds no rows.
+2. `core`: the deal state machine as a handler map (D48 g), with table-driven tests for every transition, timeout and retry.
+3. `quote_sale` / `confirm_sale` tools and `POST /api/v1/deals` from `/app` (same use case); quantity from the farmer's words.
+4. Inngest `deal-dispatch`: rank, then one buyer at a time: available → `CallPlacer` with the deal token plus a notification; unavailable → notification only; per-buyer timeout, overall window, then "no buyer" to the farmer.
+5. `respond_to_deal` → transfer to the farmer (Sarvam `call_transfer`); if the transfer fails, a call back to the farmer to confirm.
+6. `Notifier`: the in-app list with a sound, web push (verify the current Web Push and VAPID requirements first; a new secret by rule 16), email through Resend.
+7. `/buyer` deals list with Accept and Decline; both sides see the other's number only after confirmation.
+
+Acceptance
+- Walkthroughs B-1, B-2 (both paths) and the decline path of `01` pass three times in a row on real phones.
+- A repeated `confirm_sale`, webhook or Accept never makes a second deal or attempt (tests and a manual repeat).
+- Which number the farmer sees on a transferred call is recorded in D49.
+
+## B5 · Delivery partners
+
+Tasks
+1. Migration: `delivery_jobs`; `transport_rates` as the rate card; `/admin` rate card editor.
+2. A deal with `fulfilment = delivery` creates its job on confirmation (same transaction); the charge in the farmer's quote comes from the active rate row.
+3. `/delivery`: open jobs in the partner's area and capacity, Accept (conditional update; first wins), picked up, delivered; notifications to the farmer (by the agent or the website) and the buyer.
+
+Acceptance
+- Two partners accept the same job at once: one wins, the other is told it is taken (test and manual).
+- The delivery charge the farmer heard equals the job's charge and `core/pricing` output.
+
+## B6 · Direct UPI payments
+
+Tasks
+1. Read NPCI's current UPI linking spec; decide QR decoding versus storing the image (D50 a); run `security-review` on the upload design before building it.
+2. Migration: `payout_accounts`, `payments`.
+3. Payout account on `/app` (camera QR or helper-typed UPI ID) and on `/delivery`; by voice "UPI इसी नंबर पर है"; change protection from `06` Part B.
+4. On delivery (or on confirmation when the buyer collects): two `payments` rows; the payer's screen shows the UPI link and QR with the amount; "paid" with optional UPI reference; "received" by tap or `confirm_payment_received`; mismatches to `/admin`.
+
+Acceptance
+- Walkthrough B-4 passes end to end with real UPI payments of a small amount between team members' accounts.
+- No amount on any screen is typed by a person; every amount equals `core/pricing` output.
+
+## B7 · Hardening and measurement
+
+Tasks
+1. Full `security-review`; `06` checklists (Part A and Part B) ticked.
+2. Latency of agent tools (90th percentile under 1.5 s) and of `/app` turns; fix the slowest. Add a cache or Redis only where a measurement shows the need, behind a port.
+3. From Part A: model fallback, context carry-over and offline prices (Phase 2 tasks 3–5); the evaluation scripts and `eval/RESULTS.md` (Phase 4 tasks 2–4), now including the transcript number check over all trial calls; the standby copy (Phase 4 task 8).
+4. Walkthroughs B-1 to B-6 on real phones, three times in a row.
+
+Acceptance: `01` Part B definition of done, with evidence for each item.
+
+---
+
+# Part A · The Stage 2 prototype
+
+---
+
 ## Phase 0 · Foundation (walking skeleton)
 
 Goal: a deployed app where a tap returns a real price from the database, through the full layer structure.
@@ -64,6 +178,8 @@ Prompt for Opus
 
 ## Phase 2 · Where to sell (money in hand)
 
+> Part B: the compare logic feeds B2's offer ranking; tasks 3–5 move to B7.
+
 Goal: demo script step 3.
 
 Tasks
@@ -81,6 +197,8 @@ Acceptance
 ---
 
 ## Phase 3 · Sell by one sentence, and the buyer sees it
+
+> Replaced by Part B: B1 (accounts), B2 (offers) and B4 (deals). Kept for reference; do not build it as written.
 
 Goal: demo script steps 4–6. After this phase the minimum demo is complete.
 
@@ -100,6 +218,8 @@ Acceptance
 ---
 
 ## Phase 4 · Admin trace, measurement, hardening
+
+> Part B: tasks 2–4 and 8 move to B7; the rest stands for `/app`.
 
 Goal: demo script step 8, and real numbers for the dossier.
 

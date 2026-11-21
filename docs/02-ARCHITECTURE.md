@@ -10,8 +10,11 @@
 | Hosting (standby) | The same app as a Docker image on AWS Lightsail (Mumbai), run by Dokploy | Second live copy on the same database for jury day; also proves the app is not tied to Vercel (D19) |
 | CI/CD | GitHub Actions | Checks on every push; on `main`, builds the image and triggers the Dokploy deploy. Vercel deploys through its own Git integration |
 | Database | Neon Postgres in AWS Singapore (`ap-southeast-1`) + Drizzle ORM over `pg` (TCP pool) | Neon has no Mumbai region. `pg` gives interactive transactions on Vercel and in Docker (D31) |
-| Background jobs | Inngest | Daily price refresh and clean-up jobs; never in a farmer's request path (D17) |
-| Sign-in | Clerk, for buyers and admins only | Farmers never sign in; Clerk code must not load on `/app` (D10, D18) |
+| Background jobs | Inngest | Price refresh, clean-up, offer expiry and deal dispatch (calling buyers in turn); never in a turn or an agent tool call (D17, D48 j) |
+| Sign-in | Clerk, for buyers, delivery partners and admins | Farmers are identified by phone number, confirmed by caller ID or by an agent call, never by Clerk; Clerk code must not load on `/app` (D10, D18, D48 c) |
+| Phone agent | Sarvam Voice Agents (trial), on a number rented from Sarvam | Sarvam's hosted model talks; our `/api/v1/agent` tools supply every fact and number; outbound calls and call transfer through Sarvam (D49) |
+| Notifications | `Notifier` port: in-app list with a sound, web push, email (Resend) | SMS after DLT registration (D48 i) |
+| Payments | None processed: UPI link or QR shown, "paid" and "received" recorded | SpeakYield never holds money (D50) |
 | Audio storage | Blob storage (Vercel Blob) behind an `AudioStore` port | Cached spoken replies; the hash → URL index stays in Postgres (D20) |
 | Offline | IndexedDB for last-known prices + one small hand-written service worker | Scope `/app` only; no PWA library (D21) |
 | Speech-to-text | Sarvam (primary) behind a port; Gemini audio as second adapter | Chosen by measurement in Phase 4 |
@@ -82,6 +85,16 @@ TraceSink      { record(turnTrace) }
 Clock, IdGenerator, Logger
 ```
 
+Added in Part B (D48–D50), each with an in-memory fake and a shared contract test:
+
+```ts
+CallPlacer       { placeCall(to: PhoneRef, purpose: CallPurpose, vars: AgentVars): Promise<CallAttemptId> }  // Sarvam instant outbound
+Notifier         { notify(actor: ActorRef, note: Notification): Promise<void> }     // in-app + web push + email, each an adapter
+StaffIdentity    { current(): Promise<StaffActor | null> }                          // replaces BuyerIdentity: buyer | partner | admin
+FarmerIdentity   { fromCaller(phone): Promise<FarmerRef | null>; fromCookie(token): Promise<FarmerRef | null> }
+OfferRepo, DealRepo, DeliveryJobRepo, PaymentRepo, PayoutAccountRepo, ConfirmationRepo, AgentCallRepo
+```
+
 ### How each SOLID principle shows up (use these words in the dossier)
 
 - **Single responsibility:** a route handler only translates HTTP; a use case only orchestrates; `netInHand` only calculates; each adapter talks to one vendor.
@@ -128,6 +141,25 @@ The long-term product is a phone call: a farmer rings a number (or gives a misse
 5. **Turn time is budgeted for a call.** A caller hears silence, not a spinner. Keep rules-first understanding and cached speech; fixed fillers ("देख रही हूँ…") are pre-generated. The `SpeechToText` port stays clip-based now; a streaming port is added with the call adapter.
 6. **Measure phone audio early.** Phase 4 also scores our clips down-sampled to 8 kHz, labelled as an approximation of a phone line, so the dossier states the gap honestly.
 
+### The Sarvam trial (D49)
+
+```
+caller ──phone──▶ Sarvam number ──▶ Sarvam agent (its own STT, model and speech)
+                                       │ on start: caller_context(caller's number)
+                                       │ mid-call: get_price, register_farmer, quote_sale, confirm_sale,
+                                       │           propose/confirm_offer_change, set_availability, respond_to_deal …
+                                       ▼
+                        POST /api/v1/agent/<tool>  (bearer token, Zod, ≤ 1.5 s, logged to agent_tool_calls)
+                                       │  route → core use case → { ok, say (from core/replies), data }
+                                       ▼
+                        Postgres (the same tables the website uses)
+after the call: Sarvam ──signed webhook──▶ /api/v1/agent/webhooks/sarvam → agent_calls → number check → /admin
+a deal:         confirm_sale → Inngest "deal/requested" → CallPlacer (Sarvam outbound) to the best buyer
+                → respond_to_deal(accept) → Sarvam call_transfer to the farmer
+```
+
+The website and the agent share every use case; the agent is one more channel, as `core` was built for. The agent's instructions and tool definitions are kept in `agent/sarvam/` with a version string and pasted into Sarvam's dashboard. If the trial ends (D49 i), a call service of our own replaces the top line and the tools stay.
+
 ## Environments and delivery
 
 - **Vercel (primary):** `main` deploys to production (the public demo link) through Vercel's Git integration; pull requests get preview URLs.
@@ -149,7 +181,8 @@ The long-term product is a phone call: a farmer rings a number (or gives a misse
 - Farmer routes (`/app`, `/api/v1/session`, `/api/v1/voice/turn`, `/api/v1/tap/turn`, `/api/v1/prices`) never require sign-in and never load Clerk's browser code. `<ClerkProvider>` is mounted only in the `(staff)` route group layout.
 - Anyone can sign up as a buyer. `/buyer` and `GET /api/v1/listings` need a signed-in buyer with a profile; the board never contains phone numbers. `POST /api/v1/listings/[id]/interest` (which reveals a farmer's number) needs a buyer whose `status` is `approved`.
 - `/admin` and `/api/v1/admin/…` need the `admin` role (Clerk public metadata, set by hand in the Clerk dashboard for team members). Traces are admin-only because they contain what farmers said.
-- Route handlers ask the `BuyerIdentity` port, not Clerk directly, so `core/` and the tests never see Clerk.
+- Route handlers ask the `BuyerIdentity` port (from B1 `StaffIdentity`), not Clerk directly, so `core/` and the tests never see Clerk.
+- *Part B (D48):* delivery partners sign up through the same `(staff)` group and need `status = approved` before they see pickups; `/delivery` needs the partner role. Farmers never touch Clerk: a farmer is the caller's number on a call, and on the website an httpOnly cookie issued only after the agent's confirmation call. `/api/v1/agent/…` accepts only Sarvam's bearer token and is never reachable with a browser cookie.
 - There are no demo accounts. At the presentation the team signs up as a buyer and uses the product as any user would (D27).
 
 ## What makes it scale later without a rewrite
