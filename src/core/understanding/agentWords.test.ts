@@ -50,13 +50,20 @@ describe("answerOf", () => {
 
 describe("matchVillage and matchCrops", () => {
   const villages = [
-    { id: 1, nameHi: "मालती" },
-    { id: 2, nameHi: "मोहनपुर" },
+    { id: 1, nameHi: "मालती", slug: "malti" },
+    { id: 2, nameHi: "मोहनपुर", slug: "mohanpur" },
+    { id: 3, nameHi: "जितवारपुर चौथ", slug: "jitwarpur-chauth" },
   ];
   it("finds a village said in a sentence, with one recogniser slip", () => {
     expect(matchVillage("मैं मालती गाँव से हूँ", villages)).toBe(1);
     expect(matchVillage("मोहनपूर", villages)).toBe(2);
     expect(matchVillage("पटना", villages)).toBeNull();
+  });
+
+  it("finds a village written in Latin letters, by its slug", () => {
+    expect(matchVillage("malti", villages)).toBe(1);
+    expect(matchVillage("Malti se bol raha hoon", villages)).toBe(1);
+    expect(matchVillage("jitwarpur chauth", villages)).toBe(3);
   });
 
   it("finds every crop named, once each, in order", () => {

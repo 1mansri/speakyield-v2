@@ -120,8 +120,8 @@ const worlds: Record<string, () => Promise<World>> = {
         crops,
         markets: [{ id: 1, nameHi: "पास", nameEn: "Near", district: "D1" }],
         villages: [
-          { id: 1, nameHi: "गाँव अ", district: "D1" },
-          { id: 2, nameHi: "गाँव ब", district: "D1" },
+          { id: 1, slug: "village-a", nameHi: "गाँव अ", district: "D1" },
+          { id: 2, slug: "village-b", nameHi: "गाँव ब", district: "D1" },
         ],
       }),
       lexicon: new InMemoryCropLexicon(crops.map((c) => ({ cropSlug: c.slug, alias: c.nameHi }))),
@@ -250,6 +250,10 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     expect(named.say.startsWith("राम ट्रेडर्स आज सुबह दस बजकर तीस मिनट से फ़सल ब")).toBe(true);
     expect(named.say).toContain("यह ख़रीदार का भाव है");
     expect(named.data).toMatchObject({ has_offer: true, village_known: true });
+
+    // Written in Latin letters (a recogniser's slip, or a typed test): the same answer.
+    const latin = await agentPrice({ ...read(w), quotes: w.quotes, offers: w.offers, staleAfterDays: 3 }, call(FARMER), { crop: "crop b", village: "village a" });
+    expect(latin.say).toBe(named.say);
 
     expect((await agentPrice({ ...read(w), quotes: w.quotes, offers: w.offers, staleAfterDays: 3 }, call(FARMER), { crop: "धान" })).data).toEqual({ reason: "unknown_crop" });
   });

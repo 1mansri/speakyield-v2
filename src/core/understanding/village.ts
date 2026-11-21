@@ -4,10 +4,13 @@ import { normalise, tokens } from "./normalise";
 /**
  * The village in what a caller said ("मालती से बोल रहे हैं"), by the same matching as crop names:
  * exact first, then one recogniser slip on a long enough name; two equally near villages match
- * neither, and the agent asks again. Only villages in the reference data can match.
+ * neither, and the agent asks again. Only villages in the reference data can match. The Latin slug
+ * ("malti", "jitwarpur chauth") matches too: a recogniser or a typed test can write a name in Latin.
  */
-export function matchVillage(text: string, villages: { id: number; nameHi: string }[]): number | null {
-  const lexicon = prepareLexicon(villages.map((v) => ({ cropSlug: String(v.id), alias: v.nameHi })));
+export function matchVillage(text: string, villages: { id: number; nameHi: string; slug?: string }[]): number | null {
+  const lexicon = prepareLexicon(
+    villages.flatMap((v) => [{ cropSlug: String(v.id), alias: v.nameHi }, ...(v.slug ? [{ cropSlug: String(v.id), alias: v.slug.replace(/-/g, " ") }] : [])]),
+  );
   const found = matchCrop(tokens(normalise(text)), lexicon);
   return found ? Number(found.cropSlug) : null;
 }

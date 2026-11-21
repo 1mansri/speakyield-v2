@@ -40,7 +40,9 @@ export async function identify(deps: Pick<AgentReadDeps, "vault" | "callers">, c
 
 /** The crops named in the words, as reference rows, in the order said. */
 export async function cropsIn(deps: Pick<AgentReadDeps, "lexicon">, lists: ProfileChoiceLists, words: string) {
-  const slugs = matchCrops(words, prepareLexicon(await deps.lexicon.entries()));
+  // The crop's slug and English name match too ("phool gobhi", "cauliflower"), as a name can arrive in Latin.
+  const latin = lists.crops.flatMap((c) => [{ cropSlug: c.slug, alias: c.slug.replace(/-/g, " ") }, { cropSlug: c.slug, alias: c.nameEn }]);
+  const slugs = matchCrops(words, prepareLexicon([...(await deps.lexicon.entries()), ...latin]));
   return slugs.flatMap((s) => lists.crops.filter((c) => c.slug === s));
 }
 

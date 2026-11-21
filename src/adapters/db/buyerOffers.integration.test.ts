@@ -52,7 +52,7 @@ const worlds: Record<string, () => Promise<World>> = {
         { id: 2, slug: "crop-b", nameHi: "ब", nameEn: "B", unitDisplay: "quintal" as const },
       ],
       markets: [{ id: 1, nameHi: "म", nameEn: "M", district: "D" }],
-      villages: [1, 2].map((id) => ({ id, nameHi: "ग", district: "D" })),
+      villages: [1, 2].map((id) => ({ id, slug: `v-${id}`, nameHi: "ग", district: "D" })),
     });
     const deps: BuyerOfferDeps = { identity, buyers, offers, choices, uow: new InMemoryUnitOfWork({ offers }, [offers]), ids, clock };
     return { deps, identity, buyers, offers, ref };

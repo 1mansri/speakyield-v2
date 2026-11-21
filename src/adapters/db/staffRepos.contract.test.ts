@@ -54,8 +54,8 @@ const harnesses: Record<string, () => Promise<Harness>> = {
           { id: 3, nameHi: "हाट", nameEn: "Haat", district: "D1" },
         ],
         villages: [
-          { id: 1, nameHi: "गाँव अ", district: "D1" },
-          { id: 2, nameHi: "गाँव ब", district: "D1" },
+          { id: 1, slug: "village-a", nameHi: "गाँव अ", district: "D1" },
+          { id: 2, slug: "village-b", nameHi: "गाँव ब", district: "D1" },
         ],
       }),
       ref: memoryRef,
@@ -197,8 +197,8 @@ describe.each(Object.entries(harnesses))("staff stores contract: %s", (_name, ma
     expect(lists.markets.map((m) => m.id)).toEqual([ref.near, ref.far, ref.haat]);
     expect(lists.markets[1]).toEqual({ id: ref.far, nameHi: "दूर (ज़िला)", nameEn: "Far", district: "D2" });
     expect(lists.villages).toEqual([
-      { id: ref.village, nameHi: "गाँव अ", district: "D1" },
-      { id: ref.otherVillage, nameHi: "गाँव ब", district: "D1" },
+      { id: ref.village, slug: "village-a", nameHi: "गाँव अ", district: "D1" },
+      { id: ref.otherVillage, slug: "village-b", nameHi: "गाँव ब", district: "D1" },
     ]);
   });
 });
