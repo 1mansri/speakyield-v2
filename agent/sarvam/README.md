@@ -58,7 +58,16 @@ Read from `docs.sarvam.ai/voice-agents` as raw Markdown, every page listed at th
 
 ## Set it up (you, in the dashboard)
 
-1. **Account and number.** Voice Agents → Deploy → Phone Numbers → Add Connection → Rent from Sarvam. Complete KYC and buy one number. Note its **connection id** and the number.
+1. **Account and number.** Either:
+   - **Rent from Sarvam:** Voice Agents → Deploy → Phone Numbers → Add Connection → Rent from Sarvam. Complete KYC and buy one number.
+   - **Your own Plivo account** (chosen 22 Nov 2026; docs: `/deploy/telephony/plivo`, read 22 Nov 2026):
+     1. In Plivo, buy an Indian number (Plivo does its own KYC for India).
+     2. In Plivo, create an Application with Answer URL `https://apps.sarvam.ai/api/app-runtime/v1/channels/plivo` and assign the number to it. This is needed for incoming calls only.
+     3. In Sarvam: Deploy → Phone Numbers → Add Connection → Plivo. Enter the Plivo Auth ID and Auth Token there; they are kept by Sarvam, never by our app, so they are not in `.env.example` or Vercel.
+     4. Import the number into that connection.
+     - Outgoing calls use the same connection, and call transfer (B4) works on Plivo with no extra setup.
+
+   Either way, note the **connection id** and the number.
 2. **Secrets.**
    - Make the tool token: `openssl rand -base64 32`. Put it in `.env.local` and Vercel as `SARVAM_AGENT_TOOL_TOKEN`, and in Sarvam under Settings → Secrets as `SPEAKYIELD_TOOL_TOKEN`.
    - Create a Voice Agents API key (Settings → API Key) and put it in `.env.local` and Vercel as `SARVAM_AGENT_API_KEY`.
