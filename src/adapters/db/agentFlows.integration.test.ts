@@ -8,7 +8,7 @@ import { parseIndianMobile } from "@/core/domain/phone";
 import type { AgentCallRepo } from "@/core/ports/agentCallRepo";
 import type { CallerDirectory } from "@/core/ports/callerDirectory";
 import type { ConfirmationRepo } from "@/core/ports/confirmationRepo";
-import type { ConsentRecord, ConsentRepo } from "@/core/ports/consentRepo";
+import type { ConsentRepo } from "@/core/ports/consentRepo";
 import type { CropLexicon } from "@/core/ports/cropLexicon";
 import type { FarmerRepo } from "@/core/ports/farmerRepo";
 import type { OfferRepo, OfferWrite } from "@/core/ports/offerRepo";
@@ -64,7 +64,7 @@ interface World {
   farmerUow: UnitOfWork<FarmerTx>;
   buyerUow: UnitOfWork<BuyerCallTx>;
   webUow: UnitOfWork<WebFarmerTx>;
-  consentsGiven: () => Promise<Omit<ConsentRecord, "subjectId">[]>;
+  consentsGiven: () => Promise<{ subjectKind: string; noticeVersion: string; channel: string; callInteractionId: string | null; givenAt: string }[]>;
 }
 
 let n = 0;
@@ -126,7 +126,7 @@ const worlds: Record<string, () => Promise<World>> = {
       }),
       lexicon: new InMemoryCropLexicon(crops.map((c) => ({ cropSlug: c.slug, alias: c.nameHi }))),
       // No mandi prices in this world: the crop is known, the price is not.
-      quotes: { latestForVillage: async (slug) => { const c = crops.find((x) => x.slug === slug); return c ? { crop: { id: c.id, slug: c.slug, nameHi: c.nameHi, unitDisplay: c.unitDisplay }, quote: null } : null; } } as PriceQuoteRepo,
+      quotes: { latestForVillage: async (slug: string) => { const c = crops.find((x) => x.slug === slug); return c ? { crop: { id: c.id, slug: c.slug, nameHi: c.nameHi, unitDisplay: c.unitDisplay }, quote: null } : null; } } as unknown as PriceQuoteRepo,
       offers,
       buyers,
       partners,
@@ -305,6 +305,8 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     expect(await webRegistrationStatus(d, id)).toEqual({ kind: "calling", expiresAt: "2026-11-21T06:05:00.000Z" });
     expect(await w.farmers.byPhoneHash(w.vault.hash(FARMER))).toBeNull();
 
+    // Another number's call cannot confirm this one, whatever it says.
+    expect((await confirmPhoneByCall(d, call(BUYER, "in-9"), { confirmationId: id, answer: "हाँ" })).data).toEqual({ reason: "other_number" });
     expect((await confirmPhoneByCall(d, call(null, "out-1"), { confirmationId: id, answer: "हाँ, मैंने ही डाला" })).say).toContain("नंबर पक्का हो गया");
     expect(await w.farmers.byPhoneHash(w.vault.hash(FARMER))).toMatchObject({ villageId: w.ref.village, cropIds: [w.ref.cropA], createdVia: "web", verifiedVia: "agent_call" });
     expect(await w.consentsGiven()).toEqual([{ subjectKind: "farmer", noticeVersion: FARMER_NOTICE_VERSION, channel: "web", callInteractionId: "out-1", givenAt: nowIso }]);

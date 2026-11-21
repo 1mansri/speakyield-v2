@@ -358,7 +358,47 @@
   cursor: pointer;
 }
 
+/* the call an offer was set on (B3): long ids wrap instead of widening the row */
+.sp .callid {
+  font: 500 15px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+.sp .lnk.danger {
+  font-weight: 700;
+}
+
 /* ---------- admin ---------- */
+/* agent calls (B3): the number check is said in words and marked, never by colour alone */
+.sp .check {
+  font: 700 17px/1.3 var(--text);
+}
+.sp .check[data-check="mismatch"]::before {
+  content: "⚠ ";
+}
+.sp .check[data-check="ok"]::before {
+  content: "✓ ";
+}
+.sp .row[data-check="mismatch"] {
+  box-shadow: inset 4px 0 0 var(--mz);
+}
+.sp .mismatches,
+.sp .tools,
+.sp .transcript {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+.sp details {
+  margin-top: 10px;
+}
+.sp summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font: 600 17px/1.2 var(--text);
+  cursor: pointer;
+}
 .sp .queues {
   display: grid;
   gap: 40px;

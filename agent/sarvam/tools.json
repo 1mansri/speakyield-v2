@@ -1,0 +1,130 @@
+{
+  "version": "speakyield-agent-tools v1 (2026-11-22)",
+  "notes": [
+    "Source of truth for the tools pasted into Sarvam's agent builder (D49 f). Keep it in step with src/app/api/v1/agent/.",
+    "Every tool: method POST, Auth = bearer token from Settings -> Secrets (secret name SPEAKYIELD_TOOL_TOKEN, value = SARVAM_AGENT_TOOL_TOKEN), header content-type: application/json, Max wait 5 s.",
+    "In each body, values written \"@Name\" are inserted with @ in the builder: call context (Interaction ID, User Identifier) or agent variables. Values written \"<...>\" are filled by the agent from what the caller said, word for word.",
+    "Response template for every run-time tool: {{say}}. The agent reads it as given.",
+    "Base URL: https://www.speakyield.tech (production). A preview deployment needs its own URL here and its own token."
+  ],
+  "tools": [
+    {
+      "name": "caller_context",
+      "when": "on_start",
+      "url": "https://www.speakyield.tech/api/v1/agent/caller-context",
+      "body": { "interaction_id": "@Interaction ID", "caller": "@User Identifier" },
+      "save_reply_into_variables": {
+        "greeting": "say",
+        "role": "data.role",
+        "registered": "data.registered",
+        "village_name": "data.village_name",
+        "crops": "data.crops",
+        "caller_name": "data.caller_name",
+        "buyer_name": "data.buyer_name",
+        "available": "data.available"
+      },
+      "if_fails": "नमस्ते, मैं स्पीकयील्ड से बोल रही हूँ. किस फ़सल का भाव जानना है?",
+      "description": "Runs before the agent speaks. Finds who is calling from their number (farmer, buyer, delivery partner, or a new farmer)."
+    },
+    {
+      "name": "get_price",
+      "when": "run",
+      "url": "https://www.speakyield.tech/api/v1/agent/price",
+      "body": {
+        "interaction_id": "@Interaction ID",
+        "caller": "@User Identifier",
+        "crop_words": "<the crop as the caller said it>",
+        "village_words": "<the village as the caller said it, or empty>"
+      },
+      "parameters": {
+        "crop_words": "फ़सल का नाम, जैसे कॉलर ने बोला. अंक या अनुवाद नहीं.",
+        "village_words": "गाँव का नाम, अगर कॉलर ने बताया हो; नहीं तो खाली."
+      },
+      "response_template": "{{say}}",
+      "if_fails": "माफ़ कीजिए, अभी भाव नहीं मिल पा रहा. थोड़ी देर बाद फिर कॉल कीजिए.",
+      "description": "The best live buyer offer for the caller's village and the freshest mandi price for a crop, each with its source."
+    },
+    {
+      "name": "register_farmer",
+      "when": "run",
+      "url": "https://www.speakyield.tech/api/v1/agent/farmer/register",
+      "body": {
+        "interaction_id": "@Interaction ID",
+        "caller": "@User Identifier",
+        "village_words": "<village as said>",
+        "crop_words": "<crops as said>",
+        "name_words": "<name as said, or empty>",
+        "consent_words": "<the caller's answer after the notice, or empty on the first call>"
+      },
+      "parameters": {
+        "village_words": "गाँव का नाम, जैसे बोला.",
+        "crop_words": "फ़सलें, जैसे बोलीं.",
+        "name_words": "नाम, अगर बताया; नहीं तो खाली.",
+        "consent_words": "सूचना सुनने के बाद कॉलर का जवाब, जैसे बोला. पहली बार खाली."
+      },
+      "response_template": "{{say}}",
+      "if_fails": "माफ़ कीजिए, अभी नाम दर्ज नहीं हो पा रहा. भाव आप पूछ सकते हैं.",
+      "description": "Registers the caller as a farmer by their own number. The first call returns the consent notice to read; call again with the caller's answer."
+    },
+    {
+      "name": "propose_offer_change",
+      "when": "run",
+      "url": "https://www.speakyield.tech/api/v1/agent/offer/propose-change",
+      "body": {
+        "interaction_id": "@Interaction ID",
+        "caller": "@User Identifier",
+        "crop_words": "<crop as said>",
+        "change_words": "<the change exactly as said, e.g. पचास रुपये बढ़ाओ>",
+        "validity_words": "<how long, if said, or empty>"
+      },
+      "parameters": {
+        "crop_words": "फ़सल, जैसे बोली.",
+        "change_words": "भाव का बदलाव ठीक वैसे ही जैसे ख़रीदार ने बोला, जैसे \"पचास रुपये बढ़ाओ\" या \"चौबीस सौ कर दो\". खुद हिसाब मत लगाइए.",
+        "validity_words": "कितनी देर के लिए, अगर बोला; नहीं तो खाली."
+      },
+      "response_template": "{{say}}",
+      "save_reply_into_variables": { "offer_token": "data.token" },
+      "if_fails": "माफ़ कीजिए, अभी भाव नहीं बदल पा रहा. वेबसाइट पर बदल लीजिए.",
+      "description": "Buyer only. Works out the new price from the buyer's words and reads it back. Saves nothing."
+    },
+    {
+      "name": "confirm_offer_change",
+      "when": "run",
+      "url": "https://www.speakyield.tech/api/v1/agent/offer/confirm-change",
+      "body": {
+        "interaction_id": "@Interaction ID",
+        "caller": "@User Identifier",
+        "token": "@offer_token",
+        "answer_words": "<the buyer's answer to the read-back>"
+      },
+      "parameters": { "answer_words": "पढ़कर सुनाने के बाद ख़रीदार का जवाब, जैसे बोला." },
+      "response_template": "{{say}}",
+      "if_fails": "माफ़ कीजिए, भाव नहीं बदला. वेबसाइट पर देख लीजिए.",
+      "description": "Buyer only. Saves the read-back change if the buyer said yes."
+    },
+    {
+      "name": "set_availability",
+      "when": "run",
+      "url": "https://www.speakyield.tech/api/v1/agent/availability",
+      "body": { "interaction_id": "@Interaction ID", "caller": "@User Identifier", "state": "<on or off>" },
+      "parameters": { "state": "\"on\" अगर ख़रीदार सौदे की कॉल लेना चाहता है, \"off\" अगर नहीं." },
+      "response_template": "{{say}}",
+      "if_fails": "माफ़ कीजिए, अभी यह नहीं बदल पाया. वेबसाइट पर बदल लीजिए.",
+      "description": "Buyer only. Turns calls about sales on or off."
+    },
+    {
+      "name": "confirm_phone",
+      "when": "run",
+      "url": "https://www.speakyield.tech/api/v1/agent/phone/confirm",
+      "body": { "interaction_id": "@Interaction ID", "caller": "@User Identifier", "confirmation_id": "@confirmation_id", "answer_words": "<the farmer's answer>" },
+      "parameters": { "answer_words": "\"क्या यह नंबर आपने डाला?\" का जवाब, जैसे बोला." },
+      "response_template": "{{say}}",
+      "if_fails": "माफ़ कीजिए, अभी पुष्टि नहीं हो पाई. वेबसाइट पर फिर से कोशिश कीजिए.",
+      "description": "Outbound only (agent variable purpose = confirm_phone). Confirms a number typed on the website."
+    }
+  ],
+  "webhook": {
+    "url": "https://www.speakyield.tech/api/v1/agent/webhooks/sarvam",
+    "how": "Settings -> Webhooks -> create (stored config, so it is signed). Copy the whsec_ secret shown once into SARVAM_WEBHOOK_SECRET. Attach it to the inbound deployment."
+  }
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { config } from "@/composition/config";
 import { container } from "@/composition/container";
@@ -34,6 +35,11 @@ export default async function AdminPage() {
 
   return (
     <StaffShell width="wide" lang="en">
+      <p>
+        <Link className="lnk" href="/admin/calls">
+          Agent calls and number checks
+        </Link>
+      </p>
       <h1>Approvals</h1>
       <p className="lead">Check each person before approving: call the number if anything looks wrong. Nothing they do reaches a farmer until they are approved.</p>
       <div className="queues">

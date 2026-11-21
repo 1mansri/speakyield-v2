@@ -432,6 +432,8 @@ const agent = {
 
 /** A farmer on the website (D48 c): registration confirmed by the agent's call, then the cookie. */
 const farmerWeb = {
+  /** Villages and crops to tap, from the reference data (one statement). */
+  choices: () => new DrizzleProfileChoicesRepo(db()).lists(),
   start: (input: StartInput) => startWebRegistration(farmerByWebDeps(), input),
   status: (id: string) =>
     webRegistrationStatus({ confirmations: new DrizzlePhoneConfirmationRepo(db()), tokens: farmerTokens(), clock, cookieMaxAgeS: config.farmer.cookieMaxAgeS }, id),

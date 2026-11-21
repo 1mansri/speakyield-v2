@@ -101,6 +101,10 @@ export const STAFF_TEXT = {
     collectsShort: "ख़ुद उठाएँगे",
     villagesCount: "गाँव",
     until: "तक",
+    setAt: "कब डाला",
+    byCall: "फ़ोन कॉल से",
+    notMe: "यह मैंने नहीं किया",
+    notMeSure: "पक्का? यह भाव हटेगा और एडमिन को ख़बर होगी",
     errors: {
       cropId: "फ़सल चुनिए.",
       pricePaisePerQtl: "सही भाव लिखिए, जैसे 24 या 24.5.",

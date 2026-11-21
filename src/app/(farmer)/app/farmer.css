@@ -1211,3 +1211,175 @@ html:has(.farmer) {
 .fa-offer-price {
   font-size: 24px;
 }
+
+/* ---- /app/register (D48 c, B3): the notice and tick, the keypad, village and crop taps ---- */
+.fa-reg .fa-feed {
+  flex: none;
+}
+.fa-reg[data-step="agree"] .fa-feed {
+  flex: 1 1 auto;
+}
+.fa-reg[data-step="done"] .fa-feed,
+.fa-reg[data-step="failed"] .fa-feed {
+  flex: 1 1 auto;
+}
+.fa-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+/* the agreement: one large box that starts unticked (docs/03 screen 9) */
+.fa-tick {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 var(--gut) 8px;
+  min-height: 76px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: rgb(6 29 82 / 0.42);
+  cursor: pointer;
+  user-select: none;
+}
+.fa-tick input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.fa-tick-box {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: transparent;
+  box-shadow: inset 0 0 0 3px var(--maize);
+}
+.fa-tick input:checked + .fa-tick-box {
+  background: var(--maize);
+  color: var(--navy);
+}
+.fa-tick input:focus-visible + .fa-tick-box {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.fa-tick-word {
+  font: 700 20px/1.25 var(--font-body);
+}
+
+/* the number: digits in pairs, then a keypad of 56 px+ keys */
+.fa-reg-phone {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 var(--gut);
+}
+.fa-digits,
+.fa-reg-number {
+  display: block;
+  min-height: 52px;
+  text-align: center;
+  font: 400 clamp(30px, 9.5vw, 40px) / 1.3 var(--font-display);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fa-digits-empty {
+  color: var(--on-tarp-soft);
+}
+.fa-reg-number {
+  flex: none;
+  margin-bottom: auto;
+  padding: 4px var(--gut) 12px;
+}
+.fa-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.fa-keypad .fa-key-word {
+  grid-column: 1;
+}
+.fa-key {
+  min-height: clamp(56px, 8.6dvh, 68px);
+  border: 0;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--navy);
+  font: 400 30px/1 var(--font-display);
+  touch-action: manipulation;
+  user-select: none;
+}
+.fa-key-word {
+  font: 700 18px/1 var(--font-body);
+  background: rgb(6 29 82 / 0.42);
+  color: #fff;
+}
+.fa-key:active {
+  transform: scale(0.97);
+}
+
+/* villages: one large row each */
+.fa-places {
+  flex: 1 1 auto;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 4px var(--gut) 16px;
+}
+.fa-place {
+  min-height: 64px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--navy);
+  font: 700 22px/1.2 var(--font-body);
+  touch-action: manipulation;
+}
+.fa-place[aria-checked="true"] {
+  background: var(--maize);
+}
+.fa-place:active {
+  transform: scale(0.97);
+}
+
+/* crops: the reply chips, pressed ones ringed and ticked */
+.fa-reg .fa-crops {
+  margin-bottom: auto;
+}
+.fa-chip[aria-pressed="true"] {
+  background: var(--maize);
+  color: var(--navy);
+}
+.fa-reg .fa-chip {
+  position: relative;
+}
+.fa-chip-tick {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+}
+.fa-reg .fa-chip:focus-visible,
+.fa-place:focus-visible,
+.fa-key:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fa-key:active,
+  .fa-place:active {
+    transform: none;
+  }
+}

@@ -24,6 +24,15 @@ export const PHRASES = {
   networkError: "नेटवर्क नहीं मिल रहा। थोड़ी देर बाद फिर कोशिश कीजिए।",
   /** The "मदद" button. */
   help: "मैं सब्ज़ी का मंडी भाव बताती हूँ। लाल बटन दबाकर पूछिए: आज परवल का भाव क्या है? या फ़सल की फ़ोटो दबाइए।",
+  // Registration on the website (/app/register, D48 c, B3): one card per step.
+  /** Step 1: the notice (FARMER_NOTICE_HI in core, the same words), then the tick. */
+  regAgree: "सौदा कराने के लिए हम आपका नंबर, गाँव और फ़सल अपने पास रखते हैं. आपका नंबर ख़रीदार को सिर्फ़ सौदा पक्का होने पर दिखेगा. इसमें कोई पैसा नहीं लगता, और आप जब चाहें नंबर हटवा सकते हैं.",
+  regPhone: "अपना मोबाइल नंबर दबाइए।",
+  regVillage: "आपका गाँव कौन सा है?",
+  regCrops: "आप कौन सी फ़सलें उगाते हैं? सब दबाइए।",
+  regCalling: "आपके इसी नंबर पर अभी हमारी कॉल आएगी। फ़ोन उठाइए और 'हाँ' बोलिए।",
+  regConfirmed: "आपका नंबर पक्का हो गया। अब आप दर्ज हैं।",
+  regFailed: "कॉल पर नंबर पक्का नहीं हुआ। फिर से कोशिश कीजिए।",
 } as const;
 
 export type PhraseId = keyof typeof PHRASES;

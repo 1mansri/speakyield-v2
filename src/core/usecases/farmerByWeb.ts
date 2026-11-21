@@ -115,13 +115,15 @@ class NotCallingError extends Error {}
 
 /** `confirm_phone`, on the agent's call to the number: the farmer's yes writes their record and consent. */
 export async function confirmPhoneByCall(
-  deps: Pick<FarmerByWebDeps, "confirmations" | "uow" | "ids" | "clock">,
+  deps: Pick<FarmerByWebDeps, "confirmations" | "uow" | "ids" | "clock" | "vault">,
   call: AgentCall,
   input: { confirmationId: string; answer: string },
 ): Promise<AgentReply> {
   const now = deps.clock.now().toISOString();
   const row = await deps.confirmations.byId(input.confirmationId, now);
   if (!row || row.status !== "calling") return { ok: false, say: agentSay.phoneConfirmationGone(), data: { reason: "not_calling" } };
+  // Bound to the number being confirmed: a call that carries another caller number cannot confirm it.
+  if (call.caller && deps.vault.hash(call.caller) !== row.phoneHash) return { ok: false, say: agentSay.phoneConfirmationGone(), data: { reason: "other_number" } };
 
   const answer = answerOf(input.answer);
   if (answer === null) return { ok: false, say: agentSay.answerUnclear(), data: { reason: "answer_unclear" } };

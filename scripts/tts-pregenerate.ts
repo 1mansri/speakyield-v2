@@ -69,6 +69,11 @@ export function storyHash(voiceId: string): string {
 }
 
 async function buildStory(fixed: ReturnType<typeof container.fixedAudio>): Promise<FixedAudio["story"]> {
+  // Same lines, voices and format as the story already listed: keep it (and its cue times) as it is.
+  if (FIXED_AUDIO.story && FIXED_AUDIO.story.hash === storyHash(fixed.voiceId)) {
+    console.log("kept   story (unchanged)");
+    return FIXED_AUDIO.story;
+  }
   if (spawnSync("ffmpeg", ["-version"]).status !== 0) {
     console.warn("ffmpeg not found on PATH: the story audio was not built (the story still plays, silently).");
     return null;

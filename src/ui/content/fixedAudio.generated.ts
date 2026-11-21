@@ -40,6 +40,34 @@ export const FIXED_AUDIO: FixedAudio = {
     "help": {
       "hash": "fdb66bea143c4ed9e6abeca8d7b12e03c3efe1c03cc9bda3ef2224dd19721041",
       "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/fdb66bea143c4ed9e6abeca8d7b12e03c3efe1c03cc9bda3ef2224dd19721041.aac"
+    },
+    "regAgree": {
+      "hash": "ccf83d363c84586aaad89d24abf04521789af5063e73f091ac62c86900fc716b",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/ccf83d363c84586aaad89d24abf04521789af5063e73f091ac62c86900fc716b.aac"
+    },
+    "regPhone": {
+      "hash": "446bae5e103b726a1d37c62b73386b2d8524d4ac32fc66f196144dbb63227a9b",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/446bae5e103b726a1d37c62b73386b2d8524d4ac32fc66f196144dbb63227a9b.aac"
+    },
+    "regVillage": {
+      "hash": "a56b0fcdbe611a2c704c629f98d77b13fe867ae1f581e8603375cf132050bfc0",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/a56b0fcdbe611a2c704c629f98d77b13fe867ae1f581e8603375cf132050bfc0.aac"
+    },
+    "regCrops": {
+      "hash": "0a4b19bb71def63c8f9b34079777233e9526f285c3512f655498e9ea725c6777",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/0a4b19bb71def63c8f9b34079777233e9526f285c3512f655498e9ea725c6777.aac"
+    },
+    "regCalling": {
+      "hash": "feaf21ce3f703ba0507721ddfb17e0887bc161288b82cd46326a99b1a98356ac",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/feaf21ce3f703ba0507721ddfb17e0887bc161288b82cd46326a99b1a98356ac.aac"
+    },
+    "regConfirmed": {
+      "hash": "d8f8f60f04208f3ee1f10cb7a83f83d6f5ce0effea324043ce504fe7907a94a2",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/d8f8f60f04208f3ee1f10cb7a83f83d6f5ce0effea324043ce504fe7907a94a2.aac"
+    },
+    "regFailed": {
+      "hash": "1bbe0cd857f153b3b6c23638c7fb1dcddd104fe998d304b89f8a23559ee1c468",
+      "url": "https://yqjlzypnzbrne2do.public.blob.vercel-storage.com/tts/1bbe0cd857f153b3b6c23638c7fb1dcddd104fe998d304b89f8a23559ee1c468.aac"
     }
   },
   "story": {
