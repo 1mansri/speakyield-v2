@@ -222,13 +222,12 @@ export function RegisterFlow({ choices }: { choices: RegisterChoices }) {
       break;
     case "village":
       middle = (
-        <div className="fa-places" role="radiogroup" aria-label="गाँव">
+        <div className="fa-places" role="group" aria-label="गाँव">
           {choices.villages.map((v) => (
             <button
               key={v.id}
               type="button"
-              role="radio"
-              aria-checked={villageId === v.id}
+              aria-pressed={villageId === v.id}
               className="fa-place"
               onClick={() => {
                 tapped();
