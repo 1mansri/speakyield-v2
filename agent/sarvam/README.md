@@ -83,11 +83,13 @@ Read from `docs.sarvam.ai/voice-agents` as raw Markdown, every page listed at th
    - URL and method POST.
    - Auth: bearer token, `SPEAKYIELD_TOOL_TOKEN`.
    - Body, with the `@` values inserted as chips.
-   - Response template `{{say}}`.
+   - Response template: the `@say` chip in "Send fields from the API response to the agent" (press Send once first so the field list appears).
+   - Fields the agent fills: ⚙ → Let the agent decide, with the Hindi description from `parameters`.
    - Save reply into variables, where `tools.json` lists them.
    - Max wait 5 s.
    - If it fails: the line given.
-   - `caller_context` runs `on_start`.
+   - `caller_context` runs "When the call starts", with Include in context off.
+   - Give `greeting`, `role` and `registered` the defaults `नमस्ते, मैं स्पीकयील्ड से बोल रहा हूँ. किस फ़सल का भाव जानना है?`, `farmer` and `false`, and remove the template's own `user_name` variable.
 6. **Webhook.** Settings → Webhooks → create one for `https://www.speakyield.tech/api/v1/agent/webhooks/sarvam`. Copy the `whsec_…` secret, which is shown once, into `.env.local` and Vercel as `SARVAM_WEBHOOK_SECRET`.
 7. **Deploy.** Commit an agent version. Deploy → Inbounds → Create Inbound with that version and the number, answering hours 00:00–23:59, every day, time zone Asia/Kolkata, and the webhook from step 6.
 8. **Tell me the ids** (not secrets): organisation, workspace, agent (app) id and committed version, connection id and the agent's number. They go in `config.agent.ids`, which is what lets the website place the confirmation call.
@@ -97,9 +99,10 @@ Read from `docs.sarvam.ai/voice-agents` as raw Markdown, every page listed at th
 
 The docs leave these open. Each is checked on the first test calls and the answer written here:
 
-- [ ] **How the model fills a tool's body fields.** The docs show `@` inserts but not a parameter editor. Check the first `agent_tool_calls.request` rows in `/admin`: the words must arrive in `crop_words` and the other fields.
+- [x] **How the model fills a tool's body fields** (22 Nov 2026, builder test). Each body field has a value dropdown and a ⚙: ⚙ → **Let the agent decide** makes the model fill it, with a description box and a Required switch (Type Text); **Agent variable** picks Interaction ID, User identifier or one of our variables. The agent sent the caller's words as said (`"crop_words": "फूलगोभी"`, `"village_words": "मालती"`), and once typed in Latin (`"malti"`), which is why villages and crops also match by slug and English name.
 - [ ] **The format of User Identifier in a tool body.** Our code accepts `+91…`, `91…`, `0…` and 10 digits.
-- [ ] **Whether a reply's `data` fields can be saved into variables by path** (`data.token`). If not, `say` and `token` move to the top level of the reply.
+- [x] **Whether a reply's `data` fields can be saved into variables by path** (22 Nov 2026): yes, the builder accepts `data.role` and lists `data.*` fields after a Send. The response box ("Send fields from the API response to the agent") takes `@say` as a chip once a Send has shown the reply's fields.
+- [x] **What the builder's Send sends for call context** (22 Nov 2026): an empty Interaction ID and no caller. The tools accept both (a fresh interaction id is made, so nothing on it counts as consent).
 - [ ] **Whether `indic_text` is present in the webhook transcript.** Without it the number check marks the call `not_checked` (`en_text` is a translation). The fallback is Sarvam's transcript API.
 - [ ] **Whether the on-start hook also runs on outbound calls**, and what `greeting` then holds. The prompt overrides it for `confirm_phone`.
 - [ ] **Which number the farmer sees on a transferred call** (B4, D49 e).
