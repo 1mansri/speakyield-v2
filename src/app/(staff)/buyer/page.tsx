@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { config } from "@/composition/config";
 import { container } from "@/composition/container";
 import { formatIndianMobile } from "@/core/domain/phone";
@@ -14,6 +15,8 @@ const D = STAFF_TEXT.details;
 
 /** The buyer's page (docs/07 B1, B2): the profile form until it is saved, then where it stands; once approved, availability and offers. */
 export default async function BuyerPage({ searchParams }: PageProps<"/buyer">) {
+  // Per signed-in person, read at request time: never prerendered at build (CI builds with no database).
+  await connection();
   const me = await container.staff.myProfile();
   if (me.kind === "signed_out") redirect(config.staff.signInPath);
   if (me.kind === "partner") redirect("/delivery");

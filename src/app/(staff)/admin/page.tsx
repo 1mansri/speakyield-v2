@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { config } from "@/composition/config";
 import { container } from "@/composition/container";
 import { formatIndianMobile } from "@/core/domain/phone";
@@ -16,6 +17,8 @@ const signedUp = (iso: string) =>
  * English, for the team.
  */
 export default async function AdminPage() {
+  // Per signed-in person, read at request time: never prerendered at build (CI builds with no database).
+  await connection();
   const result = await container.staff.listByStatus("pending");
   if (result.kind === "signed_out") redirect(config.staff.signInPath);
   if (result.kind === "forbidden") {

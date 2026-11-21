@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { z } from "zod";
 import { config } from "@/composition/config";
 import { container } from "@/composition/container";
@@ -20,6 +21,8 @@ const CHECK_LABEL = { ok: "Numbers match", mismatch: "Number not in a tool reply
  * only; the use case checks the role. English, for the team.
  */
 export default async function AgentCallsPage({ searchParams }: PageProps<"/admin/calls">) {
+  // Per signed-in person, read at request time: never prerendered at build (CI builds with no database).
+  await connection();
   const raw = (await searchParams).before;
   const before = z.iso.datetime().safeParse(typeof raw === "string" ? raw : undefined);
   const result = await container.agent.listCalls(before.success ? before.data : null);
