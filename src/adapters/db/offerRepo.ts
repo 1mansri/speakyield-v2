@@ -1,10 +1,19 @@
-import { and, desc, eq, gt, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lte, sql } from "drizzle-orm";
 import type { Offer, OfferStatus } from "@/core/domain/offer";
-import type { OfferRepo, OfferWrite, VillageOffer } from "@/core/ports/offerRepo";
+import { OfferClashError, type OfferRepo, type OfferWrite, type VillageOffer } from "@/core/ports/offerRepo";
 import { buyers, crops, offers } from "./schema";
 import type { Db } from "./types";
 
 type Row = typeof offers.$inferSelect;
+
+/** A unique violation on the one-live-offer index, however the driver wraps it. */
+function isLiveClash(error: unknown): boolean {
+  for (let e: unknown = error; e && typeof e === "object"; e = (e as { cause?: unknown }).cause) {
+    const { code, constraint, message } = e as { code?: string; constraint?: string; message?: string };
+    if (code === "23505" && (constraint ?? message ?? "").includes("offers_one_live_per_buyer_crop")) return true;
+  }
+  return false;
+}
 
 const toOffer = (r: Row): Offer => ({
   id: r.id,
@@ -43,6 +52,14 @@ export class DrizzleOfferRepo implements OfferRepo {
   }
 
   async insert(o: OfferWrite): Promise<Offer> {
+    try {
+      return await this.insertRow(o);
+    } catch (error) {
+      throw isLiveClash(error) ? new OfferClashError() : error;
+    }
+  }
+
+  private async insertRow(o: OfferWrite): Promise<Offer> {
     const [row] = await this.db
       .insert(offers)
       .values({
@@ -67,7 +84,7 @@ export class DrizzleOfferRepo implements OfferRepo {
     const rows = await this.db
       .update(offers)
       .set({ status: "withdrawn" })
-      .where(and(eq(offers.id, offerId), eq(offers.buyerId, buyerId), eq(offers.status, "live")))
+      .where(and(eq(offers.id, offerId), eq(offers.buyerId, buyerId), inArray(offers.status, ["live", "withdrawn"])))
       .returning({ id: offers.id });
     return rows.length > 0;
   }

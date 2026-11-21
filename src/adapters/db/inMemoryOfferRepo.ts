@@ -1,5 +1,5 @@
 import type { Offer } from "@/core/domain/offer";
-import type { OfferRepo, OfferWrite, VillageOffer } from "@/core/ports/offerRepo";
+import { OfferClashError, type OfferRepo, type OfferWrite, type VillageOffer } from "@/core/ports/offerRepo";
 import type { InMemoryBuyerRepo } from "./inMemoryStaffRepos";
 import type { Snapshottable } from "./inMemoryUnitOfWork";
 
@@ -32,7 +32,7 @@ export class InMemoryOfferRepo implements OfferRepo, Snapshottable {
 
   async insert(w: OfferWrite): Promise<Offer> {
     if (this.rows.some((o) => o.buyerId === w.buyerId && o.cropId === w.cropId && o.status === "live")) {
-      throw new Error("duplicate key value violates unique constraint (offers_one_live_per_buyer_crop)");
+      throw new OfferClashError();
     }
     const offer: Offer = { ...structuredClone(w), status: "live" };
     this.rows.push(offer);
@@ -40,7 +40,7 @@ export class InMemoryOfferRepo implements OfferRepo, Snapshottable {
   }
 
   async withdraw(buyerId: string, offerId: string): Promise<boolean> {
-    const o = this.rows.find((x) => x.id === offerId && x.buyerId === buyerId && x.status === "live");
+    const o = this.rows.find((x) => x.id === offerId && x.buyerId === buyerId && (x.status === "live" || x.status === "withdrawn"));
     if (!o) return false;
     o.status = "withdrawn";
     return true;

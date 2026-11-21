@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OfferRepo, OfferWrite } from "@/core/ports/offerRepo";
+import { OfferClashError, type OfferRepo, type OfferWrite } from "@/core/ports/offerRepo";
 import type { BuyerRepo, BuyerWrite } from "@/core/ports/staffRepos";
 import { InMemoryOfferRepo } from "./inMemoryOfferRepo";
 import { InMemoryBuyerRepo } from "./inMemoryStaffRepos";
@@ -75,7 +75,7 @@ describe.each(Object.entries(harnesses))("OfferRepo contract: %s", (_name, make)
     const h = await make();
     const b = await approvedBuyer(h, 1);
     await h.offers.insert(offer(h.ref, b.id));
-    await expect(h.offers.insert(offer(h.ref, b.id, { id: "00000000-0000-4000-8000-0000000000a2" }))).rejects.toThrow();
+    await expect(h.offers.insert(offer(h.ref, b.id, { id: "00000000-0000-4000-8000-0000000000a2" }))).rejects.toBeInstanceOf(OfferClashError);
     await h.offers.retireLive(b.id, h.ref.cropA);
     await h.offers.insert(offer(h.ref, b.id, { id: "00000000-0000-4000-8000-0000000000a2", pricePaisePerQtl: 250_000 }));
     expect((await h.offers.liveForBuyer(b.id, NOW)).map((o) => o.pricePaisePerQtl)).toEqual([250_000]);
@@ -95,14 +95,15 @@ describe.each(Object.entries(harnesses))("OfferRepo contract: %s", (_name, make)
     expect(await h.offers.liveForVillage("crop-a", h.ref.village, "2026-11-21T11:00:00.000Z")).toEqual([]);
   });
 
-  it("withdraws only the buyer's own live offer, and expires run-out ones", async () => {
+  it("withdraws only the buyer's own offer, safe to repeat, and expires run-out ones", async () => {
     const h = await make();
     const b1 = await approvedBuyer(h, 1);
     const b2 = await approvedBuyer(h, 2);
     await h.offers.insert(offer(h.ref, b1.id));
     expect(await h.offers.withdraw(b2.id, "00000000-0000-4000-8000-0000000000a1")).toBe(false);
     expect(await h.offers.withdraw(b1.id, "00000000-0000-4000-8000-0000000000a1")).toBe(true);
-    expect(await h.offers.withdraw(b1.id, "00000000-0000-4000-8000-0000000000a1")).toBe(false);
+    expect(await h.offers.withdraw(b1.id, "00000000-0000-4000-8000-0000000000a1")).toBe(true);
+    expect(await h.offers.liveForBuyer(b1.id, NOW)).toEqual([]);
 
     await h.offers.insert(offer(h.ref, b2.id, { id: "00000000-0000-4000-8000-0000000000a5" }));
     expect(await h.offers.expire("2026-11-21T09:00:00.000Z")).toBe(0);

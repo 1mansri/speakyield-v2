@@ -31,8 +31,6 @@ export function dateLabelHi(ageDays: number): string {
   return `${ageDays} दिन पहले`;
 }
 
-export { rupeesSpoken, rupeesText };
-
 export function renderPrice(input: {
   crop: CropInfo;
   quote: PriceQuote | null;

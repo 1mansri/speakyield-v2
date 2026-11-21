@@ -121,7 +121,10 @@ describe.each(Object.entries(worlds))("buyer offers: %s", (_name, make) => {
     expect(await setAvailability(deps, true)).toEqual({ kind: "set", available: true });
     expect(await myOffers(deps)).toMatchObject({ kind: "listed", available: true });
     expect(await withdrawOffer(deps, id)).toEqual({ kind: "withdrawn" });
-    expect(await withdrawOffer(deps, id)).toEqual({ kind: "not_found" });
+    expect(await withdrawOffer(deps, id)).toEqual({ kind: "withdrawn" });
+    expect(await withdrawOffer(deps, "00000000-0000-4000-8000-0000000000ff")).toEqual({ kind: "not_found" });
+    // Only crops on the buyer's profile.
+    expect(await saveOffer(deps, offerInput(ref, { cropId: ref.cropB }))).toEqual({ kind: "invalid", fields: ["cropId"] });
 
     await saveOffer(deps, offerInput(ref, { validFor: "30m" }));
     const later = { now: () => new Date("2026-11-21T07:00:00.000Z") };

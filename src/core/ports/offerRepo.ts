@@ -16,7 +16,7 @@ export interface OfferRepo {
   /** Marks the buyer's live offer for this crop, if any, as replaced (inside the same transaction as `insert`). */
   retireLive(buyerId: string, cropId: number): Promise<void>;
   insert(offer: OfferWrite): Promise<Offer>;
-  /** Withdraws one of the buyer's own live offers; false when there is no such live offer. */
+  /** Withdraws one of the buyer's own offers; true also when it was already withdrawn (safe to repeat), false when there is no such offer or it ended otherwise. */
   withdraw(buyerId: string, offerId: string): Promise<boolean>;
   /**
    * Live offers for a crop that a farmer in this village may hear: from approved buyers only,
@@ -25,4 +25,12 @@ export interface OfferRepo {
   liveForVillage(cropSlug: string, villageId: number, now: string): Promise<VillageOffer[]>;
   /** Marks every live offer that ran out before `now` as expired; returns how many. Housekeeping only. */
   expire(now: string): Promise<number>;
+}
+
+/** Thrown by `insert` when another live offer for the same buyer and crop was saved at the same moment. */
+export class OfferClashError extends Error {
+  constructor() {
+    super("another live offer for this buyer and crop");
+    this.name = "OfferClashError";
+  }
 }

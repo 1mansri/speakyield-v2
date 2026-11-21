@@ -5,7 +5,7 @@ import { step } from "../dialogue/step";
 import type { Clock } from "../ports/clock";
 import type { CropCatalog } from "../ports/cropCatalog";
 import type { IdGenerator } from "../ports/idGenerator";
-import { bestOffer } from "../domain/offer";
+import { bestOffer } from "../pricing/offerNet";
 import type { OfferRepo } from "../ports/offerRepo";
 import type { PriceQuoteRepo } from "../ports/priceQuoteRepo";
 import type { ReplySpeech } from "../ports/replySpeech";
@@ -26,6 +26,8 @@ export interface PipelineDeps {
   quotes: PriceQuoteRepo;
   /** Buyers' live offers (B2), said beside the mandi price. */
   offers: OfferRepo;
+  /** How long a turn waits for the offers before answering with the mandi price alone (rule 5). */
+  offerLookupMs?: number;
   catalog: CropCatalog;
   turns: TurnRepo;
   /** Null when speech is switched off (no key): replies come back with `audioUrl: null`. */
@@ -56,6 +58,15 @@ type Runner<K extends Effect["kind"]> = (
 
 const ms = (deps: PipelineDeps, since: number) => deps.clock.now().getTime() - since;
 
+/** The value, or null if it fails or takes longer than `limitMs`. */
+function withinMs<T>(work: Promise<T>, limitMs: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), limitMs);
+  });
+  return Promise.race([work.catch(() => null), late]).finally(() => clearTimeout(timer));
+}
+
 const runners: { [K in Effect["kind"]]: Runner<K> } = {
   ShowPrice: async (effect, session, deps) => {
     const started = deps.clock.now().getTime();
@@ -66,7 +77,7 @@ const runners: { [K in Effect["kind"]]: Runner<K> } = {
       // Offers are extra: if they cannot be read, the farmer still hears the mandi price (rule 5).
       session.villageId === null
         ? Promise.resolve([])
-        : deps.offers.liveForVillage(effect.crop, session.villageId, deps.clock.now().toISOString()).catch(() => null),
+        : withinMs(deps.offers.liveForVillage(effect.crop, session.villageId, deps.clock.now().toISOString()), deps.offerLookupMs ?? 1_500),
     ]);
     const dbMs = ms(deps, started);
     if (!found) return "unknown_crop";
@@ -82,7 +93,7 @@ const runners: { [K in Effect["kind"]]: Runner<K> } = {
       dbMs,
       trace: [
         { step: "price lookup", ms: dbMs, detail: q ? `${q.market.slug} · ₹${q.modalPaisePerQtl / 100}/qtl · ${q.priceDate} · ${q.source}` : `${found.crop.slug}: no real price` },
-        { step: "offer lookup", ms: dbMs, detail: !villageOffers ? "failed: mandi price only" : offer ? `${villageOffers.length} live · best ₹${offer.pricePaisePerQtl / 100}/qtl · set ${offer.createdAt}` : `${villageOffers.length} live` },
+        { step: "offer lookup", ms: dbMs, detail: !villageOffers ? "failed or slow: mandi price only" : offer ? `${villageOffers.length} live · best ₹${offer.pricePaisePerQtl / 100}/qtl · set ${offer.createdAt}` : `${villageOffers.length} live` },
         { step: "reply template", ms: 0, detail: q ? (card.kind === "price" && card.stale ? "price (stale)" : "price") : "no price" },
       ],
     };

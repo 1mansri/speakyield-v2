@@ -109,6 +109,7 @@ export const STAFF_TEXT = {
       pickupVillageIds: "कम से कम एक गाँव चुनिए.",
       validFor: "समय चुनिए.",
       failed: "भाव नहीं डाला जा सका. नेट देखकर फिर कोशिश कीजिए.",
+      withdrawFailed: "भाव नहीं हटा. नेट देखकर फिर कोशिश कीजिए.",
     },
   },
   kg: "किलो",

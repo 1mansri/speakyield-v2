@@ -1,7 +1,7 @@
 import { checkOffer, validUntil, type Offer, type OfferField, type OfferInput } from "../domain/offer";
 import type { Clock } from "../ports/clock";
 import type { IdGenerator } from "../ports/idGenerator";
-import type { OfferRepo } from "../ports/offerRepo";
+import { OfferClashError, type OfferRepo } from "../ports/offerRepo";
 import type { ProfileChoicesRepo } from "../ports/profileChoicesRepo";
 import type { StaffIdentity } from "../ports/staffIdentity";
 import type { BuyerRepo, StoredBuyer } from "../ports/staffRepos";
@@ -49,21 +49,29 @@ export async function saveOffer(deps: BuyerOfferDeps, input: OfferInput): Promis
   const gate = await approvedBuyer(deps);
   if (gate.kind !== "ok") return gate;
   const { crops, villages } = await deps.choices.lists();
-  const checked = checkOffer(input, { cropIds: new Set(crops.map((c) => c.id)), villageIds: new Set(villages.map((v) => v.id)) });
+  // Only the crops on the buyer's approved profile: the admin approved them for those.
+  const ownCrops = new Set(crops.map((c) => c.id).filter((id) => gate.buyer.cropIds.includes(id)));
+  const checked = checkOffer(input, { cropIds: ownCrops, villageIds: new Set(villages.map((v) => v.id)) });
   if (!checked.ok) return { kind: "invalid", fields: checked.fields };
 
   const now = deps.clock.now();
   const { validFor, ...terms } = checked.value;
-  const offer = await deps.uow.run(async (tx) => {
-    await tx.offers.retireLive(gate.buyer.id, terms.cropId);
-    return tx.offers.insert({
-      ...terms,
-      id: deps.ids.uuid(),
-      buyerId: gate.buyer.id,
-      validUntil: validUntil(now, validFor).toISOString(),
-      setVia: "web",
-      createdAt: now.toISOString(),
+  const write = () =>
+    deps.uow.run(async (tx) => {
+      await tx.offers.retireLive(gate.buyer.id, terms.cropId);
+      return tx.offers.insert({
+        ...terms,
+        id: deps.ids.uuid(),
+        buyerId: gate.buyer.id,
+        validUntil: validUntil(now, validFor).toISOString(),
+        setVia: "web",
+        createdAt: now.toISOString(),
+      });
     });
+  // Two saves at once (a double tap, a retried request): the second meets the first's live row; once more retires it.
+  const offer = await write().catch((error: unknown) => {
+    if (error instanceof OfferClashError) return write();
+    throw error;
   });
   return { kind: "saved", offer };
 }

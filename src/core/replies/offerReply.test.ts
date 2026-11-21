@@ -37,10 +37,16 @@ describe("clock times", () => {
 });
 
 describe("renderOffer", () => {
+  it("keeps the paise of a buyer's price, in digits and in words", () => {
+    const { speech, line } = renderOffer(aloo, { ...offer, pricePaisePerQtl: 245_000, deductions: [] });
+    expect(line.priceText).toBe("24.5");
+    expect(speech).toContain("आलू चौबीस रुपये पचास पैसे किलो पर ख़रीद रहे हैं.");
+  });
+
   it("says the buyer, the time set, what is cut and what is left, and until when", () => {
     const { speech, line } = renderOffer(aloo, offer);
     expect(speech).toBe(
-      "राम ट्रेडर्स आज सुबह दस बजकर बयालीस मिनट से आलू चौबीस रुपये किलो पर ख़रीद रहे हैं. कमीशन काटकर आपको चौबीस रुपये किलो मिलेंगे. यह ख़रीदार का भाव है, शाम छह बजकर तीस मिनट तक.",
+      "राम ट्रेडर्स आज सुबह दस बजकर बयालीस मिनट से आलू चौबीस रुपये किलो पर ख़रीद रहे हैं. कमीशन काटकर आपको तेईस रुपये बावन पैसे किलो मिलेंगे. यह ख़रीदार का भाव है, शाम छह बजकर तीस मिनट तक.",
     );
     expect(line).toMatchObject({
       buyerName: "राम ट्रेडर्स",
@@ -48,7 +54,7 @@ describe("renderOffer", () => {
       pricePaise: 2_400,
       priceText: "24",
       netPaise: 2_352,
-      netText: "24",
+      netText: "23.52",
       deductions: [{ labelHi: "कमीशन", text: "2%" }],
       setAtLabelHi: "आज सुबह 10:42 बजे",
       validUntilLabelHi: "शाम 6:30 बजे तक",

@@ -15,6 +15,18 @@ export function istDate(at: Date): IsoDate {
   return new Date(at.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/** The next midnight in India after the given instant. */
+export function istMidnightAfter(at: Date): Date {
+  const local = at.getTime() + IST_OFFSET_MS;
+  return new Date(Math.floor(local / 86_400_000) * 86_400_000 + 86_400_000 - IST_OFFSET_MS);
+}
+
+/** Hours (0–23) and minutes on the clock in India at the given instant. */
+export function istClock(at: Date): { h: number; m: number } {
+  const t = new Date(at.getTime() + IST_OFFSET_MS);
+  return { h: t.getUTCHours(), m: t.getUTCMinutes() };
+}
+
 export function addDays(date: IsoDate, days: number): IsoDate {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);

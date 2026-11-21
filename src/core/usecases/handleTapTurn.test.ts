@@ -81,7 +81,7 @@ describe("handleTapTurn: ask_price", () => {
     };
     const result = await handleTapTurn(tap, ask);
     expect(result.status === "ok" && result.response.card).toMatchObject({ kind: "price", market: { slug: "samastipur" } });
-    expect(recorded[0]?.trace.find((s) => s.step === "offer lookup")?.detail).toBe("failed: mandi price only");
+    expect(recorded[0]?.trace.find((s) => s.step === "offer lookup")?.detail).toBe("failed or slow: mandi price only");
   });
 
   it("says there is no price when no real price exists", async () => {

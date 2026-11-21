@@ -2,7 +2,7 @@ import { addDays, istDate, type IsoDate } from "../domain/dates";
 import type { PriceSourceKind } from "../domain/price";
 import type { Clock } from "../ports/clock";
 import type { PriceQuoteRepo } from "../ports/priceQuoteRepo";
-import { rupeesText } from "../replies/priceReply";
+import { rupeesText } from "../replies/rupees";
 
 export interface CompareMandisDeps {
   quotes: PriceQuoteRepo;

@@ -11,7 +11,7 @@ const T = STAFF_TEXT.offers;
 const E = T.errors;
 const UNIT_HI: Record<Unit, string> = { kg: "किलो", quintal: "क्विंटल" };
 
-type Field = Exclude<keyof typeof E, "failed">;
+type Field = Exclude<keyof typeof E, "failed" | "withdrawFailed">;
 type DeductionRow = { labelHi: string; kind: Deduction["kind"]; amount: string };
 
 /**
@@ -75,7 +75,7 @@ export function OfferForm({ crops, villages, editing, onDone }: { crops: ChoiceC
       return;
     }
     const data = (await res?.json().catch(() => null)) as { error?: { fields?: string[] } } | null;
-    const fields = (data?.error?.fields ?? []).filter((f): f is Field => f in E && f !== "failed");
+    const fields = (data?.error?.fields ?? []).filter((f): f is Field => f in E && f !== "failed" && f !== "withdrawFailed");
     setBad(new Set(fields));
     setFailed(fields.length === 0);
     requestAnimationFrame(() => document.querySelector<HTMLElement>(".f [data-invalid] input")?.focus());

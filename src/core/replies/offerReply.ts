@@ -1,24 +1,20 @@
-import { netPaisePerQtl } from "../domain/offer";
+import { istClock as istClockAt } from "../domain/dates";
+import { netPaisePerQtl } from "../pricing/offerNet";
 import type { CropInfo } from "../ports/priceQuoteRepo";
 import type { VillageOffer } from "../ports/offerRepo";
 import { hindiNumberWords } from "./hindiNumber";
-import { rupeesSpoken, rupeesText } from "./rupees";
+import { rupeesExactSpoken, rupeesExactText } from "./rupees";
 import type { OfferLine } from "./turnResponse";
 
 /**
  * A buyer's offer as the farmer hears and sees it (D48 e, rule 4): the buyer's name, the time it
  * was set and "ख़रीदार का भाव", what is deducted and what is left, and until when it stands. Text
- * only from this template and database values (rule 3); speech in words, the card in digits.
+ * only from this template and database values (rule 3); speech in words, the card in digits; amounts
+ * to the paisa, because the buyer is bound by them.
  */
 
 const UNIT_HI = { kg: "किलो", quintal: "क्विंटल" } as const;
-const IST_OFFSET_MS = 5.5 * 3_600_000;
-
-/** Hours and minutes in India time. */
-function istClock(iso: string): { h: number; m: number } {
-  const t = new Date(new Date(iso).getTime() + IST_OFFSET_MS);
-  return { h: t.getUTCHours(), m: t.getUTCMinutes() };
-}
+const istClock = (iso: string) => istClockAt(new Date(iso));
 
 /** The part of the day as a villager says it before a clock time. */
 function dayPart(h: number): string {
@@ -54,13 +50,13 @@ export function renderOffer(crop: CropInfo, offer: VillageOffer): { speech: stri
   const deductions = offer.deductions.map((d) =>
     d.kind === "bps"
       ? { labelHi: d.labelHi, text: `${Number((d.amount / 100).toFixed(2))}%` }
-      : { labelHi: d.labelHi, text: `₹${rupeesText(perUnit(d.amount, crop.unitDisplay))} ${unitHi}` },
+      : { labelHi: d.labelHi, text: `₹${rupeesExactText(perUnit(d.amount, crop.unitDisplay))} ${unitHi}` },
   );
 
   const sentences = [
-    `${offer.buyerName} आज ${clockSpoken(offer.createdAt)} से ${crop.nameHi} ${rupeesSpoken(price)} ${unitHi} पर ख़रीद रहे हैं.`,
+    `${offer.buyerName} आज ${clockSpoken(offer.createdAt)} से ${crop.nameHi} ${rupeesExactSpoken(price)} ${unitHi} पर ख़रीद रहे हैं.`,
     hasDeductions
-      ? `${offer.deductions.map((d) => d.labelHi).join(", ")} काटकर आपको ${rupeesSpoken(net)} ${unitHi} मिलेंगे.`
+      ? `${offer.deductions.map((d) => d.labelHi).join(", ")} काटकर आपको ${rupeesExactSpoken(net)} ${unitHi} मिलेंगे.`
       : "इसमें कोई कटौती नहीं है.",
     `यह ख़रीदार का भाव है, ${clockSpoken(offer.validUntil)} तक.`,
   ];
@@ -72,9 +68,9 @@ export function renderOffer(crop: CropInfo, offer: VillageOffer): { speech: stri
       unit: crop.unitDisplay,
       unitHi,
       pricePaise: price,
-      priceText: rupeesText(price),
+      priceText: rupeesExactText(price),
       netPaise: net,
-      netText: rupeesText(net),
+      netText: rupeesExactText(net),
       deductions,
       setAt: offer.createdAt,
       setAtLabelHi: `आज ${clockText(offer.createdAt)} बजे`,

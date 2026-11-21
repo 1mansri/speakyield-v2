@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CropInfo, PriceQuote } from "../ports/priceQuoteRepo";
-import { dateLabelHi, renderPrice, rupeesSpoken, rupeesText } from "./priceReply";
+import { dateLabelHi, renderPrice } from "./priceReply";
+import { rupeesSpoken, rupeesText } from "./rupees";
 
 const parwal: CropInfo = { id: 1, slug: "parwal", nameHi: "परवल", unitDisplay: "kg" };
 const makka: CropInfo = { id: 7, slug: "makka", nameHi: "मक्का", unitDisplay: "quintal" };

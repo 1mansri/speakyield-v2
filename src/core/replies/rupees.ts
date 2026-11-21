@@ -14,3 +14,19 @@ export function rupeesSpoken(paise: number): string {
   if (paise < 100) return `${hindiNumberWords(Math.round(paise))} पैसे`;
   return `${hindiNumberWords(Math.round(paise / 100))} रुपये`;
 }
+
+/**
+ * An amount a buyer is bound by, to the paisa: "24.5", "24", "0.5". Mandi prices are said in whole
+ * rupees as farmers say them (D37); a buyer's offer is the price they will pay, so it is exact.
+ */
+export function rupeesExactText(paise: number): string {
+  return String(Number((paise / 100).toFixed(2)));
+}
+
+/** The same for speech: "चौबीस रुपये पचास पैसे", "चौबीस रुपये", "पचास पैसे". */
+export function rupeesExactSpoken(paise: number): string {
+  const rupees = Math.floor(paise / 100);
+  const rest = paise % 100;
+  if (rupees === 0) return `${hindiNumberWords(rest)} पैसे`;
+  return rest === 0 ? `${hindiNumberWords(rupees)} रुपये` : `${hindiNumberWords(rupees)} रुपये ${hindiNumberWords(rest)} पैसे`;
+}

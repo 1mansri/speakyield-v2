@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bestOffer, checkOffer, netPaisePerQtl, validUntil, type OfferInput } from "./offer";
+import { bestOffer, netPaisePerQtl } from "../pricing/offerNet";
+import { checkOffer, validUntil, type OfferInput } from "./offer";
 
 const known = { cropIds: new Set([1, 2]), villageIds: new Set([10, 11]) };
 
@@ -34,6 +35,7 @@ describe("checkOffer", () => {
 
   it.each<[string, Partial<OfferInput>, string[]]>([
     ["an unknown crop", { cropId: 9 }, ["cropId"]],
+    ["an unknown crop and deductions that take the whole price, both named", { cropId: 9, deductions: [{ labelHi: "कटौती", kind: "bps", amount: 10_000 }] }, ["cropId", "deductions"]],
     ["a price under ₹1 a quintal", { pricePaisePerQtl: 99 }, ["pricePaisePerQtl"]],
     ["a fractional price", { pricePaisePerQtl: 1000.5 }, ["pricePaisePerQtl"]],
     ["a deduction with no label", { deductions: [{ labelHi: "  ", kind: "bps", amount: 100 }] }, ["deductions"]],

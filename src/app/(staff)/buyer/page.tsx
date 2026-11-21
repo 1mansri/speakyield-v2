@@ -64,7 +64,7 @@ export default async function BuyerPage({ searchParams }: PageProps<"/buyer">) {
       {offers?.kind === "listed" ? (
         <>
           <AvailabilitySwitch initial={offers.available} />
-          <OffersPanel offers={offers.offers} crops={crops} villages={villages} />
+          <OffersPanel offers={offers.offers} crops={crops.filter((c) => profile.cropIds.includes(c.id))} villages={villages} />
         </>
       ) : null}
     </StaffShell>
