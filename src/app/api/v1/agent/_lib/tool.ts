@@ -50,6 +50,18 @@ function withinMs<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, late]).finally(() => clearTimeout(timer));
 }
 
+/**
+ * What arrived as `caller`, described without its value: the log must never hold a number, but the
+ * first live calls showed Sarvam's "User identifier" may not be the caller's number (22 Nov 2026),
+ * and its shape ("hex(64)", "+digits(12)") says what it is.
+ */
+export function callerShape(value: string | null): string {
+  if (!value) return "none";
+  const v = value.trim();
+  const kind = /^\+\d+$/.test(v) ? "+digits" : /^\d+$/.test(v) ? "digits" : /^[0-9a-f]+$/i.test(v) ? "hex" : "other";
+  return `${kind}(${v.length})`;
+}
+
 const failed = (reason: string): AgentReply => ({ ok: false, say: agentSay.failed(), data: { reason } });
 
 export function agentTool<S extends z.ZodObject>(tool: string, schema: S, run: (call: AgentCall, input: z.infer<S>) => Promise<AgentReply>) {
@@ -82,7 +94,8 @@ export function agentTool<S extends z.ZodObject>(tool: string, schema: S, run: (
     const ms = Date.now() - started;
 
     // The log row is written after the reply is sent: the caller never waits for it. No phone number in it.
-    const { caller: _caller, ...logged } = (raw ?? {}) as Record<string, unknown>;
+    const { caller: _caller, ...rest } = (raw ?? {}) as Record<string, unknown>;
+    const logged = { ...rest, caller_shape: callerShape(head.data.caller), caller_read: call.caller !== null };
     const from = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
     after(async () => {
       if (ms > config.agent.toolBudgetMs) container.logger.warn("agent tool over budget", { tool, ms });
