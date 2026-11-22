@@ -59,7 +59,9 @@ export function callerShape(value: string | null): string {
   if (!value) return "none";
   const v = value.trim();
   const kind = /^\+\d+$/.test(v) ? "+digits" : /^\d+$/.test(v) ? "digits" : /^[0-9a-f]+$/i.test(v) ? "hex" : "other";
-  return `${kind}(${v.length})`;
+  // The digits before a trailing 10-digit mobile are a prefix (0, 91, 091…), not part of the number.
+  const lead = /^\+?(\d{1,4})[6-9]\d{9}$/.exec(v)?.[1];
+  return `${kind}(${v.length})${lead ? ` prefix ${lead}` : ""}`;
 }
 
 const failed = (reason: string): AgentReply => ({ ok: false, say: agentSay.failed(), data: { reason } });

@@ -55,7 +55,9 @@ export const villageIn = (lists: ProfileChoiceLists, words: string) => {
  * On-start hook (`caller_context`): the role and what the agent may use, saved into agent
  * variables before it speaks. No phone number in the reply.
  */
-export async function callerContext(deps: AgentReadDeps, call: AgentCall): Promise<AgentReply> {
+export async function callerContext(deps: AgentReadDeps, call: AgentCall, opts: { purpose?: string } = {}): Promise<AgentReply> {
+  // Our call to confirm a number typed on the website: the greeting is the question, whoever answers.
+  if (opts.purpose?.trim() === "confirm_phone") return { ok: true, say: agentSay.askPhoneConfirm(), data: { role: "confirm_phone", registered: false } };
   const caller = await identify(deps, call);
   switch (caller.kind) {
     case "farmer": {

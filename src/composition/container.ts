@@ -407,7 +407,7 @@ const agent = {
       { limiter: new DrizzleRateLimiter(db()), vault: phoneVault(), clock, perCallerPerMinute: config.agent.toolCallsPerCallerPerMinute, perMinute: config.agent.toolCallsPerMinute },
       call,
     ),
-  callerContext: (call: AgentCall) => callerContext(agentRead(), call),
+  callerContext: (call: AgentCall, opts: { purpose?: string }) => callerContext(agentRead(), call, opts),
   price: (call: AgentCall, words: { crop: string; village?: string }) =>
     agentPrice({ ...agentRead(), quotes: new DrizzlePriceQuoteRepo(db()), offers: new DrizzleOfferRepo(db()), staleAfterDays: config.staleAfterDays }, call, words),
   registerFarmer: (call: AgentCall, words: Parameters<typeof registerFarmerByCall>[2]) =>

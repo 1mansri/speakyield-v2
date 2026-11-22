@@ -1,5 +1,5 @@
 {
-  "version": "speakyield-agent-tools v1 (2026-11-22)",
+  "version": "speakyield-agent-tools v2 (2026-11-22)",
   "notes": [
     "Source of truth for the tools pasted into Sarvam's agent builder (D49 f). Keep it in step with src/app/api/v1/agent/.",
     "Every tool: method POST, Auth = bearer token from Settings -> Secrets (secret name SPEAKYIELD_TOOL_TOKEN, value = SARVAM_AGENT_TOOL_TOKEN), header content-type: application/json, Max wait 5 s.",
@@ -12,7 +12,7 @@
       "name": "caller_context",
       "when": "on_start",
       "url": "https://www.speakyield.tech/api/v1/agent/caller-context",
-      "body": { "interaction_id": "@Interaction ID", "caller": "@User Identifier" },
+      "body": { "interaction_id": "@Interaction ID", "caller": "@User Identifier", "purpose": "@purpose" },
       "save_reply_into_variables": {
         "greeting": "say",
         "role": "data.role",

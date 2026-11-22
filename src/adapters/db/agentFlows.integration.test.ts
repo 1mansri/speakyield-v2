@@ -205,6 +205,10 @@ describe.each(Object.entries(worlds))("phone agent flows: %s", (_name, make) => 
     nowIso = "2026-11-21T06:00:00.000Z";
     const w = await make();
     expect(await callerContext(read(w), call(FARMER))).toEqual({ ok: true, say: expect.stringContaining("किस फ़सल का भाव") as unknown as string, data: { role: "farmer", registered: false } });
+    // Our confirmation call: the greeting, spoken before the model's first turn, is the question itself.
+    const confirming = await callerContext(read(w), call(FARMER), { purpose: "confirm_phone" });
+    expect(confirming.say).toContain("क्या यह आपने ही किया था?");
+    expect(confirming.data).toEqual({ role: "confirm_phone", registered: false });
     await giveNotice(w, FARMER, "call-1");
     await registerFarmerByCall(farmerDeps(w), call(FARMER), { village: "गाँव अ", crops: "फ़सल ब", name: "रामू", consent: "हाँ" });
     const known = await callerContext(read(w), call(FARMER));

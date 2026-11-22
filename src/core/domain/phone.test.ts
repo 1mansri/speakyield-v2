@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { parseIndianMobile } from "./phone";
+
+describe("parseIndianMobile", () => {
+  it.each([
+    ["9876543210", "+919876543210"],
+    ["+919876543210", "+919876543210"],
+    ["919876543210", "+919876543210"],
+    ["09876543210", "+919876543210"],
+    ["0919876543210", "+919876543210"],
+    ["00919876543210", "+919876543210"],
+    ["98765 43210", "+919876543210"],
+  ])("reads %s as %s", (raw, want) => {
+    expect(parseIndianMobile(raw)).toBe(want);
+  });
+
+  it.each(["5876543210", "02212345678", "1919876543210", "abc", ""])("refuses %s", (raw) => {
+    expect(parseIndianMobile(raw)).toBeNull();
+  });
+});
