@@ -55,8 +55,11 @@ export const agentSay = {
   availableOn: () => "ठीक है. अब किसान के सौदे के लिए आपको कॉल आएगी, और सूचना भी मिलेगी.",
   availableOff: () => "ठीक है. अब कॉल नहीं आएगी, सिर्फ़ सूचना मिलेगी.",
 
-  /** The greeting of our call to a number typed on the website: the question comes first. */
-  askPhoneConfirm: () => "नमस्ते, मैं स्पीकयील्ड से बोल रहा हूँ. किसी ने हमारी वेबसाइट पर यह नंबर किसान के रूप में दर्ज किया है. क्या यह आपने ही किया था?",
+  /**
+   * The greeting of our call to a number typed on the website: the question comes first. No "ही"
+   * in it: the answer "मैंने ही किया था" was heard as "मैंने नहीं किया था" (23 Nov 2026).
+   */
+  askPhoneConfirm: () => "नमस्ते, मैं स्पीकयील्ड से बोल रहा हूँ. हमारी वेबसाइट पर यह नंबर किसान के रूप में डाला गया है. क्या यह नंबर आपने डाला था? हाँ या ना बताइए.",
   phoneConfirmed: () => "धन्यवाद, आपका नंबर पक्का हो गया. अब आप वेबसाइट पर आगे बढ़ सकते हैं.",
   phoneNotConfirmed: () => "ठीक है, यह नंबर दर्ज नहीं किया गया. नमस्ते.",
   phoneConfirmationGone: () => "यह पुष्टि अब पुरानी हो गई है. कृपया वेबसाइट पर फिर से नंबर डालिए.",

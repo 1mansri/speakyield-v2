@@ -16,7 +16,7 @@ import type { ProfileChoicesRepo } from "../ports/profileChoicesRepo";
 import type { RateLimiter } from "../ports/rateLimiter";
 import type { UnitOfWork } from "../ports/unitOfWork";
 import { agentSay } from "../replies/agentReplies";
-import { answerOf } from "../understanding/rules";
+import { confirmationAnswerOf } from "../understanding/rules";
 import type { AgentCall } from "./agentCaller";
 
 /**
@@ -132,10 +132,10 @@ export async function confirmPhoneByCall(
   // Bound to the number being confirmed: a call that carries another caller number cannot confirm it.
   if (row && call.caller && deps.vault.hash(call.caller) !== row.phoneHash) return { ok: false, say: agentSay.phoneConfirmationGone(), data: { reason: "other_number" } };
   // Asked again after a yes that was saved (a repeat, or a reply that came back late): the same answer.
-  if (row?.status === "confirmed" && answerOf(input.answer) === "yes") return { ok: true, say: agentSay.phoneConfirmed(), data: { confirmed: true } };
+  if (row?.status === "confirmed" && confirmationAnswerOf(input.answer) === "yes") return { ok: true, say: agentSay.phoneConfirmed(), data: { confirmed: true } };
   if (!row || row.status !== "calling") return { ok: false, say: agentSay.phoneConfirmationGone(), data: { reason: "not_calling" } };
 
-  const answer = answerOf(input.answer);
+  const answer = confirmationAnswerOf(input.answer);
   if (answer === null) return { ok: false, say: agentSay.answerUnclear(), data: { reason: "answer_unclear" } };
   if (answer === "no") {
     await deps.confirmations.fail(row.id);

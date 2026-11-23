@@ -56,6 +56,20 @@ export function answerOf(text: string): "yes" | "no" | null {
   return short && any(yes)(s) && !any(question)(s) ? "yes" : null;
 }
 
+/** A yes that is more than a polite "जी": "जी नहीं" is a plain no, "जी हाँ, नहीं किया" is not. */
+const firmYes = [phrase("हाँ", "हा", "जी हाँ", "ठीक है", "सही है", "बिल्कुल", "ओके", "yes", "ok", "haan")];
+
+/**
+ * answerOf for a number's confirmation call, where a no throws away the farmer's own registration:
+ * a reply with both a yes and a no in it ("जी हाँ, मैंने नहीं किया था", often a misheard "मैंने ही")
+ * is unclear, so the agent asks again instead of counting it as a no.
+ */
+export function confirmationAnswerOf(text: string): "yes" | "no" | null {
+  const s = normalise(text);
+  if (any(firmYes)(s) && any(no)(s)) return null;
+  return answerOf(text);
+}
+
 /** Kinds that a crop name alone would also make: these rules sit above the crop fallback. */
 export const CONTENT_RULES: Rule[] = [
   { kind: "WHERE_TO_SELL", test: any(whereToSell) },

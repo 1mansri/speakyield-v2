@@ -20,7 +20,7 @@ Read from `docs.sarvam.ai/voice-agents` as raw Markdown, every page listed at th
 - **Response template:** what the model sees, e.g. `{{balance}}`. Ours is `{{say}}`.
 - When a tool runs: `run` (during the conversation), `on_start` or `on_end`.
 - Call-context variables, inserted with `@`:
-  - **User Identifier:** the caller's number. Inbound calls only; on outbound calls it is not set.
+  - **User Identifier:** the other party's number, on inbound and outbound calls alike (the builder's Send sends none).
   - **Interaction ID:** suggested as an idempotency key.
   - Also Call Transcript and Call Length.
 - Egress addresses for firewalls: `4.213.167.70` and `35.154.84.150` (in `config.agent.egressIps`; a tool call from elsewhere is logged).
@@ -100,7 +100,7 @@ Read from `docs.sarvam.ai/voice-agents` as raw Markdown, every page listed at th
 The docs leave these open. Each is checked on the first test calls and the answer written here:
 
 - [x] **How the model fills a tool's body fields** (22 Nov 2026, builder test). Each body field has a value dropdown and a ⚙: ⚙ → **Let the agent decide** makes the model fill it, with a description box and a Required switch (Type Text); **Agent variable** picks Interaction ID, User identifier or one of our variables. The agent sent the caller's words as said (`"crop_words": "फूलगोभी"`, `"village_words": "मालती"`), and once typed in Latin (`"malti"`), which is why villages and crops also match by slug and English name.
-- [ ] **The format of User Identifier in a tool body.** Our code accepts `+91…`, `91…`, `0…` and 10 digits.
+- [x] **The format of User Identifier in a tool body** (23 Nov 2026, live calls on the Plivo number). Inbound: 13 digits, `022` and the 10-digit mobile (a trunk code added by the exchange); outbound: 11 digits, `0` and the mobile. `parseCallerNumber` reads both, and also `+91…`, `91…`, `0091…` and any `0XX` trunk code; the website's keypad parser stays strict. `/admin/calls` logs only the shape (`digits(13) prefix 022`, `caller_read`), never the number.
 - [x] **Whether a reply's `data` fields can be saved into variables by path** (22 Nov 2026): yes, the builder accepts `data.role` and lists `data.*` fields after a Send. The response box ("Send fields from the API response to the agent") takes `@say` as a chip once a Send has shown the reply's fields.
 - [x] **What the builder's Send sends for call context** (22 Nov 2026): an empty Interaction ID and no caller. The tools accept both (a fresh interaction id is made, so nothing on it counts as consent).
 - [ ] **Whether `indic_text` is present in the webhook transcript.** Without it the number check marks the call `not_checked` (`en_text` is a translation). The fallback is Sarvam's transcript API.

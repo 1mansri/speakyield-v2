@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { config } from "@/composition/config";
 import { container } from "@/composition/container";
-import { parseIndianMobile } from "@/core/domain/phone";
+import { parseCallerNumber } from "@/core/domain/phone";
 import type { AgentReply } from "@/core/ports/agentCallRepo";
 import { agentSay } from "@/core/replies/agentReplies";
 import type { AgentCall } from "@/core/usecases/agentCaller";
@@ -85,7 +85,7 @@ export function agentTool<S extends z.ZodObject>(tool: string, schema: S, run: (
 
     if (!head.data.interaction_id) container.logger.warn("agent tool called without an interaction id", { tool });
     const interactionId = head.data.interaction_id ?? `none:${container.ids.uuid()}`;
-    const call: AgentCall = { interactionId, caller: parseIndianMobile(head.data.caller ?? "") };
+    const call: AgentCall = { interactionId, caller: parseCallerNumber(head.data.caller ?? "") };
     let reply: AgentReply;
     try {
       reply = (await container.agent.allow(call)) ? await withinMs(run(call, body.data), config.agent.toolTimeoutMs) : failed("rate_limited");

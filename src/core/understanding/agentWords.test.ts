@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { prepareLexicon } from "./lexicon";
 import { numbersIn, unbackedNumbers } from "./numbersSaid";
 import { parsePriceChange, parseValidity } from "./priceChange";
-import { answerOf } from "./rules";
+import { answerOf, confirmationAnswerOf } from "./rules";
 import { matchCrops, matchVillage } from "./village";
 
 describe("parsePriceChange: a buyer's spoken change, in their own words", () => {
@@ -45,6 +45,21 @@ describe("answerOf", () => {
     ["आलू", null],
   ])("%s → %s", (said, answer) => {
     expect(answerOf(said)).toBe(answer);
+  });
+});
+
+describe("confirmationAnswerOf: a number's confirmation asks again on a mixed reply", () => {
+  it.each([
+    ["हाँ, मैंने डाला था", "yes"],
+    ["जी हाँ", "yes"],
+    ["नहीं, मैंने नहीं डाला", "no"],
+    ["जी नहीं", "no"],
+    ["ना", "no"],
+    ["जी हाँ, मैंने नहीं किया था", null],
+    ["हाँ नहीं", null],
+    ["कौन बोल रहा है?", null],
+  ])("%s → %s", (said, answer) => {
+    expect(confirmationAnswerOf(said)).toBe(answer);
   });
 });
 

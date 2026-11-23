@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { parseIndianMobile } from "@/core/domain/phone";
+import { parseCallerNumber } from "@/core/domain/phone";
 import type { CallReport } from "@/core/usecases/agentCalls";
 
 /**
@@ -73,7 +73,7 @@ export function parseInboundReport(body: unknown, nowIso: string): CallReport | 
   return {
     interactionId: p.data.interaction_id,
     direction: "inbound",
-    caller: p.data.user_phone_number ? parseIndianMobile(p.data.user_phone_number) : null,
+    caller: p.data.user_phone_number ? parseCallerNumber(p.data.user_phone_number) : null,
     startedAt: started,
     durationS: Math.max(0, Math.round(p.data.duration ?? 0)),
     transcript: transcriptOf(p.data.interaction_transcript),
