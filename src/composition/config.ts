@@ -200,7 +200,7 @@ export const config = {
       workspaceId: "01a057bc-c1f6-70e9-a8c6-2b848de47c39",
       appId: "SpeakYield-f6cd3d51-3347",
       /** The committed version outbound calls use; keep it the same as the inbound deployment's. */
-      appVersion: 8,
+      appVersion: 9,
       connectionId: "Plivo-Speak-63eed573-4cf2",
       agentPhoneNumber: "+918064343172",
     } as null | {
